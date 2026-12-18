@@ -1140,6 +1140,7 @@ const TABS=[
  {id:'positions',n:'Hiring',g:'Leadership',ok:()=>may('positions')},
  {id:'log',n:'Audit Log',g:'Leadership',ok:()=>may('log')},
  {id:'review',n:()=>{const c=(S.rv||[]).filter(r=>r.st==='Pending').length;return 'Principal Review'+(c?` (${c})`:'')},g:'Leadership',ok:()=>may('review')},
+ {id:'manage',n:'Students and Terms',g:'Leadership',ok:()=>may('manage')},
  {id:'reports',n:'Reports',g:'Leadership',ok:()=>may('reports')},
  {id:'announce',n:'Announcements',g:'Campus Life',ok:()=>may('announce')},
  {id:'events',n:'Calendar Events',g:'Campus Life',ok:()=>may('events')},
@@ -1597,6 +1598,53 @@ document.addEventListener('submit',async e=>{
   if(ok){S.aedit=null;render()}else if(btn)btn.disabled=false}
  else{const scores=[...f.querySelectorAll('tr[data-arow]')].map(tr=>{const [n,sel,fb]=tr.querySelectorAll('input,select');return{student_id:S.sid[tr.dataset.arow],score:n.value,status:sel.value,feedback:fb.value}});
   try{await api('/api/school?a=asg.scores',{id:S.agrade,scores});S.agrade=null;await reload();render();toast('Scores saved')}catch(x){toast(x.message);if(btn)btn.disabled=false}}
+},true);
+
+
+/* ---------- LIVE SITE: Students and Terms (Directional Team) ---------- */
+Object.assign(V,{
+manage(){
+ const q=(S.mq||'').toLowerCase(),list=STU.filter(s=>!q||s.toLowerCase().includes(q)||(charOf(s)||'').toLowerCase().includes(q));
+ const past={};Object.entries(S.hist||{}).forEach(([s,ts])=>ts.forEach(t=>{if(!t.transfer)(past[t.term]??=0,past[t.term]++)}));
+ const row=s=>{const st=S.stuRow[s]||{},id=st.id;
+  if(S.medit===id)return `<tr><td colspan="6"><form class="row" data-mform="${id}" style="align-items:end">
+   <label style="flex:1 1 160px">Roblox username<input name="u" required maxlength="20" pattern="[A-Za-z0-9_]{3,20}" value="${esc(s)}"></label>
+   <label style="flex:1 1 140px">Roblox user ID<input name="rid" inputmode="numeric" pattern="[0-9]*" maxlength="20" value="${esc(st.roblox_id||'')}" placeholder="Optional"></label>
+   <label style="flex:1 1 160px">Character name<input name="c" required maxlength="60" value="${esc(st.character||'')}"></label>
+   <label style="flex:0 1 110px">Grade<select name="g">${[6,7].map(g=>`<option value="${g}" ${st.grade===g?'selected':''}>${g}th</option>`).join('')}</select></label>
+   <button type="submit">Save</button><button type="button" class="ghost" data-mcancel="1">Cancel</button></form>
+   <p class="demo" style="margin:6px 0 0">Changing the grade gives the student that grade's default schedule, and this term's grades for them start over.</p></td></tr>`;
+  return `<tr><td><b>${esc(s)}</b></td><td>${esc(st.character||'')}</td><td>${st.grade}th</td><td>${esc(st.roblox_id||'—')}</td><td>${esc(S.enDate[s]||'')}</td><td><div class="row" style="flex-wrap:nowrap"><button class="ghost" data-medit="${id}">Edit</button><button class="${S.mdelArm===id?'danger':'ghost'}" data-mdel="${id}">${S.mdelArm===id?'Confirm: remove everything':'Remove'}</button></div></td></tr>`};
+ return `<h2>Students and Terms</h2><p>Directional Team tools. Every change is saved in the Audit Log.</p>
+ <h3>Students (${STU.length})</h3>
+ <label style="max-width:320px">Search<input data-mq value="${esc(S.mq||'')}" placeholder="Username or character name"></label>
+ <div class="card" style="padding:0;overflow:auto;margin-top:10px"><table><thead><tr><th>Roblox username</th><th>Character</th><th>Grade</th><th>Roblox ID</th><th>Enrolled</th><th></th></tr></thead><tbody>
+ ${list.map(row).join('')||'<tr><td colspan="6" class="demo">No students found.</td></tr>'}</tbody></table></div>
+ <p class="demo">Removing a student permanently deletes their schedule, grades, attendance, assignment scores, referrals, notes, meetings, nurse visits and transcript. It can't be undone.</p>
+ <h3 style="margin-top:26px">Terms</h3>
+ <div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>Term</th><th>Status</th><th>Students</th><th></th></tr></thead><tbody>
+ ${[[S.term,'Current',STU.length],...Object.entries(past).map(([t,n])=>[t,'Closed',n])].map(([t,stt,n],i)=>S.tedit===t?`<tr><td colspan="4"><form class="row" data-tform="${i}" style="align-items:end"><label style="flex:1 1 260px">New name for ${esc(t)}<input name="to" required minlength="3" maxlength="60" value="${esc(t)}"></label><button type="submit">Save</button><button type="button" class="ghost" data-tcancel="1">Cancel</button></form></td></tr>`
+  :`<tr><td><b>${esc(t)}</b></td><td><span class="tag ${stt==='Current'?'open':''}">${stt}</span></td><td>${n}</td><td><div class="row" style="flex-wrap:nowrap"><button class="ghost" data-tedit="${i}">Rename</button>${stt==='Closed'?`<button class="${S.tdelArm===t?'danger':'ghost'}" data-tdel="${i}">${S.tdelArm===t?'Confirm: remove from transcripts':'Remove'}</button>`:''}</div></td></tr>`).join('')}
+ </tbody></table></div>
+ <p class="demo">Removing a closed term deletes it from every student's transcript. Transfer credit isn't affected. To end the current term, use Close Term in Student Files.</p>`},
+});
+const termAt=i=>{const past={};Object.entries(S.hist||{}).forEach(([s,ts])=>ts.forEach(t=>{if(!t.transfer)past[t.term]=1}));return [S.term,...Object.keys(past)][+i]};
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset?.mq!==undefined){S.mq=t.value;rerender();const n=$('[data-mq]');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}},true);
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;let h=null;
+ if(d.medit)h=()=>{S.medit=+d.medit;S.mdelArm=null;rerender()};
+ else if(d.mcancel)h=()=>{S.medit=null;rerender()};
+ else if(d.mdel)h=async()=>{const id=+d.mdel;if(S.mdelArm!==id){S.mdelArm=id;rerender();return}S.mdelArm=null;b.disabled=true;await act('/api/school?a=stu.del',{id},'Student removed')};
+ else if(d.tedit)h=()=>{S.tedit=termAt(d.tedit);S.tdelArm=null;rerender()};
+ else if(d.tcancel)h=()=>{S.tedit=null;rerender()};
+ else if(d.tdel)h=async()=>{const t=termAt(d.tdel);if(S.tdelArm!==t){S.tdelArm=t;rerender();return}S.tdelArm=null;b.disabled=true;await act('/api/school?a=term.del',{term:t},'Term removed')};
+ if(h){e.preventDefault();e.stopImmediatePropagation();h()}
+},true);
+document.addEventListener('submit',async e=>{
+ const f=e.target;if(!f.dataset.mform&&!f.dataset.tform)return;
+ e.preventDefault();e.stopImmediatePropagation();const v=n=>(f.elements[n]?.value||'').trim();
+ if(f.dataset.mform){if(await act('/api/school?a=stu.edit',{id:+f.dataset.mform,roblox_user:v('u'),roblox_id:v('rid'),character:v('c'),grade:+v('g')},'Student saved')){S.medit=null;render()}}
+ else{const from=S.tedit;if(await act('/api/school?a=term.rename',{from,to:v('to')},'Term renamed')){S.tedit=null;render()}}
 },true);
 
 /* ---------- RENDER + EVENTS ---------- */

@@ -15,6 +15,7 @@ The website for South Laine Middle School (Laine ISD): the public school site pl
 - **Discipline and records:** referrals (warnings, detentions and suspensions), plus notes and schedule changes that go to the Principal for review.
 - **Student support:** advising meeting requests and the nurse's office log.
 - **Files and reports:** student files, transcripts and closing a term. Reports are sent as Discord DMs: grade, attendance, discipline, academic history, academic standing (Honor Roll and At Risk), operations, enrollment, student support, hiring and staffing reports, plus warning, detention and suspension notices.
+- **Students and Terms** (Directional Team: Principal, Directors and Owners): edit a student's Roblox username, Roblox user ID, character name or grade; remove a student and all their records; rename the current or past terms; remove a closed term from transcripts.
 - **Sample caseload:** an Owner can load 16 fictional students, with full records and sample applications, to try things out, then remove them in one click.
 - **Student portal:** each student's own schedule, grades, attendance and advising.
 - **Roblox verification:** optional Roblox account linking, with positions checked against the South Laine MS Roblox group.

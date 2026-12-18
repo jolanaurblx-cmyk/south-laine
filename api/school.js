@@ -7,7 +7,7 @@ import { json, query, readBody, handler, checkOrigin, HttpError, str, oneOf, int
 import { list, get, insert, update, upsert, remove, setting, setSetting, audit } from '../lib/db.js';
 import { requireUser } from '../lib/session.js';
 import { may, isStaffRank } from '../lib/ranks.js';
-import { COURSES, PERIODS, scheduleOf } from '../lib/courses.js';
+import { COURSES, PERIODS, scheduleOf, defaultSchedule } from '../lib/courses.js';
 import { sendDM } from '../lib/discord.js';
 import { caps, enrolledCounts } from '../lib/enroll.js';
 import { CATEGORIES, STATUSES, recalc, forStudent } from '../lib/assignments.js';
@@ -20,7 +20,7 @@ const PLACES = ['In-game advising office', 'Discord voice call', 'Either'];
 const NURSE_ACTIONS = ['First aid, returned to class', "Rested in nurse's office", 'Sent home (left session)', 'Referred to Student Support'];
 
 const nameOf = u => u.display_name || u.global_name || u.username;
-const ACADEMIC = ['attendance', 'gradebook', 'refs', 'records', 'review', 'health', 'files', 'meetings', 'reports', 'courses'];
+const ACADEMIC = ['attendance', 'gradebook', 'refs', 'records', 'review', 'health', 'files', 'meetings', 'reports', 'courses', 'manage'];
 function need(me, tool) { if (!may(me, tool)) throw new HttpError(403, 'Your position does not have access to this tool.'); }
 const isLeader = me => ['principal', 'owner'].includes(me.rank);
 
@@ -101,7 +101,7 @@ export default handler(async (req, res) => {
     if (tools.records || tools.review || tools.files || tools.reports) out.reviews = await list('reviews', { order: 'created_at.desc' });
     if (tools.meetings || tools.files || tools.reports) out.meetings = await list('meetings', { order: 'created_at.desc' });
     if (tools.health) out.health = await list('health_visits', { order: 'created_at.desc' });
-    if (tools.files || tools.reports || tools.records) out.history = await list('history');
+    if (tools.files || tools.reports || tools.records || tools.manage) out.history = await list('history');
     if (tools.reports) out.sent = await list('reports_sent', { order: 'created_at.desc', limit: 50 });
     if (tools.gradebook) {
       const asgs = await list('assignments', { where: { term }, order: 'created_at.desc' });
@@ -382,6 +382,78 @@ export default handler(async (req, res) => {
       }
       await setSetting('term', next);
       await audit(who, `closed ${term} and started ${next}`);
+      return done();
+    }
+
+    /* ---- Students and terms (Directional Team) ---- */
+    case 'stu.edit': {
+      need(me, 'manage');
+      const st = await studentById(b.id);
+      const roblox_user = str(b.roblox_user, { min: 3, max: 20, field: 'Roblox username' });
+      if (!/^[A-Za-z0-9_]+$/.test(roblox_user)) throw new HttpError(400, 'A Roblox username uses only letters, numbers and underscores.');
+      const roblox_id = str(b.roblox_id || '', { max: 20, field: 'Roblox user ID' }) || null;
+      if (roblox_id && !/^\d+$/.test(roblox_id)) throw new HttpError(400, 'A Roblox user ID is numbers only.');
+      const character = str(b.character, { min: 1, max: 60, field: 'Character name' });
+      const grade = Number(oneOf(Number(b.grade), [6, 7], 'Grade'));
+      const all = await list('students');
+      if (all.some(x => x.id !== st.id && String(x.roblox_user).toLowerCase() === roblox_user.toLowerCase())) throw new HttpError(400, `Another student already uses the Roblox username ${roblox_user}.`);
+      if (roblox_id && all.some(x => x.id !== st.id && String(x.roblox_id) === roblox_id)) throw new HttpError(400, 'Another student already uses that Roblox user ID.');
+      const patch = { roblox_user, roblox_id, character, grade };
+      const changes = [];
+      if (st.roblox_user !== roblox_user) changes.push(`username to ${roblox_user}`);
+      if ((st.roblox_id || null) !== roblox_id) changes.push('Roblox user ID');
+      if ((st.character || '') !== character) changes.push(`character name to ${character}`);
+      if (st.grade !== grade) {
+        // A new grade means a new set of classes; this term's grades start over.
+        patch.schedule = defaultSchedule(grade);
+        await remove('grades', { student_id: st.id, term });
+        changes.push(`grade to ${grade}th (schedule reset)`);
+      }
+      await update('students', { id: st.id }, patch);
+      if (changes.length) await audit(who, `changed ${st.roblox_user}'s ${changes.join(', ')}`);
+      return done();
+    }
+    case 'stu.del': {
+      need(me, 'manage');
+      const st = await studentById(b.id);
+      for (const t of ['grades', 'attendance', 'referrals', 'reviews', 'meetings', 'health_visits', 'history', 'assignment_scores']) {
+        try { await remove(t, { student_id: st.id }); } catch (e) { if (t !== 'assignment_scores') throw e; } // assignments.sql may not be run yet
+      }
+      await remove('students', { id: st.id });
+      await audit(who, `removed the student ${st.roblox_user} (${st.character || 'no character name'}) and all of their records`);
+      return done();
+    }
+    case 'term.rename': {
+      need(me, 'manage');
+      const from = str(b.from, { min: 1, max: 60, field: 'Term' });
+      const to = str(b.to, { min: 3, max: 60, field: 'New name' });
+      if (from === to) return done();
+      const hist = await list('history');
+      if (to === term || hist.some(h => h.term === to)) throw new HttpError(400, `There is already a term called ${to}.`);
+      if (from === term) {
+        await setSetting('term', to);
+        for (const t of ['grades', 'attendance']) await update(t, { term: from }, { term: to });
+        try { await update('assignments', { term: from }, { term: to }); } catch {}
+        // Grade rows are keyed student|term|period; rewrite their keys so later saves still match.
+        for (const g of await list('grades', { where: { term: to } })) {
+          const id = `${g.student_id}|${to}|${g.period}`;
+          if (g.id !== id) { await remove('grades', { id: g.id }); await upsert('grades', { ...g, id }); }
+        }
+      } else {
+        if (!hist.some(h => h.term === from)) throw new HttpError(404, 'Term not found.');
+        await update('history', { term: from }, { term: to });
+      }
+      await audit(who, `renamed the term ${from} to ${to}`);
+      return done();
+    }
+    case 'term.del': {
+      need(me, 'manage');
+      const name = str(b.term, { min: 1, max: 60, field: 'Term' });
+      if (name === term) throw new HttpError(400, "You can't remove the current term. Close it first, or rename it.");
+      const rows = (await list('history', { where: { term: name } })).filter(h => !h.transfer);
+      if (!rows.length) throw new HttpError(404, 'Term not found.');
+      for (const h of rows) await remove('history', { id: h.id });
+      await audit(who, `removed the past term ${name} from ${rows.length} transcripts`);
       return done();
     }
 
