@@ -1,0 +1,313 @@
+// Phase 2: academics and student records.
+//   GET  /api/school?a=bootstrap&date=YYYY-MM-DD   staff: everything their position may see
+//   GET  /api/school?a=me                          student: their own schedule, grades, attendance, meetings
+//   POST /api/school?a=<action>                    see the switch below
+
+import { json, query, readBody, handler, checkOrigin, HttpError, str, oneOf, int } from '../lib/http.js';
+import { list, get, insert, update, upsert, remove, setting, setSetting, audit } from '../lib/db.js';
+import { requireUser } from '../lib/session.js';
+import { may, isStaffRank } from '../lib/ranks.js';
+import { COURSES, PERIODS, scheduleOf } from '../lib/courses.js';
+import { sendDM } from '../lib/discord.js';
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const TERM_DEFAULT = 'Term 1 · Winter 2026–27';
+const TOPICS = ['Course selection or schedule change', 'Grades or progress check', 'Academic concern', 'Planning for next year', 'Other'];
+const TIMES = ['Monday, before session', 'Tuesday, before session', 'Wednesday, before session', 'Thursday, before session', 'After any session', 'Any time'];
+const PLACES = ['In-game advising office', 'Discord voice call', 'Either'];
+const NURSE_ACTIONS = ['First aid, returned to class', "Rested in nurse's office", 'Sent home (left session)', 'Referred to Student Support'];
+
+const nameOf = u => u.display_name || u.global_name || u.username;
+const ACADEMIC = ['attendance', 'gradebook', 'refs', 'records', 'review', 'health', 'files', 'meetings', 'reports', 'courses'];
+function need(me, tool) { if (!may(me, tool)) throw new HttpError(403, 'Your position does not have access to this tool.'); }
+const isLeader = me => ['principal', 'owner'].includes(me.rank);
+
+async function studentById(id) {
+  const st = await get('students', { id });
+  if (!st) throw new HttpError(404, 'Student not found.');
+  return st;
+}
+// Instructors may only grade and take attendance for courses assigned to them.
+async function checkCourse(me, tool, course) {
+  if (me.rank !== 'instructor') return;
+  const teachers = await setting('course_teachers', {});
+  if (teachers[course] !== me.id) throw new HttpError(403, `You aren't assigned to teach ${course}. Ask the Principal or Director of Campus Operations to assign it in the Courses tab.`);
+}
+
+export default handler(async (req, res) => {
+  const { a, date } = query(req);
+  const me = await requireUser(req);
+  const who = nameOf(me);
+  const term = await setting('term', TERM_DEFAULT);
+
+  /* ---------------- Student view ---------------- */
+  if (req.method === 'GET' && a === 'me') {
+    const st = await get('students', { discord_id: me.id });
+    if (!st) return json(res, 200, { student: null });
+    const [grades, att, meetings, hist] = await Promise.all([
+      list('grades', { where: { student_id: st.id, term } }), list('attendance', { where: { student_id: st.id } }),
+      list('meetings', { where: { student_id: st.id }, order: 'created_at.desc' }), list('history', { where: { student_id: st.id } }),
+    ]);
+    const advisors = (await list('users')).filter(u => ['advisor', 'senior-advisor'].includes(u.rank)).map(nameOf);
+    const teachers = await setting('course_teachers', {});
+    return json(res, 200, { term, student: { ...st, schedule: scheduleOf(st) }, grades, attendance: att, meetings, history: hist, advisors, teachers });
+  }
+
+  /* ---------------- Staff bootstrap ---------------- */
+  if (req.method === 'GET' && a === 'bootstrap') {
+    if (!isStaffRank(me.rank)) throw new HttpError(403, 'Staff only.');
+    const tools = Object.fromEntries(ACADEMIC.map(t => [t, may(me, t)]));
+    tools.suspend = isLeader(me);
+    tools.refdel = isLeader(me) || me.rank === 'dir-life';
+    tools.healthwrite = ['nurse', 'principal', 'owner'].includes(me.rank);
+    tools.termclose = isLeader(me);
+    const out = { term, tools, myId: me.id };
+    if (!Object.values(tools).some(Boolean)) return json(res, 200, out);
+    const teachers = await setting('course_teachers', {});
+    out.teachers = teachers;
+    const students = await list('students', { order: 'roblox_user.asc' });
+    out.students = students.map(s => ({ ...s, schedule: scheduleOf(s) }));
+    const mine = me.rank === 'instructor' ? Object.keys(teachers).filter(c => teachers[c] === me.id) : null;
+    out.myCourses = mine;
+    const onlyMine = rows => (mine ? rows.filter(r => mine.includes(r.course)) : rows);
+    if (tools.gradebook || tools.records || tools.files || tools.reports) out.grades = onlyMine(await list('grades', { where: { term } }));
+    if (tools.attendance || tools.files || tools.reports) {
+      const all = await list('attendance');
+      out.attendance = onlyMine(all);
+      out.attendanceDay = onlyMine(all.filter(r => !date || String(r.date).slice(0, 10) === date));
+    }
+    if (tools.refs || tools.files || tools.reports || tools.records) out.referrals = await list('referrals', { order: 'created_at.desc' });
+    if (tools.records || tools.review || tools.files) out.reviews = await list('reviews', { order: 'created_at.desc' });
+    if (tools.meetings || tools.files) out.meetings = await list('meetings', { order: 'created_at.desc' });
+    if (tools.health) out.health = await list('health_visits', { order: 'created_at.desc' });
+    if (tools.files || tools.reports || tools.records) out.history = await list('history');
+    if (tools.reports) out.sent = await list('reports_sent', { order: 'created_at.desc', limit: 50 });
+    return json(res, 200, out);
+  }
+
+  if (req.method !== 'POST') throw new HttpError(405, 'Method not allowed');
+  checkOrigin(req);
+  const b = await readBody(req);
+  const done = (extra = {}) => json(res, 200, { ok: true, ...extra });
+
+  switch (a) {
+    /* ---- Attendance ---- */
+    case 'att.set': {
+      need(me, 'attendance');
+      const st = await studentById(b.student_id);
+      const p = int(b.period, { min: 1, max: PERIODS, field: 'Period' });
+      const course = scheduleOf(st)[p - 1];
+      await checkCourse(me, 'attendance', course);
+      const d = str(b.date, { min: 10, max: 10, field: 'Date' });
+      if (!DATE.test(d)) throw new HttpError(400, 'Date is not valid.');
+      const status = oneOf(b.status, ['P', 'T', 'A'], 'Status');
+      await upsert('attendance', { id: `${st.id}|${d}|${p}`, student_id: st.id, date: d, period: p, course, status, term, marked_by: who });
+      return done();
+    }
+    case 'att.all': {
+      need(me, 'attendance');
+      const p = int(b.period, { min: 1, max: PERIODS, field: 'Period' });
+      const course = oneOf(b.course, Object.keys(COURSES), 'Course');
+      await checkCourse(me, 'attendance', course);
+      const d = str(b.date, { min: 10, max: 10, field: 'Date' });
+      if (!DATE.test(d)) throw new HttpError(400, 'Date is not valid.');
+      for (const st of await list('students')) {
+        if (scheduleOf(st)[p - 1] !== course) continue;
+        await upsert('attendance', { id: `${st.id}|${d}|${p}`, student_id: st.id, date: d, period: p, course, status: 'P', term, marked_by: who });
+      }
+      await audit(who, `marked everyone present in ${course} · P${p} on ${d}`);
+      return done();
+    }
+
+    /* ---- Grades ---- */
+    case 'grade.set': {
+      need(me, 'gradebook');
+      const st = await studentById(b.student_id);
+      const p = int(b.period, { min: 1, max: PERIODS, field: 'Period' });
+      const course = scheduleOf(st)[p - 1];
+      await checkCourse(me, 'gradebook', course);
+      const g = int(b.grade, { min: 0, max: 100, field: 'Grade' });
+      await upsert('grades', { id: `${st.id}|${term}|${p}`, student_id: st.id, term, period: p, course, grade: g, updated_by: who });
+      await audit(who, `set ${st.roblox_user}'s ${course} grade to ${g}%`);
+      return done();
+    }
+
+    /* ---- Referrals ---- */
+    case 'ref.add': {
+      need(me, 'refs');
+      const st = await studentById(b.student_id);
+      const action = oneOf(b.action, ['Warning', 'Detention', 'Suspension'], 'Action');
+      if (action === 'Suspension' && !isLeader(me)) throw new HttpError(403, 'Only the Principal can give suspensions.');
+      await insert('referrals', { student_id: st.id, action, reason: str(b.reason, { min: 3, max: 300, field: 'Reason' }), source: 'Portal', created_by: who });
+      await audit(who, `filed a ${action.toLowerCase()} for ${st.roblox_user}`);
+      return done();
+    }
+    case 'ref.del': {
+      if (!(isLeader(me) || me.rank === 'dir-life')) throw new HttpError(403, 'Only the Principal or Director of Campus Life can remove referrals.');
+      const r = await get('referrals', { id: b.id });
+      await remove('referrals', { id: b.id });
+      await audit(who, `removed a ${r?.action?.toLowerCase() || 'referral'}`);
+      return done();
+    }
+
+    /* ---- Notes and schedule changes (reviewed by the Principal) ---- */
+    case 'rv.add': {
+      need(me, 'records');
+      const st = await studentById(b.student_id);
+      const kind = oneOf(b.kind, ['note', 'schedule'], 'Kind');
+      const row = { kind, student_id: st.id, created_by: who, status: 'Pending' };
+      if (kind === 'note') row.text = str(b.text, { min: 3, max: 1500, field: 'Note' });
+      else {
+        const p = int(b.period, { min: 1, max: PERIODS, field: 'Period' });
+        const to = oneOf(b.to_course, Object.keys(COURSES), 'Course');
+        if (!COURSES[to].g.includes(st.grade)) throw new HttpError(400, `${to} isn't offered for ${st.grade}th grade.`);
+        const sched = scheduleOf(st);
+        if (sched[p - 1] === to) throw new HttpError(400, `${st.roblox_user} already has ${to} in period ${p}.`);
+        if ((await list('reviews', { where: { student_id: st.id, kind: 'schedule', period: p, status: 'Pending' } })).length)
+          throw new HttpError(409, `Period ${p} already has a change waiting for review.`);
+        Object.assign(row, { period: p, from_course: sched[p - 1], to_course: to, reason: str(b.reason, { min: 3, max: 300, field: 'Reason' }) });
+      }
+      const created = await insert('reviews', row);
+      if (isLeader(me)) await decideReview(created, 'Approved', 'Entered by the Principal', who);
+      else await audit(who, `sent a ${kind === 'note' ? 'note' : 'schedule change'} for ${st.roblox_user} to the Principal`);
+      return done({ autoApproved: isLeader(me) });
+    }
+    case 'rv.decide': {
+      need(me, 'review');
+      const r = await get('reviews', { id: b.id });
+      if (!r || r.status !== 'Pending') throw new HttpError(400, 'This item was already decided.');
+      await decideReview(r, oneOf(b.decision, ['Approved', 'Denied'], 'Decision'), str(b.comment, { max: 300 }), who);
+      return done();
+    }
+
+    /* ---- Advising meetings ---- */
+    case 'mtg.request': {
+      const st = await get('students', { discord_id: me.id });
+      if (!st) throw new HttpError(403, 'Only enrolled students can request advising meetings.');
+      const open = (await list('meetings', { where: { student_id: st.id } })).filter(m => ['Requested', 'Scheduled'].includes(m.status));
+      if (open.length) throw new HttpError(409, 'You already have an open request.');
+      await insert('meetings', {
+        student_id: st.id, topic: oneOf(b.topic, TOPICS, 'Topic'), detail: str(b.detail, { min: 3, max: 600, field: 'Details' }),
+        preferred_time: oneOf(b.preferred_time, TIMES, 'Preferred time'), place: oneOf(b.place, PLACES, 'Place'),
+        advisor_pref: str(b.advisor, { max: 60 }) || 'Any advisor', source: 'Website', status: 'Requested',
+      });
+      await audit(st.roblox_user, 'requested an advising meeting');
+      return done();
+    }
+    case 'mtg.cancel': {
+      const m = await get('meetings', { id: b.id });
+      if (!m) throw new HttpError(404, 'Not found.');
+      const st = await get('students', { id: m.student_id });
+      const own = st && st.discord_id === me.id;
+      if (!own) need(me, 'meetings');
+      await update('meetings', { id: m.id }, { status: 'Cancelled', handled_by: own ? null : who });
+      return done();
+    }
+    case 'mtg.schedule': {
+      need(me, 'meetings');
+      const m = await get('meetings', { id: b.id });
+      if (!m || m.status !== 'Requested') throw new HttpError(400, 'This request can no longer be scheduled.');
+      const when = str(b.when, { min: 16, max: 16, field: 'Date and time' });
+      await update('meetings', { id: m.id }, { status: 'Scheduled', meet_at: when, meet_place: oneOf(b.where, PLACES.slice(0, 2), 'Place'), reply: str(b.reply, { max: 300 }) || null, handled_by: who });
+      await audit(who, 'scheduled an advising meeting');
+      return done();
+    }
+    case 'mtg.decline': {
+      need(me, 'meetings');
+      await update('meetings', { id: b.id, status: 'Requested' }, { status: 'Declined', reply: str(b.reply, { max: 300 }) || null, handled_by: who });
+      return done();
+    }
+    case 'mtg.done': {
+      need(me, 'meetings');
+      const m = await get('meetings', { id: b.id });
+      if (!m || m.status !== 'Scheduled') throw new HttpError(400, 'Only scheduled meetings can be completed.');
+      await update('meetings', { id: m.id }, { status: 'Completed' });
+      const summary = str(b.summary, { max: 1500 });
+      if (summary) {
+        const created = await insert('reviews', { kind: 'note', student_id: m.student_id, text: `Advising meeting: ${summary}`, created_by: who, status: 'Pending' });
+        if (isLeader(me)) await decideReview(created, 'Approved', 'Entered by the Principal', who);
+      }
+      await audit(who, 'completed an advising meeting');
+      return done();
+    }
+
+    /* ---- Nurse's office ---- */
+    case 'health.add': {
+      if (!['nurse', 'principal', 'owner'].includes(me.rank)) throw new HttpError(403, 'Only the Campus Nurse logs visits.');
+      const st = await studentById(b.student_id);
+      await insert('health_visits', { student_id: st.id, concern: str(b.concern, { min: 3, max: 300, field: 'Concern' }), action: oneOf(b.action, NURSE_ACTIONS, 'Action'), created_by: who });
+      await audit(who, `logged a nurse visit for ${st.roblox_user}`);
+      return done();
+    }
+
+    /* ---- Files, courses and terms ---- */
+    case 'file.open': {
+      need(me, 'files');
+      const st = await studentById(b.student_id);
+      await audit(who, `opened ${st.roblox_user}'s student file`);
+      return done();
+    }
+    case 'courses.set': {
+      need(me, 'courses');
+      const staff = await list('users', { where: { rank: 'instructor' } });
+      const map = {};
+      for (const [c, uid] of Object.entries(b.map || {})) {
+        oneOf(c, Object.keys(COURSES), 'Course');
+        if (uid && !staff.some(u => u.id === uid)) throw new HttpError(400, 'Teachers must be Instructors who have signed in.');
+        if (uid) map[c] = uid;
+      }
+      await setSetting('course_teachers', map);
+      await audit(who, 'updated course teacher assignments');
+      return done();
+    }
+    case 'term.close': {
+      if (!isLeader(me)) throw new HttpError(403, 'Only the Principal can close a term.');
+      const next = str(b.next, { min: 3, max: 60, field: 'New term name' });
+      if (next === term) throw new HttpError(400, 'The new term needs a different name.');
+      const [students, grades, att] = await Promise.all([list('students'), list('grades', { where: { term } }), list('attendance', { where: { term } })]);
+      for (const st of students) {
+        const sched = scheduleOf(st);
+        const courses = sched.map((c, i) => ({ c, g: grades.find(g => g.student_id === st.id && g.period === i + 1)?.grade ?? 100, h: !!COURSES[c]?.h }));
+        const mine = att.filter(r => r.student_id === st.id);
+        await insert('history', { student_id: st.id, term, courses, att: { P: mine.filter(r => r.status === 'P').length, T: mine.filter(r => r.status === 'T').length, A: mine.filter(r => r.status === 'A').length } });
+      }
+      await setSetting('term', next);
+      await audit(who, `closed ${term} and started ${next}`);
+      return done();
+    }
+
+    /* ---- Reports sent as Discord messages ---- */
+    case 'report.send': {
+      need(me, 'reports');
+      const title = str(b.title, { min: 3, max: 120, field: 'Title' });
+      const text = str(b.text, { min: 10, max: 20000, field: 'Report' });
+      let discordId, label;
+      if (b.to === 'student') {
+        const st = await studentById(b.id);
+        discordId = st.discord_id; label = `${st.roblox_user} (@${st.discord_user || 'unknown'})`;
+      } else if (b.to === 'staff') {
+        const u = await get('users', { id: b.id });
+        if (!u || !isStaffRank(u.rank)) throw new HttpError(400, 'Pick a staff member.');
+        discordId = u.id; label = `${nameOf(u)} (@${u.username})`;
+      } else throw new HttpError(400, 'Pick who to send it to.');
+      const r = await sendDM(discordId, text, `${title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.txt`);
+      await insert('reports_sent', { title, recipient: label, status: r.status, sent_by: who });
+      await audit(who, `sent "${title}" to ${label} on Discord (${r.status})`);
+      if (!r.ok) throw new HttpError(502, r.status);
+      return done({ status: r.status });
+    }
+  }
+  throw new HttpError(404, 'Unknown action');
+});
+
+async function decideReview(r, decision, comment, who) {
+  await update('reviews', { id: r.id }, { status: decision, reviewer: who, comment: comment || null, decided_at: new Date().toISOString() });
+  const st = await get('students', { id: r.student_id });
+  if (decision === 'Approved' && r.kind === 'schedule' && st) {
+    const sched = [...scheduleOf(st)];
+    sched[r.period - 1] = r.to_course;
+    await update('students', { id: st.id }, { schedule: sched });
+    await remove('grades', { student_id: st.id, period: r.period });  // new class starts fresh
+  }
+  await audit(who, `${decision.toLowerCase()} ${r.created_by}'s ${r.kind === 'schedule' ? `schedule change for ${st?.roblox_user} (P${r.period} ${r.from_course} → ${r.to_course})` : `note on ${st?.roblox_user}`}`);
+}

@@ -6,6 +6,7 @@ import { list, get, insert, update, remove, setting, setSetting, audit } from '.
 import { requireUser } from '../lib/session.js';
 import { may, isStaffRank, POSITIONS, RANKS } from '../lib/ranks.js';
 import { caps, enrolledCounts, seatsOpen, raiseAlert, renumberWaitlist, enrollFromApp, shuffle } from '../lib/enroll.js';
+import { groupRoles, groupId } from '../lib/roblox.js';
 
 const CATS = ['School Events', 'Athletics', 'Administrative', 'Terms & Grading', 'Holidays & Breaks', 'District', 'Staff Schedule', 'note'];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -30,7 +31,14 @@ export default handler(async (req, res) => {
     }
     if (may(me, 'apps')) out.apps = await list('job_apps', { order: 'created_at.desc' });
     if (may(me, 'log')) out.log = await list('audit_log', { order: 'created_at.desc', limit: 200 });
-    if (may(me, 'roles')) out.roleMap = await setting('role_map', {});
+    if (may(me, 'roles')) {
+      out.roleMap = await setting('role_map', {});
+      out.groupMap = await setting('group_rank_map', {});
+      out.verifyMode = await setting('verify_mode', 'discord');
+      out.groupId = groupId();
+      out.robloxConfigured = !!process.env.ROBLOX_CLIENT_ID;
+      try { out.groupRoles = await groupRoles(); } catch { out.groupRoles = null; }
+    }
     return json(res, 200, out);
   }
 
@@ -174,7 +182,16 @@ export default handler(async (req, res) => {
         map[roleId] = oneOf(rank, Object.keys(RANKS).filter(r => r !== 'visitor'), 'Position');
       }
       await setSetting('role_map', map);
-      await audit(who, 'updated the Discord role → position map');
+      if (b.groupMap) {
+        const gm = {};
+        for (const [rk, pos] of Object.entries(b.groupMap)) {
+          const n = int(rk, { min: 1, max: 255, field: 'Group rank' });
+          gm[n] = oneOf(pos, Object.keys(RANKS).filter(r => r !== 'visitor'), 'Position');
+        }
+        await setSetting('group_rank_map', gm);
+      }
+      if (b.mode) await setSetting('verify_mode', oneOf(b.mode, ['discord', 'roblox', 'both'], 'Verification'));
+      await audit(who, `updated position mapping (verification: ${b.mode || 'unchanged'})`);
       return done();
     }
   }

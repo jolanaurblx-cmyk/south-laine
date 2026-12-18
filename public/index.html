@@ -482,7 +482,7 @@ function hydrateHS(){
 const TEAMD={dir:'The leadership team that guides South Laine Middle School, supports every staff member, and keeps each session running.',coord:'Coordinators who handle enrollment, campus activities and student support.',acad:'Instructors and advisors who teach classes and guide every student\'s academic plan.',sup:'The front office and campus nurse, keeping the school running day to day.'};
 const BIOMAX=500;
 const scard=p=>{const i=S.staff.indexOf(p);return `<article class="scard"><div class="top"></div>${hs(p,104)}<h3>${esc(p.n)}</h3><div class="h">@${esc(p.disc)}</div><div class="pos">${esc(RANKS[p.rank].n)}</div>${p.bio?`<p class="bio">${esc(p.bio)}</p><button class="ghost" data-bio="${i}">Read Bio</button>`:''}</article>`};
-const sgrid=list=>list.length?`<div class="sgrid">${list.map(scard).join('')}</div>`:'<p class="demo">No one here yet.</p>';
+const sgrid=list=>list.length?`<div class="sgrid">${list.map(scard).join('')}</div>`:(S.loaded?'<p class="demo">No one here yet. Staff appear after they sign in to the SIS Portal.</p>':'<p class="demo">Loading staff…</p>');
 function bioModal(){const p=S.staff[S.bioOpen];if(!p)return'';
  return `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(p.n)}"><div class="mcard" style="text-align:center"><div style="text-align:right"><button class="ghost sq" data-bioclose="1" aria-label="Close">×</button></div>
  ${hs(p,112)}<h2 style="margin:12px 0 2px">${esc(p.n)}</h2><div class="demo">@${esc(p.disc)}</div><p style="margin:6px 0 0"><b>${esc(RANKS[p.rank].n)}</b><br><span class="demo">${TEAMS[RANKS[p.rank].t]||''}</span></p>
@@ -541,12 +541,12 @@ const SEED_APPS=()=>[
 const LP={A:4,B:3,C:2,D:1,F:0};
 const isHonors=c=>!!CATALOG[c]?.h;
 function gpaOf(list){if(!list.length)return null;let u=0,w=0;list.forEach(x=>{const p=LP[letter(x.g)];u+=p;w+=p+(x.h&&x.g>=60?.5:0)});return{u:(u/list.length).toFixed(2),w:(w/list.length).toFixed(2)}}
-const curCourses=s=>S.sched[s].map((c,i)=>{const sec=secOf(c,i);return{p:i+1,c,sec,g:gr(s,sec),t:CATALOG[c]?.t||'',h:isHonors(c)}});
+const curCourses=s=>S.sched[s].map((c,i)=>{const sec=secOf(c,i);return{p:i+1,c,sec,g:gr(s,sec),t:teacherOf(c),h:isHonors(c)}});
 const secOf=(c,i)=>`${c} · P${i+1}`;
 const histOf=s=>S.hist[s]||[];
 const allGraded=s=>[...histOf(s).flatMap(t=>t.courses),...curCourses(s)];
-function attOfStu(s){const r={P:0,T:0,A:0};Object.entries(S.att).forEach(([k,v])=>{if(k.startsWith(s+'|')&&r[v]!=null)r[v]++});histOf(s).forEach(t=>{if(t.att){r.P+=t.att.P;r.T+=t.att.T;r.A+=t.att.A}});const n=r.P+r.T+r.A;return{...r,n,rate:n?Math.round((r.P+r.T)/n*100):null}}
-const charOf=s=>S.en.find(a=>a.user===s&&a.st==='Accepted')?.cname||'';
+
+const charOf=s=>S.chars?.[s]||'';
 const SEED_HIST=()=>({
  maya_rides:[{term:'Transfer credit · Westbrook Academy (Roblox), 6th grade',transfer:true,courses:[{c:'Math 6',g:88},{c:'English 6',g:93},{c:'Science 6',g:91},{c:'Social Studies 6',g:85},{c:'Art',g:97}],att:{P:22,T:2,A:1}}],
  tr3vor_rbx:[{term:'Transfer credit · Ridgeview Middle (Roblox), 6th grade',transfer:true,courses:[{c:'Math 6',g:71},{c:'English 6',g:78},{c:'Science 6',g:74},{c:'Social Studies 6',g:80},{c:'PE',g:95}],att:{P:15,T:4,A:6}}]});
@@ -557,7 +557,7 @@ const SEED_REFS=()=>[
  {id:3,stu:'tr3vor_rbx',by:'Principal Ortega',r:'Repeated disruption after two warnings and a detention',a:'Suspension',d:'Dec 17, 2026',src:'Portal'},
  {id:2,stu:'tr3vor_rbx',by:'Ms. Brooks',r:'Arguing with a classmate during World History',a:'Detention',d:'Dec 16, 2026',src:'Portal'},
  {id:1,stu:'tr3vor_rbx',by:'Mr. Hale',r:'Spamming chat during class',a:'Warning',d:'Dec 16, 2026',src:'Portal'}];
-const discOf=s=>(S.en.find(a=>a.user===s)?.disc)||s.toLowerCase();
+const discOf=s=>S.stuRow?.[s]?.discord_user||'unknown';
 const pad=(t,n)=>{t=String(t);return t.length>n?t.slice(0,n-1)+'…':t.padEnd(n)};
 const scopeStu=sc=>sc==='6'?STU.filter((x,i)=>GL[i]===6):sc==='7'?STU.filter((x,i)=>GL[i]===7):sc==='all'?[...STU]:[S.rp.stu];
 const scopeName=sc=>sc==='6'?'6th grade':sc==='7'?'7th grade':sc==='all'?'Whole school':null;
@@ -675,7 +675,7 @@ const mtgTag=m=>`<span class="tag m-${m.st}">${m.st}</span>`;
 const REVIEW=['principal','owner'];
 const sec=(c,i)=>`${c} · P${i+1}`;
 const secsOf=s=>S.sched[s].map(sec);
-const SECTIONS=()=>[...new Set(STU.flatMap(secsOf))].sort((a,b)=>a.slice(-1)-b.slice(-1)||a.localeCompare(b));
+const SECTIONS=()=>[...new Set(STU.flatMap(secsOf))].filter(x=>!S.myCourses||S.myCourses.includes(x.split(' · ')[0])).sort((a,b)=>a.slice(-1)-b.slice(-1)||a.localeCompare(b));
 const roster=c=>STU.filter(s=>secsOf(s).includes(c));
 const gr=(s,c)=>S.grades[s][c]??(S.grades[s][c]=100);
 const cur=()=>SECTIONS().includes(S.cls)?S.cls:SECTIONS()[0];
@@ -779,7 +779,7 @@ terms:`<p class="lead">Last updated December 18, 2026</p>
 <h3>9. Contact and appeals</h3>
 <p>For questions, or to appeal a decision, open a ticket in the Laine ISD Discord server. Discipline decisions can be appealed to the School Board.</p>`,
 
-privacy:`<p class="lead">Last updated December 18, 2026</p>
+privacy:`<p class="lead">Last updated December 18, 2026 (Phase 2: school records, Roblox linking and Discord messages)</p>
 <p>This policy explains what the South Laine Middle School website and the Laine SIS Portal ("the site") collect, why, and what you can do about it. The short version: we collect only what we need to run the roleplay school, we never sell it, and we don't use ads or tracking.</p>
 
 <h3>1. What we collect</h3>
@@ -789,21 +789,27 @@ privacy:`<p class="lead">Last updated December 18, 2026</p>
 <p>We ask Discord for only two permissions: your basic profile (<code>identify</code>) and your membership in our server (<code>guilds.members.read</code>). We can't see your email, messages, other servers or friends.</p>
 <p><b>Enrollment form:</b> your Roblox username, an optional Roblox user ID, your character's name and background, grade, elective and club interests, which sessions you can attend, and how you heard about us.</p>
 <p><b>Employment application:</b> your roleplay name, Roblox username and optional user ID, the Discord ID you type in, gender, whether you're 15 or older (yes or no only, not your birthday), time zone, start date, the position, and your answers to the application questions.</p>
+<p><b>Linking your Roblox account (optional, but may be required for staff):</b> when you sign in with Roblox, Roblox shares your Roblox user ID and username. We look up your rank in the South Laine MS Roblox group to check your portal position, and we show your Roblox avatar in the staff directory.</p>
+<p><b>School records</b> for enrolled students, all part of the roleplay: class schedule, grades, attendance, transcripts and past terms, referrals (warnings, detentions and suspensions), advisor and staff notes, schedule change requests, advising meeting requests and roleplay nurse's office visits.</p>
+<p><b>Discord messages:</b> staff can send reports and notices (such as a grade report or a detention notice) to you as a direct message from the Laine SIS bot. We keep a record of what was sent, to whom and when.</p>
 <p><b>Staff profiles:</b> the directory name, Roblox user ID and bio that staff choose to add.</p>
 <p><b>Activity records:</b> an audit log of portal actions (for example "accepted an enrollment form"), with who did it and when.</p>
 
 <h3>2. How we use it</h3>
 <ul><li>to sign you in and show the right portal tools for your position</li>
 <li>to review enrollment forms and job applications, run enrollment lotteries, and contact you on Discord about decisions</li>
+<li>to run classes and school life: schedules, grades, attendance, discipline, advising and transcripts</li>
+<li>to send you reports and notices as Discord direct messages</li>
 <li>to show the public Staff Directory (staff names, Discord usernames, positions, bios and Roblox avatars)</li>
 <li>to keep the school fair and safe, and to investigate misuse</li></ul>
 <p>We don't sell, rent or trade your information, and we don't use it for advertising.</p>
 
 <h3>3. Who can see it</h3>
 <ul><li><b>The public:</b> staff directory profiles, announcements and calendar events.</li>
-<li><b>Staff:</b> only the records their position needs. For example, the enrollment team sees enrollment forms, and HR sees job applications.</li>
+<li><b>You:</b> enrolled students can see their own schedule, grades, attendance and advising requests in the SIS Portal.</li>
+<li><b>Staff:</b> only the records their position needs. For example, instructors see only the classes they teach, the enrollment team sees enrollment forms, HR sees job applications, and nurse's office visits are visible only to the Campus Nurse, Student Support and the Principal.</li>
 <li><b>Service providers</b> that run the site for us:
- <ul><li>Vercel, which hosts the site</li><li>Supabase, which hosts the database</li><li>Discord, for sign-in</li><li>Roblox, which provides avatar pictures for Roblox user IDs</li><li>Google Fonts, which provides the site's typefaces and receives your browser's IP address when fonts load</li></ul></li></ul>
+ <ul><li>Vercel, which hosts the site</li><li>Supabase, which hosts the database</li><li>Discord, for sign-in and direct messages</li><li>Roblox, for optional Roblox sign-in, group rank checks and avatar pictures</li><li>Google Fonts, which provides the site's typefaces and receives your browser's IP address when fonts load</li></ul></li></ul>
 <p>We may share information if the law requires it, or to report safety concerns to Discord or Roblox.</p>
 
 <h3>4. Cookies</h3>
@@ -815,7 +821,7 @@ privacy:`<p class="lead">Last updated December 18, 2026</p>
 <h3>6. Your choices</h3>
 <ul><li><b>See or correct your information:</b> your forms' status is under <b>My Applications</b> in the SIS Portal, and staff can edit their own profile.</li>
 <li><b>Delete your information:</b> open a ticket in the Laine ISD Discord server and ask for your records to be deleted.</li>
-<li><b>Stop sign-in access:</b> you can remove the "Laine SIS" app at any time in Discord, under User Settings → Authorized Apps.</li></ul>
+<li><b>Stop sign-in access:</b> you can remove the "Laine SIS" app at any time in Discord (User Settings → Authorized Apps) and in your Roblox account settings, where Roblox lists the apps you've authorized.</li></ul>
 
 <h3>7. Children</h3>
 <p>The site is for people <b>13 and older</b>, the minimum age to use Discord. We don't knowingly collect information from anyone under 13. If you believe someone under 13 has signed in or submitted a form, tell us in a Discord ticket and we'll delete their information. Please keep all form answers fictional and never share real personal details.</p>
@@ -843,7 +849,7 @@ athletics:`<p>The Mustangs compete in in-game tournaments against other Roblox s
 'mustang-way':`<p class="lead">Commitment, leadership and education guide everything at South Laine.</p>`+cards([['Commitment','Show up to sessions, check in to every class and follow through on your work and your word.'],['Leadership','Set the example for your classmates, help new students find their way and own your mistakes.'],['Education','Take your courses seriously, ask questions and challenge yourself, from core classes to Career & Technical Education.']]),
 'spirit-wear':`<p>Show your Mustang pride with silver and navy avatar shirts from the Laine ISD Roblox group store. Wear them on Spirit Thursdays and game days.</p>`+SAMPLE,
 curriculum:`<p>Every student takes six classes per session: academically rigorous core classes for their grade plus electives, with more Career & Technical Education courses on the way. Courses are organized into four departments.</p>`+tbl(['Department','6th grade','7th grade'],DEPTS.map(d=>[`<b>${d}</b>`,...[6,7].map(g=>forGrade(g).filter(c=>CATALOG[c].d===d).map(cName).join('<br>'))]))+`<h3 style="margin-top:22px">How grades are weighted</h3>`+tbl(['Part','Weight'],[['Classwork and participation','40%'],['In-game quizzes','35%'],['Projects','25%']])+SAMPLE,
-courses:DEPTS.map(d=>`<h3 style="margin-top:20px">${d}</h3>`+tbl(['Course','Type','Grade','Teacher'],Object.keys(CATALOG).filter(c=>CATALOG[c].d===d).map(c=>[cName(c),CATALOG[c].ty,CATALOG[c].g.map(g=>g+'th').join(', '),CATALOG[c].t]))).join('')+`<p class="demo">Teacher assignments are sample content — replace with your own.</p>`,
+courses:DEPTS.map(d=>`<h3 style="margin-top:20px">${d}</h3>`+tbl(['Course','Type','Grade'],Object.keys(CATALOG).filter(c=>CATALOG[c].d===d).map(c=>[cName(c),CATALOG[c].ty,CATALOG[c].g.map(g=>g+'th').join(', ')]))).join(''),
 program:`<p class="lead">Course sequencing from 6th to 7th grade.</p>`+tbl(['Department','6th grade','→','7th grade'],[['Mathematics','Foundations for Pre-Algebra','→','Pre-Algebra'],['World Languages & Cultures','Social Studies<br>Foundations for MS French','→','World History'],['English & Media','English Language Arts (6th)','→','English Language Arts (7th)'],['Science','Science (6th)','→','Earth and Space Science']])+`<h3 style="margin-top:22px">Electives</h3>`+tbl(['Elective','Department','Open to'],Object.keys(CATALOG).filter(c=>CATALOG[c].ty==='Elective').map(c=>[cName(c),CATALOG[c].d,CATALOG[c].g.map(g=>g+'th').join(' and ')])),
 'grad-plan':`<p>To move up from 6th to 7th grade, and to complete 7th grade at South Laine, a student needs:</p><ul><li>Passing grades (70% or higher) in every core class for their grade</li><li>At least 75% attendance across the year</li><li>No suspensions in the final term</li></ul>`+SAMPLE,
 
@@ -1007,14 +1013,28 @@ const TABS=[
  {id:'overview',n:'Overview',g:'General',ok:()=>true},
  {id:'myapps',n:'My Applications',g:'General',ok:()=>!S.user.staff},
  {id:'profile',n:'Directory Profile',g:'General',ok:()=>S.user.staff},
+ {id:'schedule',n:'My Schedule',g:'Student',ok:()=>!!S.mystu},
+ {id:'grades',n:'My Grades',g:'Student',ok:()=>!!S.mystu},
+ {id:'myatt',n:'My Attendance',g:'Student',ok:()=>!!S.mystu},
+ {id:'advising',n:'Academic Advising',g:'Student',ok:()=>!!S.mystu},
+ {id:'attendance',n:'Take Attendance',g:'Teaching',ok:()=>may('attendance')},
+ {id:'gradebook',n:'Gradebook',g:'Teaching',ok:()=>may('gradebook')},
+ {id:'refs',n:'Referrals',g:'Student Support',ok:()=>may('refs')},
+ {id:'meetings',n:()=>{const c=(S.mtg||[]).filter(m=>m.st==='Requested').length;return 'Meeting Requests'+(c?` (${c})`:'')},g:'Student Support',ok:()=>may('meetings')},
+ {id:'files',n:'Student Files',g:'Student Support',ok:()=>may('files')},
+ {id:'records',n:'Student Records',g:'Student Support',ok:()=>may('records')},
+ {id:'health',n:"Nurse's Office",g:'Student Support',ok:()=>may('health')},
  {id:'enroll',n:()=>'Enrollment'+(openAlerts().length?' (!)':''),g:'Administration',ok:()=>may('enroll')},
  {id:'apps',n:()=>{const c=S.apps.filter(a=>a.st==='Pending').length;return 'Job Applications'+(c?` (${c})`:'')},g:'Administration',ok:()=>may('apps')},
  {id:'staff',n:'Staff and Positions',g:'Administration',ok:()=>may('staff')},
+ {id:'courses',n:'Courses and Teachers',g:'Administration',ok:()=>may('courses')},
  {id:'positions',n:'Hiring',g:'Leadership',ok:()=>may('positions')},
  {id:'log',n:'Audit Log',g:'Leadership',ok:()=>may('log')},
+ {id:'review',n:()=>{const c=(S.rv||[]).filter(r=>r.st==='Pending').length;return 'Principal Review'+(c?` (${c})`:'')},g:'Leadership',ok:()=>may('review')},
+ {id:'reports',n:'Reports',g:'Leadership',ok:()=>may('reports')},
  {id:'announce',n:'Announcements',g:'Campus Life',ok:()=>may('announce')},
  {id:'events',n:'Calendar Events',g:'Campus Life',ok:()=>may('events')},
- {id:'roles',n:'Discord Roles',g:'Owner',ok:()=>may('roles')}];
+ {id:'roles',n:'Roles and Group',g:'Owner',ok:()=>may('roles')}];
 
 function portal(){
  const u=S.user,tabs=TABS.filter(t=>t.ok()),me=S.staff.find(p=>p.id===u.id)||{n:u.name,rank:u.rank,rid:u.roblox_id};
@@ -1046,21 +1066,21 @@ overview(){
  <ul>${TABS.filter(t=>t.ok()&&t.id!=='overview').map(t=>`<li>${tl(t)}</li>`).join('')}</ul>
  ${u.rank!=='owner'?`<div class="lock">Other tools are locked for your position. Sign Out and pick another demo account to compare.</div>`:''}</div></div>`},
 
-schedule(){const s=S.user.name,pend=S.rv.filter(r=>r.stu===s&&r.kind==='schedule'&&r.st==='Pending');return `<h2>My Schedule</h2>
+schedule(){const s=MYSTU(),pend=S.rv.filter(r=>r.stu===s&&r.kind==='schedule'&&r.st==='Pending');return `<h2>My Schedule</h2>
  ${pend.map(r=>`<div class="notice" style="border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent);margin-bottom:14px">A change to period ${r.p+1} (${esc(r.from)} → ${esc(r.to)}) is waiting for principal review.</div>`).join('')}
  <table><thead><tr><th>Period</th><th>Class</th><th>Teacher</th><th>Room</th></tr></thead><tbody>
- ${S.sched[s].map((c,i)=>`<tr><td>${i+1}</td><td>${cName(c)}</td><td>${CATALOG[c].t}</td><td>${CATALOG[c].r}</td></tr>`).join('')}</tbody></table>`},
+ ${S.sched[s].map((c,i)=>`<tr><td>${i+1}</td><td>${cName(c)}</td><td>${esc(teacherOf(c))}</td><td>${CATALOG[c].r}</td></tr>`).join('')}</tbody></table>`},
 
-grades(){const s=S.user.name;return `<h2>My Grades</h2><p>Overall Average <b>${avg(s)}%</b></p><table><thead><tr><th>Class</th><th>Grade</th><th>Letter</th></tr></thead><tbody>
+grades(){const s=MYSTU();return `<h2>My Grades</h2><p>Overall Average <b>${avg(s)}%</b></p><table><thead><tr><th>Class</th><th>Grade</th><th>Letter</th></tr></thead><tbody>
  ${secsOf(s).map(c=>`<tr><td>${esc(c)}</td><td>${gr(s,c)}%</td><td>${letter(gr(s,c))}</td></tr>`).join('')}</tbody></table>`},
 
-myatt(){const s=S.user.name,L={P:'Present',T:'Tardy',A:'Absent','':'Not taken yet'};return `<h2>My Attendance · ${today()}</h2><table><thead><tr><th>Class</th><th>Status</th></tr></thead><tbody>
+myatt(){const s=MYSTU(),L={P:'Present',T:'Tardy',A:'Absent','':'Not taken yet'};return `<h2>My Attendance · ${today()}</h2><table><thead><tr><th>Class</th><th>Status</th></tr></thead><tbody>
  ${secsOf(s).map(c=>`<tr><td>${esc(c)}</td><td>${L[attOf(s,c)]}</td></tr>`).join('')}</tbody></table>
  <p class="demo">Checking in to a class in-game marks you present automatically.</p>`},
 
 attendance(){const c=cur();return `<h2>Take Attendance</h2>
  <div class="row"><label>Class<select data-cls>${SECTIONS().map(x=>`<option ${x===c?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
- <button class="ghost" data-act="allP" style="align-self:end">Mark All Present</button></div>
+ <label>Date<input type="date" data-attdate value="${S.attDate||todayIso()}"></label><button class="ghost" data-act="allP" style="align-self:end">Mark All Present</button></div>${SECTIONS().length?'':'<div class="lock" style="margin-top:14px">No classes to show. Instructors only see courses assigned to them in the Courses tab.</div>'}
  <table style="margin-top:14px"><thead><tr><th>Student</th><th>Status</th></tr></thead><tbody>
  ${roster(c).map(s=>`<tr><td>${esc(s)}</td><td><div class="seg">${['P','T','A'].map(v=>`<button class="${v} ${attOf(s,c)===v?'on':''}" data-att="${esc(s)}" data-v="${v}">${{P:'Present',T:'Tardy',A:'Absent'}[v]}</button>`).join('')}</div></td></tr>`).join('')}</tbody></table>`},
 
@@ -1141,8 +1161,8 @@ enroll(){const f=S.enf||'Pending',list=S.en.filter(a=>f==='All'||a.st===f);
  </div>`).join('')||'<div class="lock">Nothing here.</div>'}
  ${S.lots.length?`<h3 style="margin-top:26px">Lottery History</h3>${S.lots.map(l=>`<div class="note"><b>${l.g}th grade · ${l.n} seat${l.n>1?'s':''} awarded from ${l.order.length} entrant${l.order.length>1?'s':''}</b><p>Drawn order: ${l.order.map((n,i)=>i<l.n?`<b>${i+1}. ${esc(n)} (accepted)</b>`:`${i+1}. ${esc(n)}`).join(', ')}</p><small class="demo">Run by ${esc(l.by)} · ${esc(l.d)}</small></div>`).join('')}`:''}`},
 
-advising(){const s=S.user.name,mine=S.mtg.filter(m=>m.stu===s),open=mine.find(openM);
- return `<h2>Academic Advising</h2><p>Request a meeting with an academic advisor. You can also request one in-game at the advising kiosk in the main hall, or by typing <b>/advising</b> and your question in chat.</p>
+advising(){const s=MYSTU(),mine=S.mtg.filter(m=>m.stu===s),open=mine.find(openM);
+ return `<h2>Academic Advising</h2><p>Request a meeting with an academic advisor. An advisor will schedule a time and place with you.</p>
  ${open?`<div class="card" style="border-color:var(--accent)"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Your current request</h3>${mtgTag(open)}</div>
   <p><b>${esc(open.topic)}</b> · requested ${esc(open.d)} on the ${open.src==='In-game'?'in-game kiosk':'website'}</p>
   ${open.st==='Scheduled'?`<p class="lead" style="margin:6px 0">${fmtW(open.when)} · ${esc(open.where)}</p><p>With ${esc(open.by)}${open.reply?`: “${esc(open.reply)}”`:''}</p>`:`<p>Waiting for an advisor to schedule it. You'll see the time here and get a notice in-game when you join.</p>`}
@@ -1159,7 +1179,7 @@ advising(){const s=S.user.name,mine=S.mtg.filter(m=>m.stu===s),open=mine.find(op
 
 meetings(){const f=S.mf||'open',list=S.mtg.filter(m=>f==='all'||openM(m));
  return `<h2>Meeting Requests</h2><p>Students request meetings from the SIS Portal website or the in-game advising kiosk. Scheduling a meeting shows the time on the student's portal and sends them a notice in-game.</p>
- <div class="row" style="margin-bottom:14px"><div class="seg"><button class="${f==='open'?'on P':''}" data-mf="open">Open</button><button class="${f==='all'?'on P':''}" data-mf="all">All</button></div><button class="ghost" data-act="simm">Simulate In-Game Request</button></div>
+ <div class="row" style="margin-bottom:14px"><div class="seg"><button class="${f==='open'?'on P':''}" data-mf="open">Open</button><button class="${f==='all'?'on P':''}" data-mf="all">All</button></div></div>
  ${list.map(m=>`<div class="card" style="margin-bottom:14px">
   <div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(m.stu)} · ${GL[STU.indexOf(m.stu)]}th grade</h3><span class="row" style="gap:6px"><span class="src">${m.src==='In-game'?'In-game kiosk':'Website'}</span>${mtgTag(m)}</span></div>
   <p><b>${esc(m.topic)}</b> — ${esc(m.detail)}</p>
@@ -1221,7 +1241,7 @@ reports(){
  const refs=notice?S.refs.filter(x=>x.stu===r.stu&&x.a===r.type):[];
  if(notice&&!refs.some(x=>x.id===r.ref))r.ref=refs[0]?.id??null;
  const text=buildReport(),n=text?text.length:0;
- const recips=[...(one?[[`student`,`${r.stu} (student) · @${discOf(r.stu)}`]]:[]),...S.staff.map((p,i)=>[`staff:${i}`,`${p.n} · @${p.disc} · ${RANKS[p.rank].n}`]),['custom','Another Discord user…']];
+ const recips=[...(one?[[`student`,`${r.stu} (student) · @${discOf(r.stu)}`]]:[]),...S.staff.map((p,i)=>[`staff:${i}`,`${p.n} · @${p.disc} · ${RANKS[p.rank].n}`])];
  if(!recips.some(([k])=>k===r.to))r.to=recips[0][0];
  const toName=r.to==='student'?discOf(r.stu):r.to==='custom'?r.custom.replace(/^@/,''):S.staff[+r.to.split(':')[1]]?.disc;
  return `<h2>Reports</h2><p>Build a report or notice, check how it will look in Discord, then send it as a direct message from the Laine SIS bot.</p>
@@ -1254,7 +1274,7 @@ records(){
  <div class="kpis" style="margin-top:16px"><div>Grade Level<b>${GL[STU.indexOf(s)]}th</b></div><div>Average<b>${avg(s)}%</b></div><div>Referrals<b>${S.refs.filter(r=>r.stu===s).length}</b></div><div>Pending Reviews<b>${items.filter(r=>r.st==='Pending').length}</b></div></div>
  <div class="split">
  <div class="card"><h3>Schedule</h3><table><thead><tr><th>Period</th><th>Class</th><th>Teacher</th></tr></thead><tbody>
-  ${S.sched[s].map((c,i)=>`<tr><td>${i+1}</td><td>${cName(c)} ${pendP.has(i)?'<span class="tag st-Pending">Change pending</span>':''}</td><td>${CATALOG[c].t}</td></tr>`).join('')}</tbody></table>
+  ${S.sched[s].map((c,i)=>`<tr><td>${i+1}</td><td>${cName(c)} ${pendP.has(i)?'<span class="tag st-Pending">Change pending</span>':''}</td><td>${esc(teacherOf(c))}</td></tr>`).join('')}</tbody></table>
   <form id="schedform" style="display:grid;gap:10px;margin-top:14px">
    <div class="row"><label style="flex:1 1 110px">Period<select id="s-p">${Array.from({length:NP},(_,i)=>i+1).map(n=>`<option value="${n-1}">Period ${n}</option>`).join('')}</select></label>
    <label style="flex:2 1 160px">Change To<select id="s-to">${forGrade(GL[STU.indexOf(s)]).map(c=>`<option>${esc(c)}${CATALOG[c].h?' (Honors)':''}</option>`).join('')}</select></label></div>
@@ -1294,7 +1314,8 @@ overview(){
  ${u.staff?`<div class="kpis">${kp.map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('')}</div>`:''}
  <div class="grid">
  ${u.rank==='visitor'?`<div class="card"><h3>Welcome to South Laine</h3><p>You're signed in, but you don't have a school role in the Discord server yet.</p><div class="row"><a class="btn" href="#enroll">Enroll as a Student</a><a class="btn ghost" href="#careers">Apply for a Staff Position</a></div></div>`:''}
- ${u.rank==='student'?`<div class="card"><h3>Your student portal</h3><p>Schedules, grades, attendance and advising are coming to the SIS Portal soon. For now, check announcements and the calendar.</p><div class="row"><a class="btn" href="#calendar">Calendar and Events</a><a class="btn ghost" href="#news">News</a></div></div>`:''}
+ ${S.mystu?`<div class="card"><h3>${esc(S.chars[S.mystu]||S.mystu)} · ${GL[0]}th grade</h3><p>Average <b>${avg(S.mystu)}%</b> · ${esc(S.term)}</p><div class="row"><button data-tab="schedule">My Schedule</button><button class="ghost" data-tab="grades">My Grades</button><button class="ghost" data-tab="advising">Request Advising</button></div></div>`:(u.rank==='student'?`<div class="card"><h3>Your student record</h3><p>We couldn't find an enrollment record for your Discord account. If you enrolled with a different Discord account, ask the enrollment office.</p></div>`:'')}
+ ${robloxCard()}
  ${pos.d?`<div class="card"><h3>Your Position</h3><p><b>${esc(pos.n)}</b> · ${TEAMS[pos.t]}</p><ul>${pos.d.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
  <div class="card"><h3>Latest News</h3>${S.news.slice(0,3).map(n=>`<div class="note"><b>${esc(n.t)}</b><br><small class="demo">${esc(n.d)}</small></div>`).join('')||'<p class="demo">No announcements yet.</p>'}</div>
  </div>`},
@@ -1325,6 +1346,67 @@ announce(){return `<h2>Post an Announcement</h2><form id="newsform" class="card"
  <h3 style="margin-top:24px">Published</h3>${S.news.map(n=>`<div class="news-item row" style="justify-content:space-between"><span><b>${esc(n.t)}</b><br><span class="demo">${esc(n.d)}</span></span><button class="ghost" data-delnews="${n.id}">Delete</button></div>`).join('')||'<p class="demo">Nothing posted yet.</p>'}`}
 });
 const roleRow=(id,r)=>`<div class="row rrow"><input class="rid-in" inputmode="numeric" placeholder="Discord role ID" value="${esc(id)}" style="flex:2 1 200px" aria-label="Discord role ID"><select style="flex:2 1 220px" aria-label="Position">${['student',...POS.map(p=>p.id),'owner'].map(k=>`<option value="${k}" ${k===r?'selected':''}>${esc(RANKS[k].n)}</option>`).join('')}</select><button type="button" class="ghost" data-roledel="1" aria-label="Remove">×</button></div>`;
+
+/* ---------- LIVE SITE: Phase 2 (academics and records) ---------- */
+const MYSTU=()=>S.mystu;
+const teacherOf=c=>{const id=S.teachers?.[c];return (id&&S.staff.find(p=>p.id===id)?.n)||'To be assigned'};
+function popSchool(d){
+ const byId={};
+ STU.length=0;GL.length=0;S.sid={};S.stuRow={};S.chars={};S.enDate={};S.sched={};S.grades={};S.att={};
+ (d.students||[]).forEach(st=>{byId[st.id]=st.roblox_user;STU.push(st.roblox_user);GL.push(st.grade);S.sid[st.roblox_user]=st.id;S.stuRow[st.roblox_user]=st;S.chars[st.roblox_user]=st.character||'';S.enDate[st.roblox_user]=fmtTS(st.enrolled_at);S.sched[st.roblox_user]=st.schedule;S.grades[st.roblox_user]={}});
+ const nm=id=>byId[id];
+ (d.grades||[]).forEach(g=>{const s=nm(g.student_id);if(s)S.grades[s][`${g.course} · P${g.period}`]=g.grade});
+ const day=d.attendanceDay||[];day.forEach(r=>{const s=nm(r.student_id);if(s)S.att[`${s}|${r.course} · P${r.period}`]=r.status});
+ S.attAll=(d.attendance||[]).map(r=>({...r,stu:nm(r.student_id)}));
+ S.refs=(d.referrals||[]).map(r=>({id:r.id,stu:nm(r.student_id),by:r.created_by,r:r.reason,a:r.action,d:fmtTS(r.created_at),src:r.source})).filter(r=>r.stu);
+ S.rv=(d.reviews||[]).map(r=>({id:r.id,kind:r.kind,stu:nm(r.student_id),text:r.text,p:(r.period||1)-1,from:r.from_course,to:r.to_course,why:r.reason,by:r.created_by,d:fmtTS(r.created_at),st:r.status,rev:r.reviewer,rc:r.comment,dd:fmtTS(r.decided_at)})).filter(r=>r.stu);
+ S.mtg=(d.meetings||[]).map(m=>({id:m.id,stu:nm(m.student_id),topic:m.topic,detail:m.detail,pref:m.preferred_time,mode:m.place,adv:m.advisor_pref,src:m.source,st:m.status,when:m.meet_at,where:m.meet_place,by:m.handled_by,reply:m.reply,d:fmtTS(m.created_at)})).filter(m=>m.stu);
+ S.health=(d.health||[]).map(h=>({id:h.id,stu:nm(h.student_id),c:h.concern,a:h.action,by:h.created_by,d:fmtTS(h.created_at)})).filter(h=>h.stu);
+ S.hist={};(d.history||[]).forEach(h=>{const s=nm(h.student_id);if(s)(S.hist[s]??=[]).push({term:h.term,courses:h.courses,att:h.att,transfer:h.transfer})});
+ S.rsent=(d.sent||[]).map(x=>({t:x.title,to:x.recipient,by:x.sent_by,d:fmtTS(x.created_at),st:x.status}));
+ S.teachers=d.teachers||{};S.myCourses=d.myCourses||null;if(d.term)S.term=d.term;
+}
+async function loadSchool(){
+ S.attDate??=todayIso();
+ if(S.user?.staff){
+  const d=await api('/api/school?a=bootstrap&date='+S.attDate);
+  Object.assign(S.tools,d.tools||{});popSchool(d);S.mystu=null;
+ }else if(S.user){
+  const d=await api('/api/school?a=me');
+  if(d.student){const st=d.student;
+   popSchool({students:[st],grades:d.grades,attendance:d.attendance,attendanceDay:d.attendance.filter(r=>String(r.date).slice(0,10)===todayIso()),meetings:d.meetings,history:d.history,term:d.term,teachers:d.teachers});
+   S.mystu=st.roblox_user;S.advisorNames=d.advisors||[];
+  }else S.mystu=null;
+ }
+}
+function attOfStu(s){const r={P:0,T:0,A:0};(S.attAll||[]).forEach(x=>{if(x.stu===s&&r[x.status]!=null)r[x.status]++});histOf(s).forEach(t=>{if(t.att){r.P+=t.att.P||0;r.T+=t.att.T||0;r.A+=t.att.A||0}});const n=r.P+r.T+r.A;return{...r,n,rate:n?Math.round((r.P+r.T)/n*100):null}}
+Object.assign(V,{
+courses(){
+ const ins=S.staff.filter(p=>p.rank==='instructor');
+ return `<h2>Courses and Teachers</h2><p>Assign an Instructor to each course. Instructors can only take attendance and enter grades for the courses assigned to them. Instructors appear here after they sign in to the portal once.</p>
+ <form id="coursesform" class="card" style="padding:0;overflow:hidden"><table><thead><tr><th>Course</th><th>Grade</th><th>Teacher</th></tr></thead><tbody>
+ ${Object.keys(CATALOG).map(c=>`<tr><td>${cName(c)}</td><td>${CATALOG[c].g.map(g=>g+'th').join(', ')}</td><td><select data-course="${esc(c)}" aria-label="Teacher for ${esc(c)}"><option value="">Not assigned</option>${ins.map(p=>`<option value="${esc(p.id)}" ${S.teachers?.[c]===p.id?'selected':''}>${esc(p.n)}</option>`).join('')}</select></td></tr>`).join('')}
+ </tbody></table><div style="padding:16px"><button type="submit">Save Assignments</button></div></form>`},
+roles(){
+ const rows=Object.entries(S.roleMap||{}),grows=Object.entries(S.groupMap||{}),gr=S.groupRoles||[];
+ const posOpts=k=>['student',...POS.map(p=>p.id),'owner'].map(x=>`<option value="${x}" ${x===k?'selected':''}>${esc(RANKS[x].n)}</option>`).join('');
+ return `<h2>Discord Roles and Roblox Group</h2>
+ <form id="rolesform" style="display:grid;gap:18px;max-width:820px">
+ <div class="card"><h3 style="margin-top:0">How positions are verified</h3>
+  ${[['discord','Discord roles only'],['roblox','Roblox group rank only'],['both','Both must agree (the lower position wins)']].map(([k,n])=>`<label class="ck"><input type="radio" name="vmode" value="${k}" ${S.verifyMode===k?'checked':''}>${n}</label>`).join('')}
+  <p class="demo" style="margin:8px 0 0">With "Roblox group" or "Both", staff must link their Roblox account in the portal (Overview → Link Roblox Account). Changes apply the next time each person signs in.${S.robloxConfigured?'':' <b>Roblox sign-in isn\'t set up yet:</b> add ROBLOX_CLIENT_ID and ROBLOX_CLIENT_SECRET in Vercel (see README).'}</p></div>
+ <div class="card"><h3 style="margin-top:0">Discord roles → positions</h3><p class="demo">Copy a role ID with Developer Mode on: Server Settings → Roles → right-click a role → Copy Role ID.</p>
+  <div id="rolerows">${(rows.length?rows:[['','student']]).map(([id,r])=>roleRow(id,r)).join('')}</div>
+  <button type="button" class="ghost" data-roleadd="1" style="margin-top:8px">Add Role</button></div>
+ <div class="card"><h3 style="margin-top:0">Roblox group ranks → positions</h3><p class="demo">Group: <a href="https://www.roblox.com/communities/${esc(S.groupId||'')}">${esc(S.groupId||'')}</a>. Match each group role to a portal position.</p>
+  ${gr&&gr.length?`<table><thead><tr><th>Group role</th><th>Rank</th><th>Portal position</th></tr></thead><tbody>${gr.filter(r=>r.rank>0).map(r=>`<tr><td>${esc(r.name)}</td><td>${r.rank}</td><td><select data-grank="${r.rank}" aria-label="Position for ${esc(r.name)}"><option value="">No position</option>${posOpts(S.groupMap?.[r.rank])}</select></td></tr>`).join('')}</tbody></table>`:'<p class="demo">Couldn\'t load the group\'s roles from Roblox right now. Refresh to try again.</p>'}
+ </div>
+ <div><button type="submit">Save</button></div></form>`},
+});
+const robloxCard=()=>{const u=S.user;if(!u)return'';
+ const need=S.verifyModePublic&&S.verifyModePublic!=='discord';
+ return u.roblox_linked?`<div class="card"><h3>Roblox Account</h3><p>Linked to <b>${esc(u.roblox_username||u.roblox_id)}</b>${u.group_rank?` · group rank ${u.group_rank}`:' · not in the South Laine MS group'}.</p><a class="btn ghost" href="/api/auth?a=roblox">Re-check or Change</a></div>`
+ :`<div class="card"${need?' style="border-color:var(--warn)"':''}><h3>Link Your Roblox Account</h3><p>${need?'<b>Required:</b> your position is checked against your rank in the South Laine MS Roblox group.':'Linking adds your Roblox avatar to the directory and lets us check your group rank.'}</p><a class="btn" href="/api/auth?a=roblox">Link Roblox Account</a></div>`};
 
 /* ---------- RENDER + EVENTS ---------- */
 function render(){
@@ -1487,9 +1569,11 @@ async function reload(){
   S.alerts=(b.alerts||[]).map(a=>({id:a.id,g:a.grade,d:fmtTS(a.created_at),done:a.done}));
   S.apps=(b.apps||[]).map(a=>({id:a.id,rp:a.rp_name,name:a.roblox_user,rid:a.roblox_id,disc:a.discord_user,did:a.discord_given_id,gender:a.gender,age15:a.age15,tz:a.timezone,start:a.start_date,role:a.position,exp:a.experience,apart:a.apart,avail:a.availability,ded:a.dedication,sw:a.strengths,inq:a.hr_questions,st:a.status,fb:a.feedback,by:a.decided_by,d:fmtTS(a.created_at)}));
   S.log=(b.log||[]).map(l=>({t:`${l.actor}: ${l.action}`,at:fmtTS(l.created_at)}));
-  S.roleMap=b.roleMap||{};
+  S.roleMap=b.roleMap||{};S.groupMap=b.groupMap||{};S.verifyMode=b.verifyMode||'discord';S.groupId=b.groupId;S.groupRoles=b.groupRoles;S.robloxConfigured=b.robloxConfigured;
  }else{S.tools={};S.en=[];S.apps=[];S.alerts=[];S.lots=[];S.log=[]}
  if(S.user)S.mine=await api('/api/submit?a=mine').catch(()=>({enroll:[],jobs:[]}));
+ if(S.user)await loadSchool().catch(e=>toast(e.message));
+ S.verifyModePublic=p.verifyMode;
 }
 async function act(path,body,msg){
  try{await api(path,body);await reload();render();if(msg)toast(msg);return true}
@@ -1527,7 +1611,7 @@ document.addEventListener('submit',async e=>{
  else if(f.dataset.capform)await act('/api/staff?a=cap.set',{grade:+f.dataset.capform,cap:+f.querySelector('input').value},'Enrollment cap saved');
  else if(f.dataset.lotform)await act('/api/staff?a=lottery.run',{grade:+f.dataset.lotform,seats:+f.querySelector('input').value},'Lottery complete');
  else if(f.id==='profform'){if(await act('/api/submit?a=profile',{display_name:v('p-name'),roblox_id:v('p-rid'),bio:v('p-bio')},'Profile saved'))HS_CLEAR()}
- else if(f.id==='rolesform'){const m={};f.querySelectorAll('.rrow').forEach(r=>{const id=r.querySelector('input').value.trim();if(id)m[id]=r.querySelector('select').value});await act('/api/staff?a=roles.set',{map:m},'Roles saved. They apply the next time each person signs in.')}
+ else if(f.id==='rolesform'){const m={};f.querySelectorAll('.rrow').forEach(r=>{const id=r.querySelector('input').value.trim();if(id)m[id]=r.querySelector('select').value});const gm={};f.querySelectorAll('select[data-grank]').forEach(x=>{if(x.value)gm[x.dataset.grank]=x.value});await act('/api/staff?a=roles.set',{map:m,groupMap:gm,mode:f.querySelector('input[name=vmode]:checked')?.value||'discord'},'Saved. Positions update the next time each person signs in.')}
  else if(f.id==='enform'){
   const g=+v('en-grade'),sessions=DAYS.filter(x=>$('#en-s-'+x).checked);
   if(sessions.length<2){toast('Pick at least two sessions');return}
@@ -1543,12 +1627,56 @@ document.addEventListener('submit',async e=>{
 },true);
 
 const HS_CLEAR=()=>{for(const k in HS)delete HS[k]};
+/* Phase 2 actions → server */
+const curSecP=()=>{const c=cur();return{course:c.split(' · ')[0],period:+c.split(' · P')[1]}};
+const curStu=()=>STU.includes(S.stu)?S.stu:STU[0];
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;let h=null;
+ if('fs' in d&&d.fs&&S.sid?.[d.fs])api('/api/school?a=file.open',{student_id:S.sid[d.fs]}).catch(()=>{});
+ if(d.att&&d.v){h=async()=>{const {period}=curSecP(),key=`${d.att}|${cur()}`,old=S.att[key];S.att[key]=d.v;rerender();
+  try{await api('/api/school?a=att.set',{student_id:S.sid[d.att],period,date:S.attDate,status:d.v})}catch(x){S.att[key]=old;rerender();toast(x.message)}}}
+ else if(d.act==='allP')h=()=>{const s=curSecP();return act('/api/school?a=att.all',{...s,date:S.attDate},'Everyone marked present')};
+ else if(d.delref)h=()=>act('/api/school?a=ref.del',{id:+d.delref},'Referral removed');
+ else if(d.rv&&d.st)h=()=>act('/api/school?a=rv.decide',{id:+d.rv,decision:d.st,comment:($('#rc-'+d.rv)?.value||'').trim()},d.st==='Approved'?'Approved':'Denied');
+ else if(d.mcancel)h=()=>act('/api/school?a=mtg.cancel',{id:+d.mcancel},'Meeting cancelled');
+ else if(d.mdecline)h=()=>act('/api/school?a=mtg.decline',{id:+d.mdecline,reply:(b.closest('form')?.querySelectorAll('input')[1]?.value||'').trim()},'Request declined');
+ else if(d.act==='rsend')h=async()=>{const r=S.rp,text=buildReport();if(!text)return;
+  let to=null;if(r.to==='student')to={to:'student',id:S.sid[r.stu]};else if(String(r.to).startsWith('staff:'))to={to:'staff',id:S.staff[+r.to.split(':')[1]]?.id};
+  if(!to?.id){toast('Pick who to send it to');return}
+  if(!S.rArm){S.rArm=true;rerender();return}
+  S.rArm=false;const title=RTYPES.find(([k])=>k===r.type)[1]+' · '+(['grades','discipline'].includes(r.type)&&r.scope!=='one'?scopeName(r.scope):r.stu);
+  try{const res=await api('/api/school?a=report.send',{...to,title,text});toast(res.status||'Sent')}catch(x){toast(x.message)}
+  await reload();render()};
+ if(h){e.preventDefault();e.stopImmediatePropagation();h()}
+},true);
+document.addEventListener('change',e=>{
+ const t=e.target,d=t.dataset||{};
+ if(d.grade){e.stopImmediatePropagation();const {period}=curSecP(),g=Math.max(0,Math.min(100,Math.round(+t.value||0)));
+  S.grades[d.grade][cur()]=g;api('/api/school?a=grade.set',{student_id:S.sid[d.grade],period,grade:g}).then(()=>{rerender();toast('Grade saved')},x=>{toast(x.message);reload().then(render)})}
+ else if(d.attdate!==undefined){e.stopImmediatePropagation();S.attDate=t.value||todayIso();reload().then(render)}
+},true);
+document.addEventListener('submit',async e=>{
+ const f=e.target,v=id=>($('#'+id)?.value||'').trim();
+ const ids={refform:1,noteform:1,schedform:1,mform:1,hform:1,termform:1,coursesform:1};
+ if(!ids[f.id]&&!f.dataset.msched&&!f.dataset.mdone)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(f.id==='refform')await act('/api/school?a=ref.add',{student_id:S.sid[v('r-stu')],reason:v('r-why'),action:v('r-act')},'Referral filed');
+ else if(f.id==='noteform')await act('/api/school?a=rv.add',{kind:'note',student_id:S.sid[curStu()],text:v('nt')},IS('principal','owner')?'Note added':'Sent to the Principal for review');
+ else if(f.id==='schedform')await act('/api/school?a=rv.add',{kind:'schedule',student_id:S.sid[curStu()],period:+v('s-p')+1,to_course:v('s-to').replace(' (Honors)',''),reason:v('s-why')},IS('principal','owner')?'Schedule updated':'Sent to the Principal for review');
+ else if(f.id==='mform')await act('/api/school?a=mtg.request',{topic:v('m-topic'),detail:v('m-detail'),preferred_time:v('m-pref'),place:v('m-mode'),advisor:v('m-adv')},'Meeting requested');
+ else if(f.id==='hform')await act('/api/school?a=health.add',{student_id:S.sid[v('h-stu')],concern:v('h-c'),action:v('h-a')},'Visit logged');
+ else if(f.id==='termform'){if(!S.ctArm){S.ctArm=true;rerender();return}S.ctArm=false;await act('/api/school?a=term.close',{next:v('t-next')},'Term closed')}
+ else if(f.id==='coursesform'){const m={};f.querySelectorAll('select[data-course]').forEach(s=>{if(s.value)m[s.dataset.course]=s.value});await act('/api/school?a=courses.set',{map:m},'Assignments saved')}
+ else if(f.dataset.msched){const [when,reply]=[...f.querySelectorAll('input')].map(x=>x.value.trim());if(!when){toast('Pick a date and time');return}await act('/api/school?a=mtg.schedule',{id:+f.dataset.msched,when,where:f.querySelector('select').value,reply},'Meeting scheduled')}
+ else if(f.dataset.mdone)await act('/api/school?a=mtg.done',{id:+f.dataset.mdone,summary:f.querySelector('input').value.trim()},'Meeting completed');
+},true);
+
 async function boot(){
  $('#nav').innerHTML=navHTML(MENU);$('#util').innerHTML=navHTML(UTIL);
  S=baseState();render();
  try{await reload()}catch(e){toast('Could not load the latest school data. Please refresh.')}
  const q=new URLSearchParams(location.search).get('login');
- if(q){history.replaceState(null,'',location.pathname+location.hash);toast(q==='notmember'?'Join the Laine ISD Discord server first, then sign in again.':'Discord sign-in did not finish. Please try again.')}
+ if(q){history.replaceState(null,'',location.pathname+location.hash);toast({notmember:'Join the Laine ISD Discord server first, then sign in again.',robloxlinked:'Roblox account linked.',robloxtaken:'That Roblox account is already linked to someone else.',robloxfailed:'Roblox sign-in did not finish. Please try again.',noroblox:'Roblox sign-in is not set up yet. Ask the Owner.'}[q]||'Discord sign-in did not finish. Please try again.')}
  let ret=null;try{ret=sessionStorage.getItem('sl_return');sessionStorage.removeItem('sl_return')}catch(x){}
  if(ret&&S.user&&ret!==location.hash){location.hash=ret;return}
  render();

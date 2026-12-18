@@ -10,8 +10,15 @@ The website for South Laine Middle School (Laine ISD): the public school site pl
 - **Enrollment form** with seat caps, lottery alerts, a random lottery and a waitlist.
 - **Audit log.**
 
+**Phase 2 adds:**
+- **Classes:** schedules, a gradebook and attendance by date. Instructors only see the courses assigned to them.
+- **Discipline and records:** referrals (warnings, detentions and suspensions), plus notes and schedule changes that go to the Principal for review.
+- **Student support:** advising meeting requests and the nurse's office log.
+- **Files and reports:** student files, transcripts, closing a term, and reports and notices sent as Discord DMs.
+- **Student portal:** each student's own schedule, grades, attendance and advising.
+- **Roblox verification:** optional Roblox account linking, with positions checked against the South Laine MS Roblox group.
+
 **Coming next:**
-- **Phase 2:** schedules, grades, attendance, referrals, student files, transcripts, reports and Discord DMs.
 - **Phase 3:** the Roblox game connection.
 
 ---
@@ -21,7 +28,7 @@ The website for South Laine Middle School (Laine ISD): the public school site pl
 | Part | What it is | Cost |
 |---|---|---|
 | `public/index.html` | The whole website (design, pages, portal screens) | — |
-| `api/*.js` | Four small server functions on Vercel: `auth`, `public`, `submit`, `staff` | Free plan |
+| `api/*.js` | Five small server functions on Vercel: `auth`, `public`, `submit`, `staff`, `school` | Free plan |
 | Supabase | The database (`supabase/schema.sql`) | Free plan |
 | Discord app | Sign-in with Discord | Free |
 
@@ -79,6 +86,42 @@ You'll copy a few values into Vercel as you go. Keep them in a private note. **N
 
 ---
 
+## Phase 2 setup
+
+### 5. Add the Phase 2 tables
+In Supabase, open **SQL Editor → New query**, paste everything from `supabase/phase2.sql`, and click **Run**. It's safe to run more than once.
+
+### 6. Assign teachers
+In the portal, open **Courses and Teachers** (Principal or Director of Campus Operations) and pick an Instructor for each course. Instructors only see the classes assigned to them. Instructors appear in the list after they sign in once.
+
+### 7. Discord bot, for sending reports and notices as DMs
+1. In the Discord Developer Portal, open **Laine SIS → Bot**. Click **Reset Token** and copy it into Vercel as `DISCORD_BOT_TOKEN`.
+2. Open **OAuth2 → URL Generator**. Tick the **bot** scope; no permissions are needed. Open the link it makes and add the bot to your server.
+3. Redeploy in Vercel.
+
+Discord only delivers a DM if the person shares your server with the bot and allows messages from server members. When a message can't be delivered, the Reports tab tells you.
+
+### 8. Roblox group verification (optional)
+1. Go to the **Roblox Creator Dashboard → Credentials → OAuth 2.0 Apps** and create an app called "Laine SIS".
+   - Redirect URL: `https://YOUR-SITE.vercel.app/api/auth`
+   - Scopes: `openid` and `profile`
+   - Add your site's Terms and Privacy pages (`/#terms` and `/#privacy`) if asked.
+   - Check the dashboard for any review requirements.
+2. Copy the app's values into Vercel:
+   - `ROBLOX_CLIENT_ID` and `ROBLOX_CLIENT_SECRET`
+   - `ROBLOX_REDIRECT_URI` (the same address as above)
+   - `ROBLOX_GROUP_ID` (optional; it defaults to 599067331, South Laine MS)
+3. Redeploy.
+4. In the portal, open **Roles and Group** and match each group role to a position. Then choose how positions are verified:
+   - **Discord roles only** (the default)
+   - **Roblox group only**
+   - **Both must agree:** when someone's Discord role and group rank point to different positions, the lower one wins.
+5. Everyone links their Roblox account from the portal's **Overview → Link Roblox Account**. Group ranks are re-checked every time they sign in.
+
+**Before you switch to "Roblox group only" or "Both":** make sure your staff have linked their Roblox accounts. Otherwise they'll be Visitors until they do. Owners listed in `OWNER_DISCORD_IDS` always keep full access.
+
+---
+
 ## Editing the site
 
 **No code needed.** Staff do this in the SIS Portal:
@@ -91,7 +134,7 @@ You'll copy a few values into Vercel as you go. Keep them in a private note. **N
 **Page text** lives in `public/index.html`:
 - **Menu and page names:** search for `const MENU=`.
 - **Most page text:** the `const TXT={` section, one entry per page (`'about-us'`, `faq`, `traditions`, …).
-- **Courses:** `const CATALOG=`.
+- **Courses:** `const CATALOG=` in `public/index.html`. This list also exists in `lib/courses.js`, and the two must stay the same.
 - **Positions and their duties:** `const POS=`. Positions are also listed in `lib/ranks.js`, and the two lists must stay the same.
 
 Edit on GitHub (open the file, click the pencil, then **Commit changes**). Vercel updates the live site in about a minute.
