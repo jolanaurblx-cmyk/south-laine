@@ -85,7 +85,7 @@ footer .bottom{border-top:1px solid #2a3f6b;margin-top:28px;padding-top:16px;col
     <div><h3>Students and Staff</h3><a href="#portal">SIS Portal</a><a href="#bulletin">Daily Bulletin</a><a href="#calendar">Calendar and Events</a><a href="#careers">Career Opportunities</a></div>
     <div><h3>Hours of Operation</h3><p>Monday through Thursday, 4:00 to 5:40 PM Central. Records sync between the game and the SIS Portal.</p><a class="btn" href="#enroll" style="display:inline-flex;color:#fff">Enroll Now</a></div>
   </div>
-  <div class="bottom">© 2026 Laine ISD · South Laine Middle School</div>
+  <div class="bottom">© 2026 Laine ISD · South Laine Middle School · <a href="#terms" style="display:inline;color:inherit">Terms of Service</a> · <a href="#privacy" style="display:inline;color:inherit">Privacy Policy</a> · Not affiliated with Roblox or Discord</div>
 </div></footer>
 
 <style>
@@ -730,7 +730,7 @@ const UTIL=[
  {id:'staff-hub',n:'Staff',i:'Quick Links for teachers and administrators.',k:[['portal','SIS Portal'],['handbook','Staff Handbook'],['careers','Career Opportunities'],['directory','Staff Directory']]},
  {id:'alumni',n:'Alumni',i:'Once a Mustang, always a Mustang.',k:[['spotlight','Spotlight'],['alum-events','Alumni Events'],['alum-update','Update Contact Info']]},
  {id:'contact',n:'Contact'}];
-const IDX={home:{n:'Home'},portal:{n:'SIS Portal'}};
+const IDX={home:{n:'Home'},portal:{n:'SIS Portal'},terms:{n:'Terms of Service'},privacy:{n:'Privacy Policy'}};
 [...MENU,...UTIL].forEach(s=>{IDX[s.id]??={n:s.n,sec:s};(s.k||[]).forEach(([k,n])=>{IDX[k]??={n,p:s}})});
 
 const cards=a=>`<div class="grid">${a.map(([h,p])=>`<div class="card"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>`;
@@ -740,6 +740,92 @@ const faq=a=>a.map(([q,x])=>`<details><summary>${q}</summary><p>${x}</p></detail
 const SAMPLE='';
 
 const TXT={
+terms:`<p class="lead">Last updated December 18, 2026</p>
+<p>These terms explain the rules for using the South Laine Middle School website and the Laine SIS Portal (together, "the site"), run by Laine Independent School District ("Laine ISD", "we", "us"). By signing in or submitting a form, you agree to these terms and to our <a href="#privacy">Privacy Policy</a>.</p>
+
+<h3>1. What South Laine is</h3>
+<p>South Laine Middle School is a <b>fictional roleplay community</b> on Roblox and Discord. It is not a real school. Grades, enrollment, jobs, positions, transcripts and discipline records on the site are part of the roleplay. They have no real-world academic or employment value, and staff positions are unpaid volunteer roles.</p>
+<p>Laine ISD is a fan-run community. It is not affiliated with, sponsored by or endorsed by Roblox Corporation or Discord Inc.</p>
+
+<h3>2. Who can use the site</h3>
+<ul><li>You must be at least <b>13 years old</b>, which is also the minimum age for Discord. Staff applicants must be at least 15.</li>
+<li>You must follow the <a href="https://en.help.roblox.com/hc/en-us/articles/203313410">Roblox Community Standards</a> and <a href="https://discord.com/terms">Discord's Terms of Service</a>.</li>
+<li>You sign in with your own Discord account. Don't share your account or sign in as someone else.</li></ul>
+
+<h3>3. Keep roleplay information fictional</h3>
+<p>Use roleplay (character) details on forms. <b>Never enter your real name, address, phone number, school, passwords or other personal information</b> anywhere on the site. We may remove anything that looks like real personal information.</p>
+
+<h3>4. Your conduct</h3>
+<p>Follow South Laine's core values: commitment, leadership and education. You agree not to:</p>
+<ul><li>harass, bully, threaten or discriminate against anyone</li>
+<li>post anything hateful, sexual, violent or otherwise inappropriate for a middle school roleplay</li>
+<li>submit false, spam or duplicate forms, or impersonate staff</li>
+<li>try to access tools or records your position doesn't allow, or try to break, overload or get around the site's security</li>
+<li>exploit, cheat or use alternate accounts to gain an advantage</li></ul>
+<p>Breaking these rules can lead to roleplay consequences (referrals, detentions, suspensions), removal of a staff position, or a ban from the site, the Discord server and the Roblox game.</p>
+
+<h3>5. Staff responsibilities</h3>
+<p>Staff may only view and use student and applicant records for their school role. Don't copy, share or post anyone's records or form answers outside the portal. Misusing records can lead to removal from staff.</p>
+
+<h3>6. Enrollment, hiring and the lottery</h3>
+<p>Submitting an enrollment form or job application doesn't guarantee a seat or a position. When a grade is full, accepted students are chosen by a random lottery, and the order is recorded for fairness. Leadership can accept, decline or remove students and staff at its discretion.</p>
+
+<h3>7. Content you submit</h3>
+<p>You keep ownership of what you write, such as form answers and staff bios. You let Laine ISD store and show it on the site for running the school. Don't submit anything you don't have the right to share.</p>
+
+<h3>8. Changes and availability</h3>
+<p>The site is provided "as is" by volunteers. It may change, have errors or go offline, and records may be reset or lost. We may update these terms; the date above shows the latest version, and continuing to use the site means you accept the changes.</p>
+
+<h3>9. Contact and appeals</h3>
+<p>For questions, or to appeal a decision, open a ticket in the Laine ISD Discord server. Discipline decisions can be appealed to the School Board.</p>`,
+
+privacy:`<p class="lead">Last updated December 18, 2026</p>
+<p>This policy explains what the South Laine Middle School website and the Laine SIS Portal ("the site") collect, why, and what you can do about it. The short version: we collect only what we need to run the roleplay school, we never sell it, and we don't use ads or tracking.</p>
+
+<h3>1. What we collect</h3>
+<p><b>When you sign in with Discord</b>, Discord shares:</p>
+<ul><li>your Discord user ID, username, display name or server nickname, and profile picture</li>
+<li>your roles in the Laine ISD Discord server, which we use only to work out your position (we store the position, not the role list)</li></ul>
+<p>We ask Discord for only two permissions: your basic profile (<code>identify</code>) and your membership in our server (<code>guilds.members.read</code>). We can't see your email, messages, other servers or friends.</p>
+<p><b>Enrollment form:</b> your Roblox username, an optional Roblox user ID, your character's name and background, grade, elective and club interests, which sessions you can attend, and how you heard about us.</p>
+<p><b>Employment application:</b> your roleplay name, Roblox username and optional user ID, the Discord ID you type in, gender, whether you're 15 or older (yes or no only, not your birthday), time zone, start date, the position, and your answers to the application questions.</p>
+<p><b>Staff profiles:</b> the directory name, Roblox user ID and bio that staff choose to add.</p>
+<p><b>Activity records:</b> an audit log of portal actions (for example "accepted an enrollment form"), with who did it and when.</p>
+
+<h3>2. How we use it</h3>
+<ul><li>to sign you in and show the right portal tools for your position</li>
+<li>to review enrollment forms and job applications, run enrollment lotteries, and contact you on Discord about decisions</li>
+<li>to show the public Staff Directory (staff names, Discord usernames, positions, bios and Roblox avatars)</li>
+<li>to keep the school fair and safe, and to investigate misuse</li></ul>
+<p>We don't sell, rent or trade your information, and we don't use it for advertising.</p>
+
+<h3>3. Who can see it</h3>
+<ul><li><b>The public:</b> staff directory profiles, announcements and calendar events.</li>
+<li><b>Staff:</b> only the records their position needs. For example, the enrollment team sees enrollment forms, and HR sees job applications.</li>
+<li><b>Service providers</b> that run the site for us:
+ <ul><li>Vercel, which hosts the site</li><li>Supabase, which hosts the database</li><li>Discord, for sign-in</li><li>Roblox, which provides avatar pictures for Roblox user IDs</li><li>Google Fonts, which provides the site's typefaces and receives your browser's IP address when fonts load</li></ul></li></ul>
+<p>We may share information if the law requires it, or to report safety concerns to Discord or Roblox.</p>
+
+<h3>4. Cookies</h3>
+<p>We use only two cookies, and both are needed for signing in: a short-lived security cookie during Discord sign-in, and a signed session cookie that keeps you signed in for up to 7 days. There are no analytics, advertising or tracking cookies.</p>
+
+<h3>5. How long we keep it</h3>
+<p>Records are kept while the school is running so enrollment, hiring and school history stay accurate. You can ask us to delete your information at any time (see below). Some records, like the audit log, may be kept in a reduced form to prevent abuse.</p>
+
+<h3>6. Your choices</h3>
+<ul><li><b>See or correct your information:</b> your forms' status is under <b>My Applications</b> in the SIS Portal, and staff can edit their own profile.</li>
+<li><b>Delete your information:</b> open a ticket in the Laine ISD Discord server and ask for your records to be deleted.</li>
+<li><b>Stop sign-in access:</b> you can remove the "Laine SIS" app at any time in Discord, under User Settings → Authorized Apps.</li></ul>
+
+<h3>7. Children</h3>
+<p>The site is for people <b>13 and older</b>, the minimum age to use Discord. We don't knowingly collect information from anyone under 13. If you believe someone under 13 has signed in or submitted a form, tell us in a Discord ticket and we'll delete their information. Please keep all form answers fictional and never share real personal details.</p>
+
+<h3>8. Security</h3>
+<p>Data is stored in a private database that only the site's server can reach. Sign-in sessions are signed to prevent tampering, and every staff action is permission-checked on the server. No system is perfectly secure, so please never put real personal information or passwords on the site.</p>
+
+<h3>9. Changes and contact</h3>
+<p>We may update this policy, and the date above shows the latest version. Questions or requests? Open a ticket in the Laine ISD Discord server.</p>`,
+
 'about-us':`<p class="lead">Inspiring Tomorrow's Leaders.</p><p>South Laine Middle School is an upcoming virtual education roleplaying experience, founded on December 7, 2026, serving 6th and 7th grade. We are developing our institution to provide a realistic, community-oriented and innovative middle school experience to all of our students. Students will have the opportunity to take academically rigorous courses as well as a variety of Career & Technical Education courses.</p><h3 style="margin-top:22px">Core values</h3>`+cards([['Commitment','Show up, stay engaged and follow through, in class and in the community.'],['Leadership','Set the example for classmates, help others and take responsibility.'],['Education','Take learning seriously and challenge yourself in every course.']])+`<h3>Hours of operation</h3><p>Monday through Thursday, 4:00 to 5:40 PM Central.</p>`,
 profile:tbl(['',''],[['School','South Laine Middle School'],['Motto',"Inspiring Tomorrow's Leaders"],['Founded','December 7, 2026'],['Grades','6th and 7th'],['Core values','Commitment, Leadership, Education'],['Mascot','Mustangs'],['Colors','Navy, silver and sage'],['Hours','Monday–Thursday, 4:00–5:40 PM Central'],['Class periods','6 per session'],['Where','Roblox game + Discord server'],['Student records','Laine SIS Portal']]),
 history:`<div class="timeline">${[['December 7, 2026','South Laine Middle School is founded to serve 6th and 7th grade.'],['Building the campus','The development team builds classrooms, the gym and the advising office.'],['SIS Portal launch','Grades, attendance, enrollment and staff tools move online and sync with the game.'],['Opening day','The first full Monday–Thursday session schedule begins.']].map(([h,p])=>`<div><b>${h}</b><p>${p}</p></div>`).join('')}</div><p class="demo">Milestones after the founding date are placeholders.</p>`,
@@ -807,7 +893,7 @@ enroll:()=>{const sent=S.enSent;return `<p class="lead">Create your student and 
    <label class="ck"><input type="checkbox" id="en-a1" required>I'll follow the Roblox Community Standards.</label>
    <label class="ck"><input type="checkbox" id="en-a2" required>I'll follow South Laine's core values and the school rules.</label>
    <label class="ck"><input type="checkbox" id="en-a3" required>I'm 13 or older, which Discord requires.</label></fieldset>
-  <div class="full"><button type="submit">Submit Enrollment Form</button></div>
+  <div class="full"><button type="submit">Submit Enrollment Form</button><p class="demo" style="margin:8px 0 0">By submitting, you agree to the <a href="#terms">Terms of Service</a> and <a href="#privacy">Privacy Policy</a>.</p></div>
  </form>`},
 
 advising:()=>`<p class="lead">Academic advisors help you choose classes, check your progress and plan for next year.</p>
@@ -873,6 +959,7 @@ careers:()=>{const op=POS.filter(p=>S.open[p.id]),R='<span class="req" aria-hidd
   <div class="q"><span class="qt">By completing this application, you consent to demonstrate commitment and appreciation toward South Laine Middle School. ${R}</span>${radios('j-ack2',['Yes','No'])}</div>
   <div class="q"><label for="j-inq">Do you have any questions for Human Resources? If not, write "N/A". ${R}</label><input id="j-inq" required maxlength="300"></div>
  </section>
+ <p class="demo" style="margin:0">By submitting, you agree to the <a href="#terms">Terms of Service</a> and <a href="#privacy">Privacy Policy</a>.</p>
  <p class="jerr" id="jerr" role="alert"></p>
  <div class="row jnav"><button type="button" class="ghost" data-jstep="-1" hidden>Back</button><button type="button" data-jstep="1">Start Application</button><button type="submit" hidden>Submit Application</button></div>
  </form>`:''}`}
@@ -913,7 +1000,7 @@ function login(){return `<section class="page-head"><div class="wrap">${crumb([[
  <img src="emblem-sm.webp" width="110" height="106" alt="" style="display:block;margin:0 auto 12px">
  <h2 style="text-align:center">Laine SIS Portal</h2><p style="text-align:center;color:var(--mute)">Sign in with your Discord account. Your position comes from your roles in the Laine ISD Discord server.</p>
  ${S.loaded?`<a class="btn dc" href="/api/auth?a=login" data-act="dc">Continue with Discord</a>`:'<p style="text-align:center">Loading…</p>'}
- <p class="demo" style="text-align:center;margin-top:14px">You need to be a member of the Laine ISD Discord server.</p></div></div>`}
+ <p class="demo" style="text-align:center;margin-top:14px">You need to be a member of the Laine ISD Discord server. By signing in, you agree to the <a href="#terms">Terms of Service</a> and <a href="#privacy">Privacy Policy</a>.</p></div></div>`}
 
 const tl=t=>typeof t.n==='function'?t.n():t.n;
 const TABS=[
@@ -1407,7 +1494,7 @@ async function reload(){
 async function act(path,body,msg){
  try{await api(path,body);await reload();render();if(msg)toast(msg);return true}
  catch(e){toast(e.message);return false}}
-const signInBox=what=>`<div class="notice" style="margin:14px 0"><b>Sign in with Discord to ${what}.</b> We use your Discord account so the school can contact you about your form.<div style="margin-top:10px"><a class="btn" href="/api/auth?a=login" data-login="1">Sign in with Discord</a></div></div>`;
+const signInBox=what=>`<div class="notice" style="margin:14px 0"><b>Sign in with Discord to ${what}.</b> We use your Discord account so the school can contact you about your form. See our <a href="#privacy">Privacy Policy</a>.<div style="margin-top:10px"><a class="btn" href="/api/auth?a=login" data-login="1">Sign in with Discord</a></div></div>`;
 
 /* Clicks that talk to the server run first and stop the prototype's local handlers. */
 document.addEventListener('click',e=>{
