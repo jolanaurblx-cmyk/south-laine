@@ -10,6 +10,7 @@ import { may, isStaffRank } from '../lib/ranks.js';
 import { COURSES, PERIODS, scheduleOf } from '../lib/courses.js';
 import { sendDM } from '../lib/discord.js';
 import { caps, enrolledCounts } from '../lib/enroll.js';
+import { CATEGORIES, STATUSES, recalc, forStudent } from '../lib/assignments.js';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TERM_DEFAULT = 'Term 1 · Winter 2026–27';
@@ -63,7 +64,8 @@ export default handler(async (req, res) => {
     ]);
     const advisors = (await list('users')).filter(u => ['advisor', 'senior-advisor'].includes(u.rank)).map(nameOf);
     const teachers = await setting('course_teachers', {});
-    return json(res, 200, { term, student: { ...st, schedule: scheduleOf(st) }, grades, attendance: att, meetings, history: hist, advisors, teachers });
+    const mine = await forStudent(st, term);
+    return json(res, 200, { term, student: { ...st, schedule: scheduleOf(st) }, grades, attendance: att, meetings, history: hist, advisors, teachers, ...mine });
   }
 
   /* ---------------- Staff bootstrap ---------------- */
@@ -101,6 +103,11 @@ export default handler(async (req, res) => {
     if (tools.health) out.health = await list('health_visits', { order: 'created_at.desc' });
     if (tools.files || tools.reports || tools.records) out.history = await list('history');
     if (tools.reports) out.sent = await list('reports_sent', { order: 'created_at.desc', limit: 50 });
+    if (tools.gradebook) {
+      const asgs = await list('assignments', { where: { term }, order: 'created_at.desc' });
+      out.assignments = mine ? asgs.filter(x => mine.includes(x.course)) : asgs;
+      out.ascores = out.assignments.length ? await list('assignment_scores', { where: { assignment_id: out.assignments.map(x => x.id) } }) : [];
+    }
     if (tools.reports) {
       // School-wide figures for the hiring, enrollment, staffing and operations reports.
       const [jobs, apps, lots, users, open, c, e, sentAll] = await Promise.all([
@@ -152,6 +159,66 @@ export default handler(async (req, res) => {
         await upsert('attendance', { id: `${st.id}|${d}|${p}`, student_id: st.id, date: d, period: p, course, status: 'P', term, marked_by: who });
       }
       await audit(who, `marked everyone present in ${course} · P${p} on ${d}`);
+      return done();
+    }
+
+    /* ---- Assignments ---- */
+    case 'asg.add':
+    case 'asg.edit': {
+      await needTeach(me, 'gradebook');
+      const fields = {
+        title: str(b.title, { min: 2, max: 120, field: 'Title' }),
+        category: oneOf(b.category, CATEGORIES, 'Category'),
+        description: str(b.description || '', { max: 2000, field: 'Instructions' }) || null,
+        due_date: b.due_date ? str(b.due_date, { min: 10, max: 10, field: 'Due date' }) : null,
+        points: int(b.points, { min: 1, max: 1000, field: 'Points' }),
+      };
+      if (fields.due_date && !DATE.test(fields.due_date)) throw new HttpError(400, 'Due date is not valid.');
+      if (a === 'asg.add') {
+        const course = oneOf(b.course, Object.keys(COURSES), 'Course');
+        await checkCourse(me, 'gradebook', course);
+        await insert('assignments', { ...fields, course, term, created_by: who });
+        await audit(who, `posted the assignment "${fields.title}" in ${course}`);
+        return done();
+      }
+      const asg = await get('assignments', { id: b.id });
+      if (!asg) throw new HttpError(404, 'Assignment not found.');
+      await checkCourse(me, 'gradebook', asg.course);
+      await update('assignments', { id: asg.id }, fields);
+      if (fields.points !== asg.points) await recalc(asg.course, asg.term, (await list('students')).filter(s => scheduleOf(s).includes(asg.course)), who);
+      await audit(who, `edited the assignment "${fields.title}" in ${asg.course}`);
+      return done();
+    }
+    case 'asg.del': {
+      await needTeach(me, 'gradebook');
+      const asg = await get('assignments', { id: b.id });
+      if (!asg) throw new HttpError(404, 'Assignment not found.');
+      await checkCourse(me, 'gradebook', asg.course);
+      await remove('assignment_scores', { assignment_id: asg.id });
+      await remove('assignments', { id: asg.id });
+      await recalc(asg.course, asg.term, (await list('students')).filter(s => scheduleOf(s).includes(asg.course)), who);
+      await audit(who, `deleted the assignment "${asg.title}" in ${asg.course}`);
+      return done();
+    }
+    case 'asg.scores': {
+      await needTeach(me, 'gradebook');
+      const asg = await get('assignments', { id: b.id });
+      if (!asg) throw new HttpError(404, 'Assignment not found.');
+      await checkCourse(me, 'gradebook', asg.course);
+      const roster = (await list('students')).filter(s => scheduleOf(s).includes(asg.course));
+      const rows = Array.isArray(b.scores) ? b.scores.slice(0, 200) : [];
+      for (const r of rows) {
+        const st = roster.find(s => String(s.id) === String(r.student_id));
+        if (!st) throw new HttpError(400, `That student isn't in ${asg.course}.`);
+        const status = oneOf(r.status || 'Graded', STATUSES, 'Status');
+        let score = r.score === '' || r.score === null || r.score === undefined ? null : Number(r.score);
+        if (score !== null && (!Number.isFinite(score) || score < 0 || score > asg.points * 2)) throw new HttpError(400, `Scores for "${asg.title}" must be between 0 and ${asg.points} (extra credit up to ${asg.points * 2}).`);
+        if (status === 'Missing' || status === 'Excused') score = null;
+        const feedback = str(r.feedback || '', { max: 500, field: 'Feedback' }) || null;
+        await upsert('assignment_scores', { id: `${asg.id}|${st.id}`, assignment_id: asg.id, student_id: st.id, score, status, feedback, graded_by: who });
+      }
+      await recalc(asg.course, asg.term, roster, who);
+      await audit(who, `scored "${asg.title}" in ${asg.course}`);
       return done();
     }
 

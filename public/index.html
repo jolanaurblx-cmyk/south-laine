@@ -885,7 +885,7 @@ terms:`<p class="lead">Last updated December 18, 2026</p>
 <h3>9. Contact and appeals</h3>
 <p>For questions, or to appeal a decision, open a ticket in the Laine ISD Discord server. Discipline decisions can be appealed to the School Board.</p>`,
 
-privacy:`<p class="lead">Last updated December 18, 2026 (Phase 2: school records, Roblox linking and Discord messages)</p>
+privacy:`<p class="lead">Last updated December 18, 2026 (assignments and the Roblox game connection)</p>
 <p>This policy explains what the South Laine Middle School website and the Laine SIS Portal ("the site") collect, why, and what you can do about it. The short version: we collect only what we need to run the roleplay school, we never sell it, and we don't use ads or tracking.</p>
 
 <h3>1. What we collect</h3>
@@ -896,7 +896,8 @@ privacy:`<p class="lead">Last updated December 18, 2026 (Phase 2: school records
 <p><b>Enrollment form:</b> your Roblox username, an optional Roblox user ID, your character's name and background, grade, elective and club interests, which sessions you can attend, and how you heard about us.</p>
 <p><b>Employment application:</b> your roleplay name, Roblox username and optional user ID, the Discord ID you type in, gender, whether you're 15 or older (yes or no only, not your birthday), time zone, start date, the position, and your answers to the application questions.</p>
 <p><b>Linking your Roblox account (optional, but may be required for staff):</b> when you sign in with Roblox, Roblox shares your Roblox user ID and username. We look up your rank in the South Laine MS Roblox group to check your portal position, and we show your Roblox avatar in the staff directory.</p>
-<p><b>School records</b> for enrolled students, all part of the roleplay: class schedule, grades, attendance, transcripts and past terms, referrals (warnings, detentions and suspensions), advisor and staff notes, schedule change requests, advising meeting requests and roleplay nurse's office visits.</p>
+<p><b>School records</b> for enrolled students, all part of the roleplay: class schedule, grades, attendance, transcripts and past terms, referrals (warnings, detentions and suspensions), advisor and staff notes, schedule change requests, advising meeting requests, roleplay nurse's office visits, and assignments with your scores and teacher feedback.</p>
+<p><b>In the Roblox game:</b> when you open your assignments in the South Laine game, the game sends your Roblox user ID and username to the SIS Portal to find your student record. It then shows you your classes, grades, assignments, scores and feedback. Only you see them in the game, and the game can't change anything in the portal.</p>
 <p><b>Discord messages:</b> staff can send reports and notices (such as a grade report or a detention notice) to you as a direct message from the Laine SIS bot. We keep a record of what was sent, to whom and when.</p>
 <p><b>Staff profiles:</b> the directory name, Roblox user ID and bio that staff choose to add.</p>
 <p><b>Activity records:</b> an audit log of portal actions (for example "accepted an enrollment form"), with who did it and when.</p>
@@ -1122,8 +1123,10 @@ const TABS=[
  {id:'schedule',n:'My Schedule',g:'Student',ok:()=>!!S.mystu},
  {id:'grades',n:'My Grades',g:'Student',ok:()=>!!S.mystu},
  {id:'myatt',n:'My Attendance',g:'Student',ok:()=>!!S.mystu},
+ {id:'myasg',n:'My Assignments',g:'Student',ok:()=>!!S.mystu},
  {id:'advising',n:'Academic Advising',g:'Student',ok:()=>!!S.mystu},
  {id:'attendance',n:'Take Attendance',g:'Teaching',ok:()=>may('attendance')},
+ {id:'assignments',n:'Assignments',g:'Teaching',ok:()=>may('gradebook')},
  {id:'gradebook',n:'Gradebook',g:'Teaching',ok:()=>may('gradebook')},
  {id:'refs',n:'Referrals',g:'Student Support',ok:()=>may('refs')},
  {id:'meetings',n:()=>{const c=(S.mtg||[]).filter(m=>m.st==='Requested').length;return 'Meeting Requests'+(c?` (${c})`:'')},g:'Student Support',ok:()=>may('meetings')},
@@ -1190,7 +1193,7 @@ attendance(){const c=cur();return `<h2>Take Attendance</h2>
  <table style="margin-top:14px"><thead><tr><th>Student</th><th>Status</th></tr></thead><tbody>
  ${roster(c).map(s=>`<tr><td>${esc(s)}</td><td><div class="seg">${['P','T','A'].map(v=>`<button class="${v} ${attOf(s,c)===v?'on':''}" data-att="${esc(s)}" data-v="${v}">${{P:'Present',T:'Tardy',A:'Absent'}[v]}</button>`).join('')}</div></td></tr>`).join('')}</tbody></table>`},
 
-gradebook(){const c=cur();return `<h2>Gradebook</h2>${noClasses()}
+gradebook(){const c=cur();return `<h2>Gradebook</h2>${noClasses()}${SECTIONS().length?'<p class="demo">Once a course has scored assignments, its grades update automatically from assignment points. A grade you type here will be replaced the next time an assignment in that course is scored.</p>':''}
  <label style="max-width:320px">Class<select data-cls>${SECTIONS().map(x=>`<option ${x===c?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
  <table style="margin-top:14px"><thead><tr><th>Student</th><th>Grade %</th><th>Letter</th></tr></thead><tbody>
  ${roster(c).map(s=>`<tr><td>${esc(s)}</td><td><input type="number" min="0" max="100" style="max-width:110px" data-grade="${esc(s)}" value="${gr(s,c)}" aria-label="Grade for ${esc(s)}"></td><td>${letter(gr(s,c))}</td></tr>`).join('')}</tbody></table>`},
@@ -1473,6 +1476,8 @@ function popSchool(d){
  S.hist={};(d.history||[]).forEach(h=>{const s=nm(h.student_id);if(s)(S.hist[s]??=[]).push({term:h.term,courses:h.courses,att:h.att,transfer:h.transfer})});
  S.rsent=(d.sent||[]).map(x=>({t:x.title,to:x.recipient,by:x.sent_by,d:fmtTS(x.created_at),st:x.status}));
  S.healthSum=(d.healthSummary||[]).map(h=>({stu:nm(h.student_id),a:h.action,at:h.created_at})).filter(h=>h.stu);S.ops=d.ops||null;
+ S.asg=(d.assignments||[]).map(a=>({id:a.id,course:a.course,title:a.title,category:a.category,desc:a.description||'',due:a.due_date?String(a.due_date).slice(0,10):'',points:a.points,by:a.created_by}));
+ S.asc={};(d.ascores||[]).forEach(x=>{S.asc[`${x.assignment_id}|${x.student_id}`]={score:x.score==null?null:+x.score,status:x.status,feedback:x.feedback||''}});
  S.teachers=d.teachers||{};S.subs=d.subs||{};S.myCourses=d.myCourses||null;if(d.term)S.term=d.term;
 }
 async function loadSchool(){
@@ -1483,7 +1488,7 @@ async function loadSchool(){
  }else if(S.user){
   const d=await api('/api/school?a=me');
   if(d.student){const st=d.student;
-   popSchool({students:[st],grades:d.grades,attendance:d.attendance,attendanceDay:d.attendance.filter(r=>String(r.date).slice(0,10)===todayIso()),meetings:d.meetings,history:d.history,term:d.term,teachers:d.teachers});
+   popSchool({students:[st],grades:d.grades,attendance:d.attendance,attendanceDay:d.attendance.filter(r=>String(r.date).slice(0,10)===todayIso()),meetings:d.meetings,history:d.history,term:d.term,teachers:d.teachers,assignments:d.assignments,ascores:d.scores});
    S.mystu=st.roblox_user;S.advisorNames=d.advisors||[];
   }else S.mystu=null;
  }
@@ -1514,7 +1519,7 @@ roles(){
  </div>
  <div><button type="submit">Save</button></div></form>
  <div class="card" style="max-width:820px;margin-top:18px"><h3 style="margin-top:0">Sample Caseload</h3>
-  <p>Load 16 fictional students (8 in each grade) with schedules, grades, attendance, referrals, advising meetings, nurse visits and a transfer transcript, plus sample job and enrollment applications. Use it to try out the portal and reports, then remove it before real students enroll.</p>
+  <p>Load 16 fictional students (8 in each grade) with schedules, assignments, grades, attendance, referrals, advising meetings, nurse visits and a transfer transcript, plus sample job and enrollment applications. Use it to try out the portal and reports, then remove it before real students enroll.</p>
   <p class="demo">Every sample username starts with "sample_". While loaded, sample students count toward enrollment caps. Removing only deletes sample records.</p>
   <p><b>${S.sampleCount?`${S.sampleCount} sample students loaded.`:'No sample data loaded.'}</b></p>
   <div class="row"><button type="button" data-sample="load" ${S.sampleCount?'class="ghost"':''}>Load Sample Caseload</button>${S.sampleCount?`<button type="button" data-sample="clear" class="${S.sampleArm?'danger':'ghost'}">${S.sampleArm?'Confirm: remove all sample data':'Remove Sample Data'}</button>`:''}</div></div>`},
@@ -1523,6 +1528,76 @@ const robloxCard=()=>{const u=S.user;if(!u)return'';
  const need=S.verifyModePublic&&S.verifyModePublic!=='discord';
  return u.roblox_linked?`<div class="card"><h3>Roblox Account</h3><p>Linked to <b>${esc(u.roblox_username||u.roblox_id)}</b>${u.group_rank?` · group rank ${u.group_rank}`:' · not in the South Laine MS group'}.</p><a class="btn ghost" href="/api/auth?a=roblox">Re-check or Change</a></div>`
  :`<div class="card"${need?' style="border-color:var(--warn)"':''}><h3>Link Your Roblox Account</h3><p>${need?'<b>Required:</b> your position is checked against your rank in the South Laine MS Roblox group.':'Linking adds your Roblox avatar to the directory and lets us check your group rank.'}</p><a class="btn" href="/api/auth?a=roblox">Link Roblox Account</a></div>`};
+
+
+/* ---------- LIVE SITE: Assignments ---------- */
+const ACATS=['Classwork','Homework','Quiz','Test','Project'],ASTAT=['Graded','Late','Missing','Excused'];
+const fmtDue=d=>d?new Date(String(d).slice(0,10)+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}):'No due date';
+const myCourseList=()=>[...new Set(SECTIONS().map(x=>x.split(' · ')[0]))].sort();
+const courseRoster=c=>STU.filter(s=>(S.sched[s]||[]).includes(c));
+const ascore=(aid,s)=>S.asc?.[`${aid}|${S.sid[s]}`];
+const counted=sc=>sc&&(sc.status==='Missing'||((sc.status==='Graded'||sc.status==='Late')&&sc.score!=null));
+const numTxt=n=>Number.isInteger(+n)?String(+n):(+n).toFixed(1);
+function scoreText(a,sc){if(!sc)return '';if(sc.status==='Missing')return `Missing · 0/${a.points}`;if(sc.status==='Excused')return 'Excused';if(sc.score==null)return '';return `${numTxt(sc.score)}/${a.points} (${Math.round(sc.score/a.points*100)}%)${sc.status==='Late'?' · Late':''}`}
+function asgForm(x){x=x||{};return `<form id="asgform" class="card" style="display:grid;gap:10px;margin-top:14px"><h3 style="margin:0">${x.id?'Edit Assignment':'New Assignment'}</h3>
+ <div class="row"><label style="flex:3 1 240px">Title<input id="a-t" required maxlength="120" value="${esc(x.title||'')}"></label><label style="flex:1 1 140px">Category<select id="a-c">${ACATS.map(c=>`<option ${c===(x.category||'Classwork')?'selected':''}>${c}</option>`).join('')}</select></label></div>
+ <div class="row"><label style="flex:1 1 140px">Points<input id="a-p" type="number" min="1" max="1000" required value="${x.points||100}"></label><label style="flex:1 1 180px">Due date<input id="a-d" type="date" value="${esc(x.due||'')}"></label></div>
+ <label>Instructions (students see these on the website and in Roblox)<textarea id="a-i" rows="3" maxlength="2000">${esc(x.desc||'')}</textarea></label>
+ <div class="row"><button type="submit">${x.id?'Save Changes':'Post Assignment'}</button>${x.id?'<button type="button" class="ghost" data-aback="1">Cancel</button>':''}</div></form>`}
+Object.assign(V,{
+assignments(){
+ const cs=myCourseList();
+ if(!cs.length)return `<h2>Assignments</h2>${noClasses()}`;
+ if(!cs.includes(S.acourse))S.acourse=cs[0];
+ const c=S.acourse,ros=courseRoster(c),list=(S.asg||[]).filter(a=>a.course===c);
+ if(S.agrade){const a=(S.asg||[]).find(x=>x.id===S.agrade);if(a)return gradeSheet(a,ros);S.agrade=null}
+ if(S.aedit){const a=(S.asg||[]).find(x=>x.id===S.aedit);if(a)return `<h2>Assignments · ${esc(c)}</h2>`+asgForm(a);S.aedit=null}
+ return `<h2>Assignments</h2><p>Post assignments for your classes and score each student. Students see their assignments, scores and feedback in the SIS Portal and in Roblox. Course grades update from assignment points: Missing counts as zero, and Excused doesn't count.</p>
+ <label style="max-width:360px">Course<select data-acourse>${cs.map(x=>`<option ${x===c?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
+ ${list.length?`<div class="card" style="padding:0;overflow:auto;margin-top:14px"><table><thead><tr><th>Assignment</th><th>Due</th><th>Points</th><th>Scored</th><th>Average</th><th></th></tr></thead><tbody>
+ ${list.map(a=>{const sc=ros.map(s=>ascore(a.id,s)).filter(x=>counted(x)&&x.status!=='Missing'),avgP=sc.length?Math.round(sc.reduce((t,x)=>t+x.score/a.points*100,0)/sc.length):null,n=ros.filter(s=>counted(ascore(a.id,s))||ascore(a.id,s)?.status==='Excused').length;
+  return `<tr><td><b>${esc(a.title)}</b><br><span class="demo">${esc(a.category)}</span></td><td>${esc(fmtDue(a.due))}</td><td>${a.points}</td><td>${n} of ${ros.length}</td><td>${avgP==null?'—':avgP+'%'}</td><td><div class="row" style="flex-wrap:nowrap"><button data-agrade="${a.id}">Grade</button><button class="ghost" data-aedit="${a.id}">Edit</button><button class="${S.adelArm===a.id?'danger':'ghost'}" data-adel="${a.id}">${S.adelArm===a.id?'Confirm Delete':'Delete'}</button></div></td></tr>`}).join('')}
+ </tbody></table></div>`:`<p class="demo" style="margin-top:14px">No assignments in ${esc(c)} yet.</p>`}
+ ${asgForm()}`},
+myasg(){
+ const s=MYSTU(),cs=[...new Set(S.sched[s]||[])],list=(S.asg||[]).filter(a=>cs.includes(a.course));
+ const today=todayIso(),st=a=>{const sc=ascore(a.id,s);return sc?.status==='Missing'?'Missing':sc?.status==='Excused'?'Excused':counted(sc)?'Graded':a.due&&a.due<today?'Past due':'Not graded yet'};
+ const open=list.filter(a=>['Not graded yet','Past due'].includes(st(a))).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+ const done=list.filter(a=>!open.includes(a)).sort((a,b)=>(b.due||'').localeCompare(a.due||''));
+ const row=a=>{const sc=ascore(a.id,s),t=st(a);return `<details class="card" style="margin:8px 0"><summary style="cursor:pointer;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span><b>${esc(a.title)}</b> · ${esc(a.course)}<br><span class="demo">${esc(a.category)} · ${a.points} points · due ${esc(fmtDue(a.due))}</span></span><span class="tag ${t==='Graded'?'open':t==='Missing'||t==='Past due'?'closed':''}">${t==='Graded'?esc(scoreText(a,sc)):t}</span></summary>
+  ${a.desc?`<p style="white-space:pre-wrap">${esc(a.desc)}</p>`:'<p class="demo">No instructions.</p>'}${sc?.feedback?`<p><b>Feedback:</b> ${esc(sc.feedback)}</p>`:''}</details>`};
+ return `<h2>My Assignments</h2><p>You can also see these in Roblox, in the South Laine game.</p>
+ <h3>To Do (${open.length})</h3>${open.length?open.map(row).join(''):'<p class="demo">Nothing to do right now.</p>'}
+ <h3 style="margin-top:22px">Scored (${done.length})</h3>${done.length?done.map(row).join(''):'<p class="demo">No scores yet.</p>'}`},
+});
+function gradeSheet(a,ros){
+ return `<h2>${esc(a.title)}</h2><p class="demo">${esc(a.course)} · ${esc(a.category)} · ${a.points} points · due ${esc(fmtDue(a.due))}</p>${a.desc?`<p style="white-space:pre-wrap">${esc(a.desc)}</p>`:''}
+ <form id="gradeform" class="card" style="padding:0;overflow:auto"><table><thead><tr><th>Student</th><th>Period</th><th>Score (out of ${a.points})</th><th>Status</th><th>Feedback</th></tr></thead><tbody>
+ ${ros.map(s=>{const sc=ascore(a.id,s)||{},p=(S.sched[s]||[]).indexOf(a.course)+1;return `<tr data-arow="${esc(s)}"><td>${esc(s)}${charOf(s)?`<br><span class="demo">${esc(charOf(s))}</span>`:''}</td><td>${p}</td>
+  <td><input type="number" min="0" max="${a.points*2}" step="0.5" style="max-width:110px" value="${sc.score??''}" aria-label="Score for ${esc(s)}"></td>
+  <td><select aria-label="Status for ${esc(s)}">${ASTAT.map(x=>`<option ${x===(sc.status||'Graded')?'selected':''}>${x}</option>`).join('')}</select></td>
+  <td><input maxlength="500" value="${esc(sc.feedback||'')}" placeholder="Optional" aria-label="Feedback for ${esc(s)}" style="min-width:200px"></td></tr>`}).join('')||'<tr><td colspan="5" class="demo">No students take this course yet.</td></tr>'}
+ </tbody></table><div class="row" style="padding:16px"><button type="submit">Save Scores</button><button type="button" class="ghost" data-aback="1">Back to Assignments</button></div></form>
+ <p class="demo">Leave the score empty if it isn't graded yet. Missing counts as zero; Excused doesn't count toward the course grade.</p>`}
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset?.acourse!==undefined){e.stopImmediatePropagation();S.acourse=t.value;S.agrade=S.aedit=S.adelArm=null;rerender()}},true);
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;let h=null;
+ if(d.agrade)h=()=>{S.agrade=+d.agrade;S.aedit=null;rerender();scrollTo(0,0)};
+ else if(d.aedit)h=()=>{S.aedit=+d.aedit;S.agrade=null;rerender()};
+ else if(d.aback)h=()=>{S.agrade=S.aedit=null;rerender()};
+ else if(d.adel)h=async()=>{const id=+d.adel;if(S.adelArm!==id){S.adelArm=id;rerender();return}S.adelArm=null;await act('/api/school?a=asg.del',{id},'Assignment deleted')};
+ if(h){e.preventDefault();e.stopImmediatePropagation();h()}
+},true);
+document.addEventListener('submit',async e=>{
+ const f=e.target;if(f.id!=='asgform'&&f.id!=='gradeform')return;
+ e.preventDefault();e.stopImmediatePropagation();
+ const v=id=>($('#'+id)?.value||'').trim(),btn=f.querySelector('button[type=submit]');if(btn)btn.disabled=true;
+ if(f.id==='asgform'){const body={title:v('a-t'),category:v('a-c'),points:+v('a-p'),due_date:v('a-d'),description:v('a-i')};
+  const ok=S.aedit?await act('/api/school?a=asg.edit',{...body,id:S.aedit},'Assignment saved'):await act('/api/school?a=asg.add',{...body,course:S.acourse},'Assignment posted');
+  if(ok){S.aedit=null;render()}else if(btn)btn.disabled=false}
+ else{const scores=[...f.querySelectorAll('tr[data-arow]')].map(tr=>{const [n,sel,fb]=tr.querySelectorAll('input,select');return{student_id:S.sid[tr.dataset.arow],score:n.value,status:sel.value,feedback:fb.value}});
+  try{await api('/api/school?a=asg.scores',{id:S.agrade,scores});S.agrade=null;await reload();render();toast('Scores saved')}catch(x){toast(x.message);if(btn)btn.disabled=false}}
+},true);
 
 /* ---------- RENDER + EVENTS ---------- */
 function render(){

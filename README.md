@@ -19,8 +19,9 @@ The website for South Laine Middle School (Laine ISD): the public school site pl
 - **Student portal:** each student's own schedule, grades, attendance and advising.
 - **Roblox verification:** optional Roblox account linking, with positions checked against the South Laine MS Roblox group.
 
-**Coming next:**
-- **Phase 3:** the Roblox game connection.
+**Assignments and the game connection:**
+- **Assignments:** anyone teaching or substituting a course can post assignments and score each student, with a status (Graded, Late, Missing or Excused) and feedback. Course grades update from assignment points.
+- **Roblox:** students see their classes, grades, assignments, scores and feedback in the game (press the Assignments button or J).
 
 ---
 
@@ -124,6 +125,23 @@ Discord only delivers a DM if the person shares your server with the bot and all
 ### 9. Sample caseload (optional)
 In **Roles and Group** (Owner only), click **Load Sample Caseload**. It adds 16 fictional students with schedules, grades, attendance, referrals, advising meetings, nurse visits and a transfer transcript, plus sample job and enrollment applications. Every sample username starts with `sample_`. While they're loaded, sample students count toward enrollment caps. Click **Remove Sample Data** before real students enroll. It deletes only sample records.
 
+
+### 10. Assignments
+In Supabase, open **SQL Editor → New query**, paste all of `supabase/assignments.sql`, and click **Run**. Teachers then use the portal's **Assignments** tab, and students use **My Assignments**.
+
+### 11. Roblox game connection (assignments in the game)
+1. **Make a game key.** Use a password manager to create a long random password (at least 24 characters, letters and numbers). In Vercel, add it as `SIS_GAME_KEY`, then redeploy.
+2. **Store the same key in Roblox.** Open Creator Hub, go to your experience, then **Secrets → Create Secret**.
+   - Name: `SIS_GAME_KEY`
+   - Secret: the same value
+   - Domain: your site's address without `https://`, for example `south-laine.vercel.app`
+3. **Allow web requests.** In Studio, open **Game Settings → Security** and turn on **Allow HTTP Requests**.
+4. **Add the scripts** from the `roblox/` folder:
+   - `AssignmentsServer.server.lua` → a **Script** in **ServerScriptService**. Change `API_URL` at the top to `https://YOUR-SITE/api/game`.
+   - `AssignmentsClient.client.lua` → a **LocalScript** in **StarterPlayer → StarterPlayerScripts**.
+5. **Publish, then test in a live server or Team Test.** Roblox secrets don't work in a local Play test.
+
+Students are matched by the Roblox user ID or username on their enrollment, or by the Roblox account linked to their portal sign-in. The game can only read. Teachers post and score assignments in the portal. Never share the game key. If it leaks, make a new one and update it in both Vercel and Roblox.
 ---
 
 ## Editing the site
