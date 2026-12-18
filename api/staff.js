@@ -7,6 +7,7 @@ import { requireUser } from '../lib/session.js';
 import { may, isStaffRank, POSITIONS, RANKS } from '../lib/ranks.js';
 import { caps, enrolledCounts, seatsOpen, raiseAlert, renumberWaitlist, enrollFromApp, shuffle } from '../lib/enroll.js';
 import { groupRoles, groupId } from '../lib/roblox.js';
+import { loadSample, removeSample, sampleCount } from '../lib/sample.js';
 
 const CATS = ['School Events', 'Athletics', 'Administrative', 'Terms & Grading', 'Holidays & Breaks', 'District', 'Staff Schedule', 'note'];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -38,6 +39,7 @@ export default handler(async (req, res) => {
       out.groupId = groupId();
       out.robloxConfigured = !!process.env.ROBLOX_CLIENT_ID;
       try { out.groupRoles = await groupRoles(); } catch { out.groupRoles = null; }
+      out.sampleCount = await sampleCount();
     }
     return json(res, 200, out);
   }
@@ -174,6 +176,20 @@ export default handler(async (req, res) => {
     }
 
     /* ---- Owner: Discord role → position map ---- */
+    /* ---- Sample caseload (Owner only) ---- */
+    case 'sample.load': {
+      if (me.rank !== 'owner') throw new HttpError(403, 'Only an Owner can load sample data.');
+      const r = await loadSample();
+      if (!r.added) return done({ message: 'The sample students are already loaded.' });
+      await audit(who, `loaded the sample caseload (${r.added} fictional students)`);
+      return done({ message: `Loaded ${r.added} fictional students.` });
+    }
+    case 'sample.clear': {
+      if (me.rank !== 'owner') throw new HttpError(403, 'Only an Owner can remove sample data.');
+      const r = await removeSample();
+      await audit(who, `removed the sample caseload (${r.removed} students)`);
+      return done({ message: r.removed ? `Removed ${r.removed} sample students and their records.` : 'Removed the sample applications.' });
+    }
     case 'roles.set': {
       need(me, 'roles');
       const map = {};

@@ -11,7 +11,7 @@ import { isStaffRank, POSITIONS } from '../lib/ranks.js';
 import { seatsOpen, raiseAlert } from '../lib/enroll.js';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday'];
-const CLUBS = ['Mustangs basketball', 'Drama club', 'Student council', 'Builders guild', 'Newspaper', 'Track and field'];
+const CLUBS = ['Student Council', 'Student Leaders', 'Languages Club', "Men's Basketball", "Women's Basketball", 'Soccer', 'Cheerleading', 'Dance', 'Theater Club'];
 const ELECTIVES = { 'Visual Art': [6, 7], Psychology: [7], 'Concepts of Studio Building': [7] };
 const HEARD = ['A friend', 'Roblox group', 'Discord server list', 'In-game advertisement', 'Other'];
 const sentences = t => (String(t).match(/[^.!?]*[A-Za-z][^.!?]*[.!?]+/g) || []).length;

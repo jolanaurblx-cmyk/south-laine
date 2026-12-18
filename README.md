@@ -11,10 +11,11 @@ The website for South Laine Middle School (Laine ISD): the public school site pl
 - **Audit log.**
 
 **Phase 2 adds:**
-- **Classes:** schedules, a gradebook and attendance by date. Instructors only see the courses assigned to them.
+- **Classes:** schedules, a gradebook and attendance by date. Each course has a teacher and an optional substitute, who can be any staff member. They only see the courses assigned to them.
 - **Discipline and records:** referrals (warnings, detentions and suspensions), plus notes and schedule changes that go to the Principal for review.
 - **Student support:** advising meeting requests and the nurse's office log.
-- **Files and reports:** student files, transcripts, closing a term, and reports and notices sent as Discord DMs.
+- **Files and reports:** student files, transcripts and closing a term. Reports are sent as Discord DMs: grade, attendance, discipline, academic history, academic standing (Honor Roll and At Risk), operations, enrollment, student support, hiring and staffing reports, plus warning, detention and suspension notices.
+- **Sample caseload:** an Owner can load 16 fictional students, with full records and sample applications, to try things out, then remove them in one click.
 - **Student portal:** each student's own schedule, grades, attendance and advising.
 - **Roblox verification:** optional Roblox account linking, with positions checked against the South Laine MS Roblox group.
 
@@ -92,7 +93,7 @@ You'll copy a few values into Vercel as you go. Keep them in a private note. **N
 In Supabase, open **SQL Editor → New query**, paste everything from `supabase/phase2.sql`, and click **Run**. It's safe to run more than once.
 
 ### 6. Assign teachers
-In the portal, open **Courses and Teachers** (Principal or Director of Campus Operations) and pick an Instructor for each course. Instructors only see the classes assigned to them. Instructors appear in the list after they sign in once.
+In the portal, open **Courses and Teachers** (Principal or Director of Campus Operations) and pick a teacher for each course, and a substitute if you want one. Anyone on staff can be picked: Instructors, Substitutes or other faculty. Teachers and substitutes only see the classes assigned to them. Staff appear in the list after they sign in once. If you use Discord roles for positions, add a Substitute role in **Roles and Group**.
 
 ### 7. Discord bot, for sending reports and notices as DMs
 1. In the Discord Developer Portal, open **Laine SIS → Bot**. Click **Reset Token** and copy it into Vercel as `DISCORD_BOT_TOKEN`.
@@ -119,6 +120,9 @@ Discord only delivers a DM if the person shares your server with the bot and all
 5. Everyone links their Roblox account from the portal's **Overview → Link Roblox Account**. Group ranks are re-checked every time they sign in.
 
 **Before you switch to "Roblox group only" or "Both":** make sure your staff have linked their Roblox accounts. Otherwise they'll be Visitors until they do. Owners listed in `OWNER_DISCORD_IDS` always keep full access.
+
+### 9. Sample caseload (optional)
+In **Roles and Group** (Owner only), click **Load Sample Caseload**. It adds 16 fictional students with schedules, grades, attendance, referrals, advising meetings, nurse visits and a transfer transcript, plus sample job and enrollment applications. Every sample username starts with `sample_`. While they're loaded, sample students count toward enrollment caps. Click **Remove Sample Data** before real students enroll. It deletes only sample records.
 
 ---
 

@@ -9,6 +9,7 @@ import { requireUser } from '../lib/session.js';
 import { may, isStaffRank } from '../lib/ranks.js';
 import { COURSES, PERIODS, scheduleOf } from '../lib/courses.js';
 import { sendDM } from '../lib/discord.js';
+import { caps, enrolledCounts } from '../lib/enroll.js';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TERM_DEFAULT = 'Term 1 · Winter 2026–27';
@@ -27,11 +28,23 @@ async function studentById(id) {
   if (!st) throw new HttpError(404, 'Student not found.');
   return st;
 }
-// Instructors may only grade and take attendance for courses assigned to them.
+// Each course has a teacher and an optional substitute (any staff member).
+async function coverage() {
+  const [t, s] = await Promise.all([setting('course_teachers', {}), setting('course_subs', {})]);
+  return { t, s };
+}
+const assignedTo = (cov, id) => Object.keys(COURSES).filter(c => cov.t[c] === id || cov.s[c] === id);
+// The Principal and Owner work in any course, and the Director of Campus Operations can take
+// attendance in any course. Everyone else only works in the courses they teach or substitute.
+const anyCourse = (me, tool) => isLeader(me) || (tool === 'attendance' && me.rank === 'dir-ops');
+async function needTeach(me, tool) {
+  if (may(me, tool)) return;
+  if (!assignedTo(await coverage(), me.id).length) throw new HttpError(403, 'Your position does not have access to this tool.');
+}
 async function checkCourse(me, tool, course) {
-  if (me.rank !== 'instructor') return;
-  const teachers = await setting('course_teachers', {});
-  if (teachers[course] !== me.id) throw new HttpError(403, `You aren't assigned to teach ${course}. Ask the Principal or Director of Campus Operations to assign it in the Courses tab.`);
+  if (anyCourse(me, tool)) return;
+  const cov = await coverage();
+  if (cov.t[course] !== me.id && cov.s[course] !== me.id) throw new HttpError(403, `You aren't assigned to teach or substitute ${course}. Ask the Principal or Director of Campus Operations to assign it in the Courses tab.`);
 }
 
 export default handler(async (req, res) => {
@@ -61,15 +74,21 @@ export default handler(async (req, res) => {
     tools.refdel = isLeader(me) || me.rank === 'dir-life';
     tools.healthwrite = ['nurse', 'principal', 'owner'].includes(me.rank);
     tools.termclose = isLeader(me);
+    const cov = await coverage();
+    const assigned = assignedTo(cov, me.id);
+    if (assigned.length) tools.attendance = tools.gradebook = true;
     const out = { term, tools, myId: me.id };
     if (!Object.values(tools).some(Boolean)) return json(res, 200, out);
-    const teachers = await setting('course_teachers', {});
-    out.teachers = teachers;
+    out.teachers = cov.t;
+    out.subs = cov.s;
     const students = await list('students', { order: 'roblox_user.asc' });
     out.students = students.map(s => ({ ...s, schedule: scheduleOf(s) }));
-    const mine = me.rank === 'instructor' ? Object.keys(teachers).filter(c => teachers[c] === me.id) : null;
+    // Gradebook and attendance show only assigned courses, except for the Principal, Owner and Director of Campus Operations.
+    const mine = isLeader(me) || me.rank === 'dir-ops' ? null : assigned;
     out.myCourses = mine;
-    const onlyMine = rows => (mine ? rows.filter(r => mine.includes(r.course)) : rows);
+    // People who see grades only because they teach get only their own courses' records.
+    const broad = may(me, 'records') || may(me, 'files') || may(me, 'reports');
+    const onlyMine = rows => (mine && !broad ? rows.filter(r => mine.includes(r.course)) : rows);
     if (tools.gradebook || tools.records || tools.files || tools.reports) out.grades = onlyMine(await list('grades', { where: { term } }));
     if (tools.attendance || tools.files || tools.reports) {
       const all = await list('attendance');
@@ -77,11 +96,28 @@ export default handler(async (req, res) => {
       out.attendanceDay = onlyMine(all.filter(r => !date || String(r.date).slice(0, 10) === date));
     }
     if (tools.refs || tools.files || tools.reports || tools.records) out.referrals = await list('referrals', { order: 'created_at.desc' });
-    if (tools.records || tools.review || tools.files) out.reviews = await list('reviews', { order: 'created_at.desc' });
-    if (tools.meetings || tools.files) out.meetings = await list('meetings', { order: 'created_at.desc' });
+    if (tools.records || tools.review || tools.files || tools.reports) out.reviews = await list('reviews', { order: 'created_at.desc' });
+    if (tools.meetings || tools.files || tools.reports) out.meetings = await list('meetings', { order: 'created_at.desc' });
     if (tools.health) out.health = await list('health_visits', { order: 'created_at.desc' });
     if (tools.files || tools.reports || tools.records) out.history = await list('history');
     if (tools.reports) out.sent = await list('reports_sent', { order: 'created_at.desc', limit: 50 });
+    if (tools.reports) {
+      // School-wide figures for the hiring, enrollment, staffing and operations reports.
+      const [jobs, apps, lots, users, open, c, e, sentAll] = await Promise.all([
+        list('job_apps', { order: 'created_at.desc' }), list('enroll_apps', { order: 'created_at.desc' }),
+        list('lotteries', { order: 'created_at.desc' }), list('users'), setting('open_positions', {}),
+        caps(), enrolledCounts(), list('reports_sent', { order: 'created_at.desc', limit: 500 }),
+      ]);
+      if (!tools.health) out.healthSummary = (await list('health_visits')).map(h => ({ student_id: h.student_id, action: h.action, created_at: h.created_at }));
+      out.ops = {
+        jobs: jobs.map(j => ({ id: j.id, name: j.rp_name, roblox: j.roblox_user, position: j.position, status: j.status, availability: j.availability, dedication: j.dedication, decided_by: j.decided_by, created_at: j.created_at })),
+        apps: apps.map(x => ({ id: x.id, roblox: x.roblox_user, character: x.character, grade: x.grade, status: x.status, waitlist: x.waitlist, via_lottery: x.via_lottery, created_at: x.created_at })),
+        lotteries: lots.map(l => ({ grade: l.grade, seats: l.seats, drawn: (l.drawn || []).length, run_by: l.run_by, created_at: l.created_at })),
+        staff: users.filter(u => isStaffRank(u.rank)).map(u => ({ id: u.id, name: nameOf(u), rank: u.rank, last_login: u.last_login, roblox: !!u.roblox_user_id })),
+        open, caps: c, enrolled: e,
+        sentAll: sentAll.map(x => ({ status: x.status, created_at: x.created_at })),
+      };
+    }
     return json(res, 200, out);
   }
 
@@ -93,7 +129,7 @@ export default handler(async (req, res) => {
   switch (a) {
     /* ---- Attendance ---- */
     case 'att.set': {
-      need(me, 'attendance');
+      await needTeach(me, 'attendance');
       const st = await studentById(b.student_id);
       const p = int(b.period, { min: 1, max: PERIODS, field: 'Period' });
       const course = scheduleOf(st)[p - 1];
@@ -105,7 +141,7 @@ export default handler(async (req, res) => {
       return done();
     }
     case 'att.all': {
-      need(me, 'attendance');
+      await needTeach(me, 'attendance');
       const p = int(b.period, { min: 1, max: PERIODS, field: 'Period' });
       const course = oneOf(b.course, Object.keys(COURSES), 'Course');
       await checkCourse(me, 'attendance', course);
@@ -121,7 +157,7 @@ export default handler(async (req, res) => {
 
     /* ---- Grades ---- */
     case 'grade.set': {
-      need(me, 'gradebook');
+      await needTeach(me, 'gradebook');
       const st = await studentById(b.student_id);
       const p = int(b.period, { min: 1, max: PERIODS, field: 'Period' });
       const course = scheduleOf(st)[p - 1];
@@ -249,14 +285,20 @@ export default handler(async (req, res) => {
     }
     case 'courses.set': {
       need(me, 'courses');
-      const staff = await list('users', { where: { rank: 'instructor' } });
-      const map = {};
-      for (const [c, uid] of Object.entries(b.map || {})) {
-        oneOf(c, Object.keys(COURSES), 'Course');
-        if (uid && !staff.some(u => u.id === uid)) throw new HttpError(400, 'Teachers must be Instructors who have signed in.');
-        if (uid) map[c] = uid;
-      }
+      const staff = (await list('users')).filter(u => isStaffRank(u.rank));
+      const clean = m => {
+        const out = {};
+        for (const [c, uid] of Object.entries(m || {})) {
+          oneOf(c, Object.keys(COURSES), 'Course');
+          if (uid && !staff.some(u => u.id === uid)) throw new HttpError(400, 'Teachers and substitutes must be staff members who have signed in.');
+          if (uid) out[c] = uid;
+        }
+        return out;
+      };
+      const map = clean(b.map), subs = clean(b.subs);
+      for (const c of Object.keys(subs)) if (subs[c] === map[c]) delete subs[c];
       await setSetting('course_teachers', map);
+      await setSetting('course_subs', subs);
       await audit(who, 'updated course teacher assignments');
       return done();
     }
