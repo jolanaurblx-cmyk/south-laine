@@ -1,0 +1,11 @@
+{
+  "name": "south-laine-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "South Laine Middle School website and SIS portal (Laine ISD)",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "dev": "LOCAL_DEV=1 DEV_LOGIN=1 node scripts/dev.js"
+  }
+}

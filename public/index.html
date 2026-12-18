@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>South Laine Middle School · Laine ISD</title>
+<meta name="description" content="South Laine Middle School (Laine ISD), a virtual education roleplay experience on Roblox for 6th and 7th grade. Inspiring Tomorrow's Leaders.">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--navy:#0e1e3f;--navy2:#162b55;--silver:#c9ced8;--accent:#3d8bff;--bg:light-dark(#ffffff,#0a1428);--panel:light-dark(#f2f4f8,#12213f);--ink:light-dark(#0e1e3f,#e8ecf3);--mute:light-dark(#566079,#a3adc2);--line:light-dark(#dde2ea,#24365c);--good:#1f9d63;--bad:#d6334a;--warn:#c98a10}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Google Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,system-ui,sans-serif;line-height:1.05;margin:0 0 .4em;font-weight:600}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(26px,4vw,36px)}h3{font-size:20px}
+a{color:inherit}.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,.btn{font:600 15px 'Google Sans',sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid transparent;cursor:pointer;background:var(--accent);color:#fff;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn.ghost,button.ghost{background:transparent;border-color:currentColor;color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input,select,textarea{font:16px 'Google Sans',sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line)}
+.demo{font-size:13px;color:var(--mute)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5;border-bottom:3px solid var(--silver)}
+.util{background:#081530;font-size:14px}
+.util .wrap{display:flex;justify-content:flex-end;align-items:center;gap:2px;min-height:40px;flex-wrap:wrap}
+.util .dd>a{padding:8px 10px}
+.util .btn{min-height:32px;padding:0 14px;font-size:14px;margin-left:6px}
+.bar .wrap{display:flex;align-items:center;gap:16px;min-height:72px;flex-wrap:wrap;padding-block:6px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 20px Montserrat,sans-serif}
+.brand small{display:block;font:500 12px 'Google Sans',sans-serif;color:var(--silver)}
+.nav{display:flex;flex-wrap:wrap;gap:2px}
+.bar .nav{margin-left:auto}
+.dd{position:relative}
+.dd>a{display:block;padding:10px 12px;text-decoration:none;border-radius:6px;color:#dfe5ef;font-weight:500}
+.dd>a.on,.dd:hover>a{background:var(--navy2);color:#fff}
+.menu{display:none;position:absolute;top:100%;left:0;z-index:10;min-width:260px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:0 0 10px 10px;padding:6px;box-shadow:0 14px 30px rgb(0 0 0/.25)}
+.util .menu,.bar .dd:nth-last-child(-n+2) .menu{left:auto;right:0}
+.dd:hover>.menu,.dd:focus-within>.menu{display:block}
+.menu a{display:block;padding:9px 12px;border-radius:6px;text-decoration:none;font-size:15px}
+.menu a:hover{background:var(--panel)}
+.menu-btn{display:none;margin-left:auto;background:transparent;border-color:#fff}
+@media(max-width:680px){
+ .menu-btn{display:inline-flex}
+ header .nav,.util{display:none}
+ header{display:flex;flex-direction:column}.bar{order:-1}
+ header.open{max-height:100vh;overflow:auto}
+ header.open .nav{display:flex;flex-direction:column;width:100%}
+ header.open .util{display:block}
+ .util .wrap{justify-content:flex-start;padding-block:8px}
+ .menu{position:static;display:block;box-shadow:none;border:0;background:transparent;color:#dfe5ef;padding:0 0 6px 16px;min-width:0}
+ .menu a:hover{background:var(--navy2)}
+}
+</style>
+<header id="hdr">
+ <div class="util"><div class="wrap"><div class="nav" id="util"></div><a class="btn" href="#enroll">Enroll</a><a class="btn" href="#portal">SIS Portal</a></div></div>
+ <div class="bar"><div class="wrap">
+  <a class="brand" href="#home"><img src="emblem-sm.webp" width="50" height="48" alt="Laine Mustangs emblem"><span>Laine ISD<small>South Laine Middle School</small></span></a>
+  <button class="menu-btn" data-act="menu" aria-expanded="false">Menu</button>
+  <nav class="nav" id="nav" aria-label="Main"></nav>
+ </div></div>
+</header>
+
+<main id="app"></main>
+
+<style>
+footer{background:var(--navy);color:#dfe5ef;margin-top:64px;padding:40px 0 24px;font-size:15px}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:28px}
+footer h3{color:#fff}footer a{display:block;padding:4px 0;color:#dfe5ef}
+footer .bottom{border-top:1px solid #2a3f6b;margin-top:28px;padding-top:16px;color:var(--silver);font-size:13px}
+</style>
+<footer><div class="wrap">
+  <div class="cols">
+    <div><img src="emblem-sm.webp" width="84" height="81" alt="" style="margin-bottom:10px"><h3>Laine Independent School District</h3><p>A virtual education roleplay experience for 6th and 7th grade. Inspiring Tomorrow's Leaders.</p></div>
+    <div><h3>Quick Links</h3><a href="#about">About</a><a href="#admissions">Admissions</a><a href="#life">Life at Laine</a><a href="#college">College Prep</a><a href="#giving">Giving</a><a href="#contact">Contact Us</a></div>
+    <div><h3>Students and Staff</h3><a href="#portal">SIS Portal</a><a href="#bulletin">Daily Bulletin</a><a href="#calendar">Calendar and Events</a><a href="#careers">Career Opportunities</a></div>
+    <div><h3>Hours of Operation</h3><p>Monday through Thursday, 4:00 to 5:40 PM Central. Records sync between the game and the SIS Portal.</p><a class="btn" href="#enroll" style="display:inline-flex;color:#fff">Enroll Now</a></div>
+  </div>
+  <div class="bottom">© 2026 Laine ISD · South Laine Middle School</div>
+</div></footer>
+
+<style>
+.hero{background:var(--navy);color:#fff;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center;padding-block:40px}
+.hero p{font-size:18px;color:#d5dbe6;max-width:34em}
+.hero .acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.crest{display:grid;place-items:center;padding:10px}
+.crest img{width:min(100%,460px);height:auto;filter:drop-shadow(0 18px 40px rgb(0 0 0/.45))}
+.hero{background:radial-gradient(circle at 75% 50%,#24407a 0,var(--navy) 55%)}
+@media(max-width:640px){.hero .wrap{grid-template-columns:1fr}}
+.band{padding:48px 0}.band.alt{background:var(--panel)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:20px}
+.band.alt .card{background:var(--bg)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;margin-top:10px}
+.stats b{display:block;font:700 40px Montserrat,sans-serif;color:var(--accent)}
+.page-head{background:var(--navy);color:#fff;padding:40px 0 30px}
+.page-head p{color:#d5dbe6;max-width:40em;margin:0}
+.news-item{border-bottom:1px solid var(--line);padding:18px 0}
+.news-item time{font-size:14px;color:var(--mute)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:18px 0}
+.steps div{border-left:4px solid var(--accent);padding:6px 14px;background:var(--panel);border-radius:0 8px 8px 0}
+form.apply{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+form.apply .full{grid-column:1/-1}
+.notice{padding:14px 16px;border-radius:10px;background:color-mix(in srgb,var(--good) 15%,transparent);border:1px solid var(--good);margin-top:14px}
+.crumb{font-size:14px;color:var(--silver);margin-bottom:10px}.crumb a{color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.tile{display:flex;flex-direction:column;text-decoration:none;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.tile:hover{border-color:var(--accent)}
+.tile .ph{height:110px;background:repeating-linear-gradient(135deg,#0e1e3f 0 18px,#132650 18px 36px);display:grid;place-items:center;border-bottom:3px solid var(--silver)}
+.tile .ph span{font:800 46px Montserrat,sans-serif;color:var(--silver)}
+.tile .tx{padding:14px 16px}.tile h3{font-size:18px}.tile .tx>span{color:var(--accent);font-weight:600;font-size:15px}.tile p{margin:0;font-size:15px;color:var(--mute)}
+.sub{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:36px;align-items:start}
+.sub aside{background:var(--panel);border-radius:12px;padding:16px;position:sticky;top:130px}
+.sub aside a{display:block;padding:8px 10px;border-radius:6px;text-decoration:none;font-size:15px}
+.sub aside a.on{background:var(--navy);color:#fff}.sub aside a:hover:not(.on){background:var(--line)}
+@media(max-width:860px){.sub{grid-template-columns:1fr}.sub aside{position:static}}
+.body{max-width:820px}.lead{font-size:20px;font-weight:500}
+.steplist{display:grid;gap:12px;padding:0;list-style:none;counter-reset:s;margin:16px 0}
+.steplist li,.steplist>div{border-left:4px solid var(--accent);padding:8px 14px;background:var(--panel);border-radius:0 8px 8px 0}
+.row3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.timeline>div{border-left:3px solid var(--silver);padding:0 0 10px 18px;position:relative}
+.timeline>div::before{content:"";position:absolute;left:-8px;top:4px;width:13px;height:13px;border-radius:50%;background:var(--accent)}
+details{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:10px}
+summary{font-weight:600;cursor:pointer;min-height:24px}
+.card.blank{border-style:dashed}
+.quick{background:var(--silver)}.quick .wrap{display:flex;flex-wrap:wrap;gap:6px 24px;padding-block:14px}
+.quick a{color:#0e1e3f;font-weight:600;text-decoration:none;padding:8px 0}.quick a:hover{text-decoration:underline}
+.body .grid{margin:16px 0}
+</style>
+
+<style>
+.login{max-width:520px;margin:48px auto;padding:0 20px}
+.login .card{padding:28px}
+.dc{background:#5865f2;width:100%;justify-content:center;font-size:16px}
+.acct{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);margin-top:10px;padding:10px 14px;height:auto}
+.acct:hover{border-color:var(--accent)}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:70vh}
+.side{background:var(--navy);color:#fff;padding:18px 12px}
+.side button{width:100%;justify-content:flex-start;background:transparent;color:#d5dbe6;font-weight:500;margin-bottom:2px}
+.side button.on{background:var(--navy2);color:#fff;font-weight:600}
+.side .who{padding:6px 8px 16px;border-bottom:1px solid #2a3f6b;margin-bottom:12px;display:flex;gap:10px;align-items:center}
+.side .who small{display:block;color:var(--silver)}
+.side .grp{font-size:12px;color:var(--silver);padding:10px 12px 4px}
+.content{padding:24px clamp(16px,3vw,36px)}
+@media(max-width:760px){.shell{grid-template-columns:1fr}.side{display:flex;flex-wrap:wrap;gap:4px}.side button{width:auto}.side .who,.side .grp{width:100%}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.t-student{background:#5b6b8c}.t-owner{background:#d6334a}.t-dir{background:#0b7a8a}.t-coord{background:#a8730c}.t-acad{background:#1f9d63}.t-sup{background:#6f4fd8}
+.open{background:var(--good)}.closed{background:#6b7280}
+.pos{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:12px 0 28px}
+.pos .card ul{padding-left:18px;margin:8px 0 0;font-size:15px}
+.m-Requested{background:var(--warn)}.m-Scheduled{background:var(--accent)}.m-Completed{background:var(--good)}.m-Declined,.m-Cancelled{background:#6b7280}
+.src{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid var(--line)}
+.pickbox{display:grid;gap:10px;margin-top:16px}
+.hs{border-radius:50%;display:inline-grid;place-items:center;overflow:hidden;font:700 17px Montserrat,sans-serif;color:#fff;flex:none;border:2px solid var(--silver)}
+.hs img{width:100%;height:100%;object-fit:cover;background:#dfe3ea}
+.who-cell{display:flex;align-items:center;gap:12px}.who-cell a{font-size:13px}
+.rid{max-width:150px}
+.dirs table{table-layout:fixed}.dirs th:first-child{width:40%}
+.st-Pending{background:var(--warn)}.st-Approved{background:var(--good)}.st-Denied{background:var(--bad)}
+.rv{border-left:4px solid var(--warn)}.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:18px}
+.note{padding:12px 0;border-bottom:1px solid var(--line)}.note p{margin:4px 0}
+.tag{font-size:12px;font-weight:700;color:#fff;padding:2px 8px;border-radius:99px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border-radius:0;background:transparent;color:var(--ink);min-height:36px;padding:0 10px;font-size:13px}
+.seg button.on.P{background:var(--good);color:#fff}.seg button.on.T{background:var(--warn);color:#fff}.seg button.on.A{background:var(--bad);color:#fff}
+.feed div{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.feed small{color:var(--mute);display:block}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:22px}
+.kpis div{background:var(--panel);border-radius:10px;padding:14px}
+.kpis b{display:block;font:700 32px Montserrat,sans-serif}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:10px;border:1px solid var(--silver);z-index:20;font-size:15px}
+.lock{padding:14px;border:1px dashed var(--line);border-radius:10px;color:var(--mute);margin-top:18px;font-size:14px}
+</style>
+
+<style>
+/* ---- Theme: navy, silver and sage ---- */
+:root{--navy:#13233f;--navy2:#1d3157;--sage:#8aa68c;--sage-d:#4f6f54;--sage-l:light-dark(#edf2ea,#152219);--accent:#4f6f54;--bg:light-dark(#fbfcfa,#0c1522);--panel:light-dark(#f2f5f0,#132033);--ink:light-dark(#13233f,#e8ecf1);--mute:light-dark(#5b6676,#a3adbd);--line:light-dark(#e1e6de,#24324a);--district:light-dark(#13233f,#9fb3d9)}
+h1,h2,h3{letter-spacing:-.01em}h1{font-weight:700}
+button,.btn{border-radius:10px}
+.btn.ghost,button.ghost{border-color:var(--line);color:var(--ink);background:transparent}
+.hero .btn.ghost{border-color:#ffffff66;color:#fff}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline-color:var(--sage)}
+/* header */
+header{border-bottom:1px solid var(--line);box-shadow:0 1px 0 #0000000a}
+.util{background:#0d1a30}
+.bar{background:var(--bg);color:var(--ink)}
+.brand{color:var(--ink)}.brand small{color:var(--mute)}
+.bar .dd>a{color:var(--ink);border-radius:0;padding:24px 12px}
+.bar .dd>a.on,.bar .dd:hover>a{background:transparent;color:var(--sage-d);box-shadow:inset 0 -3px 0 var(--sage)}
+.menu{border-top-color:var(--sage);border-radius:0 0 10px 10px}
+.menu a:hover{background:var(--sage-l);color:var(--sage-d)}
+.util .btn:first-of-type{background:var(--sage-d)}
+.util .btn:last-of-type{background:transparent;border-color:#ffffff55}
+.menu-btn{border-color:var(--line);color:var(--ink)}
+@media(max-width:680px){.bar .dd>a{padding:10px 12px}.bar .menu{color:var(--ink)}.bar .menu a:hover{background:var(--sage-l)}.util .menu{color:#dfe5ef}.util .menu a:hover{background:var(--navy2)}}
+/* hero + bands */
+.hero{background:var(--navy)}
+.crest{position:relative}
+.tagline{font:600 clamp(19px,2.2vw,24px) Montserrat,sans-serif;color:var(--sage)!important;margin:6px 0 10px}
+.crest::before{content:"";position:absolute;width:min(92%,470px);aspect-ratio:1;border-radius:50%;background:var(--sage);opacity:.22}
+.crest img{position:relative;filter:none}
+.hero .wrap{padding-block:56px}
+.quick{background:var(--sage-l);border-bottom:1px solid var(--line)}.quick a{color:var(--ink)}.quick a:hover{color:var(--sage-d)}
+.band.alt{background:var(--sage-l)}
+.page-head{background:var(--sage-l);color:var(--ink);border-bottom:1px solid var(--line);padding:36px 0 26px}
+.page-head p{color:var(--mute)}.crumb{color:var(--mute)}.crumb a{color:var(--sage-d)}
+/* cards and tiles */
+.card{border-radius:10px}
+.tile{border-radius:10px;transition:border-color .15s,transform .15s}
+.tile:hover{border-color:var(--sage);transform:translateY(-2px)}
+.tile .ph{display:none}
+.tile .tx{padding:20px 20px 18px;display:grid;gap:6px;height:100%;align-content:start}
+.tile h3{margin:0}.tile .tx>span{color:var(--sage-d)}
+.steplist li,.steplist>div{border-left-color:var(--sage);background:var(--sage-l)}
+.timeline>div::before{background:var(--sage)}
+.sub aside{background:transparent;border-left:1px solid var(--line);border-radius:0;padding:4px 0 4px 18px}
+.sub aside a.on{background:var(--sage-l);color:var(--sage-d);font-weight:600}
+.sub aside a:hover:not(.on){background:var(--panel)}
+.notice{border-color:var(--sage);background:var(--sage-l)}
+footer a{text-decoration:none}footer a:hover{color:var(--sage)}
+footer .btn{background:var(--sage-d)}
+/* portal */
+.side button.on{background:var(--navy2);box-shadow:inset 3px 0 0 var(--sage)}
+.kpis div{background:var(--sage-l)}
+.tag.open{background:var(--sage-d)}
+/* enrollment */
+.seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:12px 0}
+.seat{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg)}
+.meter{height:10px;border-radius:99px;background:var(--panel);overflow:hidden;margin:10px 0 6px;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:var(--sage-d)}
+.alert{border:1px solid #d4a73a;background:light-dark(#fdf6e3,#2a2311);border-left:5px solid #d4a73a;border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.alert p{margin:4px 0 10px}
+.lot{margin-top:16px;padding:14px;border-radius:10px;background:var(--sage-l);border:1px solid var(--line)}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0;display:flex;flex-wrap:wrap;gap:4px 18px}
+legend{font-size:14px;font-weight:600;padding:0 6px}
+label.ck{display:flex;align-items:center;gap:8px;font-weight:400;font-size:15px;min-height:40px}
+label.ck input{width:20px;height:20px;accent-color:var(--sage-d)}
+.wrapseg{flex-wrap:wrap}
+.en-Pending{background:var(--warn)}.en-Lotterypool{background:#6b5fa8}.en-Waitlisted{background:#6b7280}.en-Accepted{background:var(--sage-d)}.en-Declined{background:#9ca3af}
+button[disabled]{opacity:.45;cursor:not-allowed}
+/* staff cards */
+.team-h{margin-bottom:34px}.team-h h2{margin-bottom:8px}
+.team-h h2::after{content:"";display:block;width:72px;height:4px;border-radius:2px;background:var(--sage);margin-top:10px}
+.team-h>p{color:var(--mute);margin:0 0 16px}
+.sub.wide{grid-template-columns:1fr}.sub.wide .body{max-width:none}
+.mcard h2{font-size:28px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.scard{background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:center;padding-bottom:18px;display:flex;flex-direction:column;align-items:center}
+.scard .top{height:64px;background:var(--navy);align-self:stretch}
+.scard .hs,.mcard .hs{border:4px solid var(--bg);box-shadow:0 0 0 1px var(--line)}
+.scard .hs{margin:-52px auto 10px}
+.scard h3{font-size:18px;margin:0 12px 2px}.scard .h{color:var(--mute);font-size:13px}
+.scard .pos{font-weight:600;font-size:14px;margin:6px 14px 0;line-height:1.3}
+.scard .bio{font-size:14px;color:var(--mute);margin:10px 16px 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.scard button{margin-top:12px;min-height:38px;font-size:14px;padding:0 14px}
+/* calendar */
+.cal-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-bottom:16px}
+.cal-title{margin:0;font-size:clamp(24px,3.4vw,34px);flex:1 1 200px}
+button.sq{width:44px;padding:0;justify-content:center;font-size:22px;line-height:1}
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg2 button{border-radius:0;background:transparent;color:var(--ink)}.seg2 button.on{background:var(--navy);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;min-height:40px;padding:0 14px;font-weight:500;font-size:14px}
+.chip i,.cl-ev i{width:10px;height:10px;border-radius:50%;flex:none}
+.chip.off{opacity:.45}.chip.off i{background:transparent!important;border:2px solid var(--mute)}
+.chip.static{min-height:26px;font-size:13px;padding:0 10px;cursor:default}
+.cal{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.cal-h,.cal-b{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-h{background:var(--navy);color:#fff;font-size:13px;font-weight:600;text-align:center}.cal-h div{padding:10px 0}
+.cell{min-height:116px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:3px}
+.cell:nth-child(7n){border-right:0}
+.cell.out{background:var(--panel)}.cell.out .dn{color:var(--mute)}
+.cell.today{background:var(--sage-l)}
+.dn{font-weight:600;font-size:14px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%}
+.today .dn{background:var(--navy);color:#fff}
+.dnote{font-size:12px;color:var(--mute)}
+.ev{height:22px;min-height:22px;padding:0 7px;border-radius:5px;background:var(--c);color:#fff;font-size:12px;font-weight:600;display:block;width:100%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev:hover{filter:brightness(1.1)}
+@media(max-width:700px){.cell{min-height:74px;padding:3px}.ev{font-size:0;height:10px;min-height:10px;padding:0}.dnote{display:none}.dn{font-size:12px;width:22px;height:22px}}
+.cl-day{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.cl-date b{display:block;font:700 28px Montserrat,sans-serif;line-height:1}.cl-date span{color:var(--mute);font-size:14px}
+.cl-day.today .cl-date b{color:var(--sage-d)}
+.cl-evs{display:grid;gap:8px;align-content:start}
+.cl-ev{background:var(--panel);color:var(--ink);justify-content:flex-start;text-align:left;height:auto;min-height:48px;padding:10px 14px;gap:12px;font-weight:400}
+.cl-ev b{font-weight:600}.cl-ev small{display:block;color:var(--mute)}
+.modal{position:fixed;inset:0;background:rgb(10 20 35/.55);display:grid;place-items:center;z-index:30;padding:16px}
+.mcard{background:var(--bg);color:var(--ink);border-radius:14px;padding:22px 24px;max-width:480px;width:100%;box-shadow:0 20px 50px #0005}
+</style>
+<style>
+/* ---- Portal, matched to the main site ---- */
+.phead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.phead h1{margin:0}
+.me{display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 10px}
+.me>div{display:grid;gap:1px;line-height:1.25}.me .hd{font-size:13px;color:var(--mute)}.me .tag{justify-self:start;margin-top:4px}
+.me .hs{border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line)}
+.pband{padding:28px 0 8px}
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;min-height:0;align-items:start}
+.side{position:sticky;top:132px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px}
+.side .grp{color:var(--mute);font-size:12px;font-weight:600;padding:12px 12px 4px}
+.side .grp:first-child{padding-top:4px}
+.side button{width:100%;justify-content:flex-start;background:transparent;color:var(--ink);font-weight:500;min-height:42px;border-radius:9px;margin:0;box-shadow:none}
+.side button:hover{background:var(--panel)}
+.side button.on{background:var(--sage-l);color:var(--sage-d);font-weight:700;box-shadow:inset 3px 0 0 var(--sage)}
+.content{padding:0;min-width:0}
+.content>h2:first-child{font-size:clamp(28px,3.2vw,36px);margin-bottom:8px}
+.content>h2:first-child+p{color:var(--mute);max-width:70ch}
+.content>h3{margin-top:26px}
+@media(min-width:1100px){.content .grid>.prof{grid-column:span 2}}
+.toast{pointer-events:none}
+.kpis{gap:14px}
+.kpis div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px 18px;color:var(--mute);font-size:14px}
+.kpis b{display:block;font:700 30px Montserrat,sans-serif;color:var(--ink);margin-top:6px}
+.content .card{border-radius:12px}
+.content table{border:1px solid var(--line);border-radius:12px;border-collapse:separate;border-spacing:0;overflow:hidden;background:var(--bg)}
+.content th{background:var(--panel)}
+.content tr:last-child td{border-bottom:0}
+.content form.card.row,.content form.card{background:var(--bg)}
+.feed div{border-bottom-color:var(--line)}
+.lock{border-radius:12px;background:var(--panel)}
+.seg{border-radius:9px}
+.login{max-width:460px;margin:36px auto 0}
+.login .card{border-radius:16px;padding:30px}
+.login .dc{border-radius:10px;min-height:48px}
+.acct{border-radius:10px}
+@media(max-width:860px){
+ .shell{grid-template-columns:1fr;gap:16px}
+ .side{position:static;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding:6px;gap:4px;border-radius:12px}
+ .side .grp{display:none}
+ .side button{width:auto;flex:none;white-space:nowrap;min-height:40px;padding:0 14px}
+ .side button.on{box-shadow:inset 0 -3px 0 var(--sage)}
+ .me{width:100%}
+}
+</style>
+<style>
+/* Always the light school look, whatever the viewer's theme */
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+/* Mid widths (Claude side panel, tablets): keep the full menu, on its own row */
+@media(min-width:681px) and (max-width:1060px){
+ .bar .wrap{flex-wrap:wrap;row-gap:0;padding-bottom:0}
+ .bar .nav{margin-left:-12px;width:calc(100% + 12px);border-top:1px solid var(--line)}
+ .bar .dd>a{padding:14px 12px}
+ .util .wrap{justify-content:center}
+}
+@media(min-width:641px) and (max-width:1060px){
+ .hero .wrap{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);padding-block:40px}
+ .hero h1{font-size:clamp(32px,5vw,46px)}
+}
+</style>
+<style>
+/* employment application */
+.jprog{display:flex;align-items:center;gap:14px;margin:6px 0 14px}.jprog .meter{flex:1;margin:0}.jprog span{font-size:14px;color:var(--mute);white-space:nowrap}
+.jform{display:block;padding:24px}
+.jform h3{margin:0 0 14px}.jform h4{font:600 16px Montserrat,sans-serif;margin:18px 0 6px}
+.jform ul{padding-left:20px;margin:0 0 8px}
+.q{display:grid;gap:6px;margin-bottom:18px}
+.q>label,.qt{display:block;font-weight:600;font-size:15px;line-height:1.4}
+.req{color:var(--bad);margin-left:2px}
+.radios{display:flex;flex-direction:column;gap:0}
+.radios label.ck{min-height:40px}
+input.other{max-width:260px;padding:6px 10px;margin-left:6px}
+.split2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 16px}
+.scale{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.scale-row{display:flex;gap:4px;flex-wrap:wrap}
+.scale-row label{position:relative}
+.scale-row input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.scale-row span{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:8px;font-weight:600;background:var(--bg)}
+.scale-row input:checked+span{background:var(--sage-d);color:#fff;border-color:var(--sage-d)}
+.scale-row input:focus-visible+span{outline:3px solid var(--sage);outline-offset:2px}
+.jerr{color:var(--bad);font-weight:600;min-height:1em;margin:4px 0}
+.jnav{justify-content:space-between}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 20px;margin:14px 0 6px}
+.score{display:grid;grid-template-columns:auto minmax(60px,1fr) auto;align-items:center;gap:10px;font-size:14px}.score .meter{margin:0}
+.qa{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.qa b{font-size:14px}.qa p{margin:4px 0 0}
+</style>
+<style>
+/* student files */
+.fpick{margin:14px 0}.fpick input{max-width:360px;margin-bottom:10px}
+.flist{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.flist button{background:var(--bg);color:var(--ink);border:1px solid var(--line);justify-content:flex-start;height:auto;min-height:52px;padding:8px 10px;gap:10px;text-align:left;font-weight:500}
+.flist button:hover{border-color:var(--sage)}.flist button.on{border-color:var(--sage-d);background:var(--sage-l)}
+.flist small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.flist .hs{border:0}
+.fpick.compact .flist{display:flex;overflow-x:auto;padding-bottom:6px}.fpick.compact .flist button{flex:none;min-width:190px}
+.fhead{padding:20px}.fsec{margin-top:24px}.fsec>h3{margin-bottom:10px}
+.transcript{padding:28px;max-width:880px}
+.t-top{display:flex;gap:14px;align-items:center;border-bottom:2px solid var(--navy);padding-bottom:14px}
+.t-info,.t-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.t-info span,.t-sum span{display:block;font-size:13px;color:var(--mute)}
+.t-sum{border-top:2px solid var(--navy);padding-top:14px}.t-sum b{font:700 22px Montserrat,sans-serif}
+.t-term{margin-top:20px}.t-term table{margin-top:8px}
+button.danger{background:var(--bad)}
+</style>
+<style>
+/* reports */
+.rgrid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:1000px){.rgrid{grid-template-columns:1fr}}
+.rform{display:grid;gap:12px;padding:18px}.rform hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.dmprev{background:#313338;color:#dbdee1;border-radius:12px;padding:16px 18px;font:15px/1.45 'Google Sans',system-ui,sans-serif}
+.dm-head{display:flex;gap:10px;align-items:center;margin-bottom:4px}.dm-head b{color:#fff}
+.bot{background:#5865f2;color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;margin-left:4px;vertical-align:2px}
+.dm-head small{color:#949ba4;margin-left:6px;font-size:12px}
+.dm-body{padding-left:50px;overflow-wrap:anywhere}.dm-body h4{color:#fff;font:700 19px 'Google Sans',sans-serif;margin:2px 0 6px}
+.dm-body pre{background:#2b2d31;border:1px solid #1e1f22;border-radius:6px;padding:8px 10px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#dbdee1;overflow-x:auto;margin:6px 0;white-space:pre}
+.dm-body small{color:#949ba4;font-size:12px}.dm-body b{color:#f2f3f5}.dm-body .li{padding-left:6px}
+@media(max-width:600px){.dm-body{padding-left:0}}
+</style>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
+const now=()=>new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+
+const TEAMS={dir:'Directional Team',coord:'Coordination Team',acad:'Academic Team',sup:'Institution Support Team'};
+const POS=[
+ {id:'principal',n:'Executive Director / Principal',t:'dir',lvl:90,d:['Oversees all school operations, staff, and student conduct.','Establishes school policies, academic standards, and institutional goals.','Supervises department directors and handles major disciplinary or administrative matters.','Represents the school during official events, meetings, and announcements.']},
+ {id:'dir-ops',n:'Director of Campus Operations',t:'dir',lvl:70,d:['Oversees the daily functioning, organization, and maintenance of campus facilities.','Supervises operational staff and ensures classrooms and campus areas are properly managed.','Coordinates schedules, room assignments, and campus logistics.','Addresses operational issues and reports major concerns to the Principal.']},
+ {id:'dir-affairs',n:'Director of Institutional Affairs',t:'dir',lvl:70,d:['Manages official school communications, records, and institutional documentation.','Oversees staff appointments, administrative procedures, and school policy compliance.','Coordinates formal meetings, reports, and partnerships with outside institutions.','Represents the school in official administrative matters.']},
+ {id:'dir-life',n:'Director of Campus Life',t:'dir',lvl:70,d:['Oversees student engagement, campus culture, and extracurricular programming.','Supervises campus activities and student support coordinators.','Promotes a welcoming, respectful, and inclusive school environment.','Coordinates student events, assemblies, and community-building initiatives.']},
+ {id:'coord-enroll',n:'Coordinator of Enrollment and Onboarding',t:'coord',lvl:50,d:['Manages student and employee applications, enrollment records, and admissions procedures.','Conducts new employee orientations and campus introductions.','Ensures new students are properly integrated into the school community.']},
+ {id:'coord-activities',n:'Coordinator of Campus Activities',t:'coord',lvl:50,d:['Plans and organizes school events, clubs, assemblies, and extracurricular activities.','Coordinates event schedules, locations, and staff supervision.','Encourages student participation in campus life and school traditions.','Oversees activity sign-ups, announcements, and event preparation.']},
+ {id:'coord-support',n:'Coordinator of Student Support',t:'coord',lvl:50,d:['Assists students with academic, behavioral, and general school-related concerns.','Coordinates student support meetings and referrals to appropriate staff.','Helps resolve conflicts and promotes positive student behavior.','Monitors student wellbeing and works with advisors and administrators.']},
+ {id:'senior-advisor',n:'Senior Academic Advisor',t:'acad',lvl:45,d:['Oversees academic advising procedures and supervises academic advisors.','Assists students with course selection, academic planning, and progress reviews.','Handles complex academic concerns, schedule conflicts, and intervention plans.','Coordinates with instructors and administration to maintain academic standards.']},
+ {id:'advisor',n:'Academic Advisor',t:'acad',lvl:40,d:['Helps students select classes and organize their academic schedules.','Reviews student progress, grades, and academic goals.','Assists with course changes, academic concerns, and general guidance.','Refers students to instructors or senior advisors when additional support is needed.']},
+ {id:'instructor',n:'Instructor',t:'acad',lvl:30,d:['Teaches assigned subjects and leads classroom instruction.','Prepares lessons, assignments, quizzes, and educational activities.','Monitors student participation, classroom behavior, and academic progress.','Maintains classroom expectations and reports academic or behavioral concerns.']},
+ {id:'office-manager',n:'Office Manager',t:'sup',lvl:30,d:['Manages the front office, administrative paperwork, and daily office operations.','Maintains staff documents, student records, and official correspondence.','Assists with visitor check-ins, phone calls, and general school inquiries.','Supports administrators with scheduling, filing, and office organization.']},
+ {id:'nurse',n:'Campus Nurse',t:'sup',lvl:30,d:['Provides basic medical assistance and first aid to students and staff.','Assesses minor health concerns and determines when additional assistance is needed.','Maintains student health documentation and campus medical supplies.','Coordinates emergency responses and communicates health concerns to appropriate staff.']}];
+const RANKS={visitor:{n:'Visitor',lvl:0,t:'student'},student:{n:'Student',lvl:1,t:'student'},owner:{n:'Owner / Developer',lvl:100,t:'owner'}};
+POS.forEach(p=>RANKS[p.id]=p);
+/* which positions can use each portal tool (owner can use everything) */
+const ACC={
+ attendance:['instructor','dir-ops','principal'],
+ gradebook:['instructor','principal'],
+ refs:['instructor','coord-support','senior-advisor','dir-life','principal'],
+ records:['advisor','senior-advisor','coord-support','coord-enroll','office-manager','dir-ops','dir-life','principal'],
+ review:['principal'],
+ health:['nurse','coord-support','principal'],
+ apps:['coord-enroll','dir-affairs','principal'],
+ enroll:['coord-enroll','dir-affairs','principal'],
+ positions:['principal'],
+ reports:['principal','dir-ops','dir-affairs','dir-life'],
+ files:['advisor','senior-advisor','principal','dir-ops','dir-affairs','dir-life'],
+ meetings:['advisor','senior-advisor','coord-support','principal'],
+ announce:['dir-affairs','dir-life','coord-activities','principal'],
+ events:['coord-activities','dir-life','principal'],
+ staff:['dir-affairs','office-manager','principal'],
+ game:[],log:['principal']};
+const may=k=>!!S.tools?.[k];
+const TCOL={student:'#5b6b8c',owner:'#d6334a',dir:'#0b7a8a',coord:'#c98a10',acad:'#1f9d63',sup:'#6f4fd8'};
+const STAFF0=[['Principal Ortega','ortega_lisd','principal'],['Mr. Dunn','dunn_ops','dir-ops'],['Ms. Reyes','reyes.affairs','dir-affairs'],['Mr. Kim','kim_campuslife','dir-life'],['Ms. Allen','allen.enroll','coord-enroll'],['Mr. Price','price_events','coord-activities'],['Ms. Grant','grant.support','coord-support'],['Mr. Shaw','shaw_advising','senior-advisor'],['Ms. Patel','patel.advises','advisor'],['Mr. Hale','hale.teaches','instructor'],['Ms. Brooks','brooks_eng','instructor'],['Coach Rivera','rivera.pe','instructor'],['Mrs. Lowe','lowe_office','office-manager'],['Nurse Adams','adams.nurse','nurse'],['laine_dev','laine_dev','owner']];
+const ACCTS=[{id:'u0',name:'maya_rides',disc:'maya_rides',rank:'student'},...STAFF0.map(([n,d,r],i)=>({id:'u'+(i+1),name:n,disc:d,rank:r}))].map(a=>({...a,color:TCOL[RANKS[a.rank].t]}));
+/* Roblox avatar headshots. On the real site, point HS_API at your own server route that calls
+   thumbnails.roblox.com/v1/users/avatar-headshot, since Roblox doesn't allow browsers on other sites to call it directly. */
+const HS_API=ids=>`/api/public?a=headshots&ids=${ids.join(',')}`;
+const HS={};
+const ini=n=>String(n).replace(/^(Mr|Ms|Mrs|Coach|Nurse|Principal)\.?\s+/,'').slice(0,1).toUpperCase();
+const hs=(p,sz=44)=>`<span class="hs" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.38)}px;background:${TCOL[RANKS[p.rank]?.t]||'#5b6b8c'}" ${p.rid?`data-rid="${esc(p.rid)}"`:''} title="${p.rid?'Roblox user '+esc(p.rid):'No Roblox user ID yet'}">${esc(ini(p.n))}</span>`;
+const person=p=>`<span class="who-cell">${hs(p)}<span>${esc(p.n)}${p.rid?`<br><a href="https://www.roblox.com/users/${encodeURIComponent(p.rid)}/profile">Roblox profile</a>`:''}</span></span>`;
+function paintHS(){document.querySelectorAll('[data-rid]').forEach(el=>{const u=HS[el.dataset.rid];if(u&&!el.querySelector('img')){const im=new Image();im.alt='';im.onerror=()=>{HS[el.dataset.rid]=null;im.remove()};im.src=u;el.textContent='';el.append(im)}})}
+function hydrateHS(){
+ const ids=[...new Set([...document.querySelectorAll('[data-rid]')].map(e=>e.dataset.rid))].filter(i=>!(i in HS));
+ if(!ids.length)return paintHS();
+ ids.forEach(i=>HS[i]=undefined);
+ fetch(HS_API(ids)).then(r=>r.json()).then(j=>(j.data||[]).forEach(x=>{if(x.state==='Completed')HS[String(x.targetId)]=x.imageUrl})).catch(()=>{}).finally(()=>{ids.forEach(i=>{HS[i]??=null});paintHS()});
+}
+const TEAMD={dir:'The leadership team that guides South Laine Middle School, supports every staff member, and keeps each session running.',coord:'Coordinators who handle enrollment, campus activities and student support.',acad:'Instructors and advisors who teach classes and guide every student\'s academic plan.',sup:'The front office and campus nurse, keeping the school running day to day.'};
+const BIOMAX=500;
+const scard=p=>{const i=S.staff.indexOf(p);return `<article class="scard"><div class="top"></div>${hs(p,104)}<h3>${esc(p.n)}</h3><div class="h">@${esc(p.disc)}</div><div class="pos">${esc(RANKS[p.rank].n)}</div>${p.bio?`<p class="bio">${esc(p.bio)}</p><button class="ghost" data-bio="${i}">Read Bio</button>`:''}</article>`};
+const sgrid=list=>list.length?`<div class="sgrid">${list.map(scard).join('')}</div>`:'<p class="demo">No one here yet.</p>';
+function bioModal(){const p=S.staff[S.bioOpen];if(!p)return'';
+ return `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(p.n)}"><div class="mcard" style="text-align:center"><div style="text-align:right"><button class="ghost sq" data-bioclose="1" aria-label="Close">×</button></div>
+ ${hs(p,112)}<h2 style="margin:12px 0 2px">${esc(p.n)}</h2><div class="demo">@${esc(p.disc)}</div><p style="margin:6px 0 0"><b>${esc(RANKS[p.rank].n)}</b><br><span class="demo">${TEAMS[RANKS[p.rank].t]||''}</span></p>
+ <p style="text-align:left;white-space:pre-line;margin-top:16px">${esc(p.bio||'')}</p>${p.rid?`<a href="https://www.roblox.com/users/${encodeURIComponent(p.rid)}/profile">View Roblox profile</a>`:''}</div></div>`}
+const SEED_BIOS={'Principal Ortega':'I have led Roblox school communities since 2023 and helped found Laine ISD. My door (and my Discord DMs) are always open to students and staff.\n\nOutside of school I build obbies and coach our dodgeball intramurals.','Mr. Hale':'I teach Pre-Algebra, Science and the Concepts of Studio Building honors elective. Ask me about building your first map in Roblox Studio.','Ms. Patel':'Academic advisor for 6th and 7th grade. I help students pick electives, plan schedules and get back on track when a grade slips. Request a meeting in the SIS Portal any time.','Nurse Adams':'Campus nurse. If you get hurt during a roleplay session, come to the nurse\'s office in the main hall.','Mr. Price':'I plan assemblies, clubs and homecoming week. Have an event idea? Send it my way.'};
+/* ---- Enrollment ---- */
+const DAYS=['Monday','Tuesday','Wednesday','Thursday'];
+const CLUBS=['Mustangs basketball','Drama club','Student council','Builders guild','Newspaper','Track and field'];
+const ELECTIVES=[['Visual Art',[6,7]],['Psychology',[7]],['Concepts of Studio Building',[7]]];
+const SEED_EN=()=>[
+ {id:1,user:'tinytoast_7',disc:'tinytoast',rid:'',cname:'Riley Carter',grade:6,elective:'Visual Art',clubs:['Drama club'],bg:'Just moved to town with her mom. Quiet at first, but always sketching in the back of class.',sessions:['Tuesday','Wednesday'],heard:'A friend',st:'Pending',d:'Dec 17, 2026'},
+ {id:2,user:'blockyBenji',disc:'benji.builds',rid:'',cname:'Benji Alvarez',grade:7,elective:'Concepts of Studio Building',clubs:['Builders guild'],bg:'Class clown with a talent for building. Wants to make the honors elective.',sessions:['Monday','Tuesday','Thursday'],heard:'Roblox group',st:'Lottery pool',d:'Dec 17, 2026'},
+ {id:3,user:'starlight_rp',disc:'starlight.rp',rid:'',cname:'Avery Lin',grade:7,elective:'Psychology',clubs:['Student council','Newspaper'],bg:'Transfer from a private school. Very organized and wants to run for student council.',sessions:['Wednesday','Thursday'],heard:'Discord server list',st:'Lottery pool',d:'Dec 17, 2026'},
+ {id:4,user:'mxrcus_rbx',disc:'mxrcus',rid:'',cname:'Marcus Hill',grade:7,elective:'Visual Art',clubs:['Mustangs basketball','Track and field'],bg:'Star point guard from his old school. Struggles in math but never misses practice.',sessions:['Monday','Tuesday','Thursday'],heard:'A friend',st:'Lottery pool',d:'Dec 18, 2026'}];
+const enrolledIn=g=>S.enrolled?.[g]||0;
+const capOf=g=>S.cap[g];
+const seatsOpen=g=>Math.max(0,capOf(g)-enrolledIn(g));
+const poolOf=g=>S.en.filter(a=>a.grade===g&&a.st==='Lottery pool');
+const openAlerts=()=>S.alerts.filter(a=>!a.done);
+const alertText=a=>{const n=poolOf(a.g).length;return `${a.g}th grade enrollment is full (${enrolledIn(a.g)}/${capOf(a.g)} seats). ${n} applicant${n===1?' is':'s are'} waiting in the lottery pool. Create an enrollment lottery to choose who is accepted.`};
+function raiseAlert(g){if(!S.alerts.some(a=>a.g===g&&!a.done)){S.alerts.unshift({id:Date.now(),g,d:today(),done:false});S.log.unshift({t:`System: ${g}th grade reached its enrollment cap. Enrollment team notified to run a lottery.`,at:today()})}}
+const seatInfo=()=>`<div class="seats">${[6,7].map(g=>{const o=seatsOpen(g),pct=Math.min(100,Math.round(enrolledIn(g)/Math.max(1,capOf(g))*100));return `<div class="seat"><div class="row" style="justify-content:space-between"><b>${g}th grade</b><span class="tag ${o?'open':'closed'}">${o?`${o} seat${o>1?'s':''} open`:'Full: lottery'}</span></div><div class="meter"><i style="width:${pct}%"></i></div><small class="demo">${enrolledIn(g)} of ${capOf(g)} seats filled${o?'':` · ${S.pool?.[g]??0} in the lottery pool`}</small></div>`}).join('')}</div>`;
+function enrollStudent(a){
+ S.enDate[a.user]=today();
+ if(STU.includes(a.user))return false;
+ STU.push(a.user);GL.push(a.grade);S.newStu.push({n:a.user,g:a.grade});
+ S.sched[a.user]=[...(a.grade===6?SCHED6:SCHED7)];
+ if(a.grade===7&&a.elective&&!S.sched[a.user].includes(a.elective))S.sched[a.user][4]=a.elective;
+ S.grades[a.user]={};return true}
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const r=new Uint32Array(1);crypto.getRandomValues(r);const j=r[0]%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const renumberWL=g=>S.en.filter(x=>x.st==='Waitlisted'&&x.grade===g).sort((p,q)=>p.wl-q.wl).forEach((x,i)=>x.wl=i+1);
+/* ---- Employment application ---- */
+const JPAGES=['About South Laine','Contact Information','Employment Information','Application Finalization'];
+const sentN=t=>(String(t).match(/[^.!?]*[A-Za-z][^.!?]*[.!?]+/g)||[]).length;
+const radioVal=n=>document.querySelector(`input[name="${n}"]:checked`)?.value||'';
+function jCheck(sec){
+ const err=$('#jerr');err.textContent='';
+ for(const el of sec.querySelectorAll('textarea[data-sent]')){const n=sentN(el.value);el.setCustomValidity(n<3?`Please write at least three sentences (you have ${n}).`:'')}
+ for(const el of sec.querySelectorAll('input[data-two]')){el.setCustomValidity(el.value.trim().split(/\s+/).length<2?'Please give a first and last name.':'')}
+ for(const el of sec.querySelectorAll('input.other')){const r=el.closest('label').querySelector('input[type=radio]');el.required=r.checked;el.setCustomValidity(r.checked&&!el.value.trim()?'Please type your answer.':'')}
+ for(const el of sec.querySelectorAll('input,select,textarea')){if(!el.checkValidity()){el.reportValidity();el.focus();return false}}
+ if(sec.dataset.jpage==='2'&&radioVal('j-age')==='No'){err.textContent='Applicants must be at least 15 years old, so this application can\'t continue.';return false}
+ if(sec.dataset.jpage==='4'&&(radioVal('j-ack1')==='No'||radioVal('j-ack2')==='No')){err.textContent='You need to answer Yes to both statements to submit your application.';return false}
+ return true}
+function jGo(dir){
+ const f=$('#apply'),secs=[...f.querySelectorAll('section[data-jpage]')],i=secs.findIndex(s=>!s.hidden);
+ if(dir>0&&!jCheck(secs[i]))return;
+ const n=Math.max(0,Math.min(secs.length-1,i+dir));secs.forEach((s,k)=>s.hidden=k!==n);
+ $('#jbar').style.width=((n+1)/secs.length*100)+'%';$('#jlabel').textContent=`Page ${n+1} of ${secs.length} · ${JPAGES[n]}`;
+ const [back,next,sub]=f.querySelectorAll('.jnav button');back.hidden=n===0;next.hidden=n===secs.length-1;sub.hidden=n!==secs.length-1;next.textContent=n===0?'Start Application':'Next';
+ $('#jerr').textContent='';$('#apply-now').scrollIntoView({block:'start'})}
+const SEED_APPS=()=>[
+ {id:1,rp:'Jordan Hayes',name:'coolteacher88',rid:'',disc:'coolteacher88',did:'402918374650192837',gender:'Male',age15:'Yes',tz:'Eastern Standard Time',start:'2027-01-04',role:'Instructor',exp:'I taught Science and English at two other Roblox schools for about six months. I planned my own lessons and ran quizzes every session. I also helped train two new teachers.',apart:'I am patient and very organized. I always show up on time and keep my classroom calm. Students have told me my lessons are easy to follow.',avail:8,ded:9,sw:'My biggest strength is clear communication with students. I am good at keeping a class on track. My weakness is that I sometimes over-plan, but I am learning to adapt during class.',inq:'N/A',st:'Pending',d:'Dec 14, 2026'},
+ {id:2,rp:'Nova Reed',name:'nova_security',rid:'',disc:'nova.sec',did:'559201837465019283',gender:'Female',age15:'Yes',tz:'Central Standard Time',start:'2026-12-28',role:'Coordinator of Student Support',exp:'I moderate a Discord server with five thousand members. I handle reports, calm down arguments and follow up with members privately. I have also worked as a counselor at a Roblox high school.',apart:'I stay calm when things get stressful. I listen first and make fair decisions. I care a lot about students feeling welcome.',avail:7,ded:10,sw:'I am a strong listener and I handle conflict well. I can stay neutral when two students disagree. My weakness is that I can take on too much, so I am working on asking for help.',inq:'How many students does each coordinator support?',st:'Pending',d:'Dec 16, 2026'}];
+/* ---- Student files and transcripts ---- */
+const LP={A:4,B:3,C:2,D:1,F:0};
+const isHonors=c=>!!CATALOG[c]?.h;
+function gpaOf(list){if(!list.length)return null;let u=0,w=0;list.forEach(x=>{const p=LP[letter(x.g)];u+=p;w+=p+(x.h&&x.g>=60?.5:0)});return{u:(u/list.length).toFixed(2),w:(w/list.length).toFixed(2)}}
+const curCourses=s=>S.sched[s].map((c,i)=>{const sec=secOf(c,i);return{p:i+1,c,sec,g:gr(s,sec),t:CATALOG[c]?.t||'',h:isHonors(c)}});
+const secOf=(c,i)=>`${c} · P${i+1}`;
+const histOf=s=>S.hist[s]||[];
+const allGraded=s=>[...histOf(s).flatMap(t=>t.courses),...curCourses(s)];
+function attOfStu(s){const r={P:0,T:0,A:0};Object.entries(S.att).forEach(([k,v])=>{if(k.startsWith(s+'|')&&r[v]!=null)r[v]++});histOf(s).forEach(t=>{if(t.att){r.P+=t.att.P;r.T+=t.att.T;r.A+=t.att.A}});const n=r.P+r.T+r.A;return{...r,n,rate:n?Math.round((r.P+r.T)/n*100):null}}
+const charOf=s=>S.en.find(a=>a.user===s&&a.st==='Accepted')?.cname||'';
+const SEED_HIST=()=>({
+ maya_rides:[{term:'Transfer credit · Westbrook Academy (Roblox), 6th grade',transfer:true,courses:[{c:'Math 6',g:88},{c:'English 6',g:93},{c:'Science 6',g:91},{c:'Social Studies 6',g:85},{c:'Art',g:97}],att:{P:22,T:2,A:1}}],
+ tr3vor_rbx:[{term:'Transfer credit · Ridgeview Middle (Roblox), 6th grade',transfer:true,courses:[{c:'Math 6',g:71},{c:'English 6',g:78},{c:'Science 6',g:74},{c:'Social Studies 6',g:80},{c:'PE',g:95}],att:{P:15,T:4,A:6}}]});
+/* ---- Reports ---- */
+const RTYPES=[['grades','Current Grade Report'],['discipline','Discipline Report'],['history','Academic History'],['Warning','Warning Notice'],['Detention','Detention Notice'],['Suspension','Suspension Notice']];
+const SEED_REFS=()=>[
+ {id:4,stu:'builderbro_09',by:'Coach Rivera',r:'Left class without permission during Period 5',a:'Detention',d:'Dec 17, 2026',src:'In-game'},
+ {id:3,stu:'tr3vor_rbx',by:'Principal Ortega',r:'Repeated disruption after two warnings and a detention',a:'Suspension',d:'Dec 17, 2026',src:'Portal'},
+ {id:2,stu:'tr3vor_rbx',by:'Ms. Brooks',r:'Arguing with a classmate during World History',a:'Detention',d:'Dec 16, 2026',src:'Portal'},
+ {id:1,stu:'tr3vor_rbx',by:'Mr. Hale',r:'Spamming chat during class',a:'Warning',d:'Dec 16, 2026',src:'Portal'}];
+const discOf=s=>(S.en.find(a=>a.user===s)?.disc)||s.toLowerCase();
+const pad=(t,n)=>{t=String(t);return t.length>n?t.slice(0,n-1)+'…':t.padEnd(n)};
+const scopeStu=sc=>sc==='6'?STU.filter((x,i)=>GL[i]===6):sc==='7'?STU.filter((x,i)=>GL[i]===7):sc==='all'?[...STU]:[S.rp.stu];
+const scopeName=sc=>sc==='6'?'6th grade':sc==='7'?'7th grade':sc==='all'?'Whole school':null;
+function buildReport(){
+ const r=S.rp,s=r.stu,i=STU.indexOf(s),by=S.user.name,head=t=>`## South Laine Middle School · ${t}\n`;
+ const meta=lines=>lines.filter(Boolean).map(([k,v])=>`**${k}:** ${v}`).join('\n')+'\n';
+ const foot=`\n-# Generated ${today()} by ${by} (${RANKS[S.user.rank].n}) · Laine SIS Portal`;
+ const note=r.note?`\n**Note from administration:** ${r.note}\n`:'';
+ if(r.type==='grades'){
+  if(r.scope==='one'){const cur=curCourses(s),g=gpaOf(cur);
+   return head('Current Grade Report')+meta([['Student',`${s} (${GL[i]}th grade)`],['Term',S.term]])+'```\nP  Course                          Grade\n'+cur.map(c=>`${c.p}  ${pad(c.c+(c.h?' (H)':''),31)} ${String(c.g).padStart(3)}% ${letter(c.g)}`).join('\n')+'\n```\n'+meta([['Average',avg(s)+'%'],['Term GPA',g?g.u:'—']])+note+foot}
+  const list=scopeStu(r.scope);
+  return head('Current Grade Report')+meta([['Scope',`${scopeName(r.scope)} (${list.length} students)`],['Term',S.term]])+'```\nStudent            Gr  Avg   GPA   Lowest class\n'+list.map(x=>{const cur=curCourses(x),lo=[...cur].sort((a,b)=>a.g-b.g)[0],g=gpaOf(cur);return `${pad(x,18)} ${GL[STU.indexOf(x)]}  ${String(avg(x)).padStart(3)}%  ${g?g.u:'—  '}  ${pad(lo.c,16)} ${lo.g}%`}).join('\n')+'\n```\n'+meta([['Students below 70% average',String(list.filter(x=>avg(x)<70).length)]])+note+foot}
+ if(r.type==='discipline'){
+  const list=scopeStu(r.scope),refs=S.refs.filter(x=>list.includes(x.stu)),cnt=a=>refs.filter(x=>x.a===a).length;
+  if(r.scope==='one')return head('Discipline Report')+meta([['Student',`${s} (${GL[i]}th grade)`],['Totals',`${cnt('Warning')} warnings · ${cnt('Detention')} detentions · ${cnt('Suspension')} suspensions`]])+(refs.length?'\n'+refs.map(x=>`- **${x.d} · ${x.a}:** ${x.r} *(${x.by}, ${x.src})*`).join('\n')+'\n':'\nNo referrals on file.\n')+note+foot;
+  const rows=list.map(x=>[x,S.refs.filter(y=>y.stu===x)]).filter(([,a])=>a.length);
+  return head('Discipline Report')+meta([['Scope',scopeName(r.scope)],['Totals',`${cnt('Warning')} warnings · ${cnt('Detention')} detentions · ${cnt('Suspension')} suspensions`]])+(rows.length?'```\nStudent            Warn  Det  Susp  Latest\n'+rows.map(([x,a])=>`${pad(x,18)} ${String(a.filter(y=>y.a==='Warning').length).padStart(4)} ${String(a.filter(y=>y.a==='Detention').length).padStart(4)} ${String(a.filter(y=>y.a==='Suspension').length).padStart(5)}  ${a[0].d}`).join('\n')+'\n```\n':'\nNo referrals on file.\n')+note+foot}
+ if(r.type==='history'){
+  const terms=[...histOf(s),{term:S.term+' (in progress)',courses:curCourses(s)}],gAll=gpaOf(allGraded(s)),at=attOfStu(s);
+  return head('Academic History')+meta([['Student',`${s} (${GL[i]}th grade)`],charOf(s)&&['Character',charOf(s)],['Enrolled',S.enDate[s]||'Dec 7, 2026']])+terms.map(t=>{const g=gpaOf(t.courses);return `\n**${t.term}** · GPA ${g?g.u:'—'}\n`+t.courses.map(c=>`- ${c.c}${c.h?' (Honors)':''}: ${letter(c.g)} (${c.g}%)`).join('\n')}).join('\n')+'\n\n'+meta([['Cumulative GPA',gAll?`${gAll.u} (weighted ${gAll.w})`:'—'],['Credits earned',allGraded(s).filter(x=>x.g>=60).length.toFixed(1)],['Attendance rate',at.rate==null?'—':at.rate+'%']])+note+foot}
+ const ref=S.refs.find(x=>x.id===r.ref);
+ if(!ref)return null;
+ const what={Warning:'This is a formal warning. Further incidents may lead to a detention.',Detention:`Serve your detention in the main office right after dismissal (5:40 PM Central) at your next session${r.len?`, for ${r.len}`:''}. Missing it may lead to a further consequence.`,Suspension:`You are suspended from attending sessions${r.len?` for ${r.len}`:' until further notice'}. The Principal will contact you about returning to campus.`}[r.type];
+ return head(r.type+' Notice')+meta([['To',`${ref.stu} (${GL[STU.indexOf(ref.stu)]}th grade)`],['Date issued',today()],['Incident date',ref.d],['Reason',ref.r],['Reported by',ref.by]])+`\n${what}\n`+note+`\nSouth Laine expects every student to show **commitment, leadership and education**. If you believe this decision is wrong, you may appeal to the School Board by opening a ticket in the Laine ISD Discord.\n`+foot}
+function mdHtml(t){let h=esc(t);
+ h=h.replace(/```\n?([\s\S]*?)```/g,(m,c)=>`<pre>${c.replace(/\n$/,'')}</pre>`);
+ h=h.split('\n').map(l=>l.startsWith('## ')?`<h4>${l.slice(3)}</h4>`:l.startsWith('-# ')?`<small>${l.slice(3)}</small>`:l.startsWith('- ')?`<div class="li">• ${l.slice(2)}</div>`:l).join('\n');
+ h=h.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*([^*\n]+)\*/g,'<i>$1</i>');
+ h=h.replace(/<\/h4>\n/g,'</h4>').replace(/<\/pre>\n/g,'</pre>');
+ return h.replace(/\n(?!<\/?pre)/g,'<br>')}
+const RID_HINT='Find it in the Roblox profile link: roblox.com/users/<b>ID</b>/profile';
+const tagR=r=>`<span class="tag t-${RANKS[r].t}">${esc(RANKS[r].n)}</span>`;
+/* Course Sequencing & Offerings. d = department, ty = Core/Elective, g = grades, h = honors, t = teacher, r = room */
+const DEPTS=['Mathematics','World Languages & Cultures','English & Media','Science'];
+const CATALOG={
+ 'Foundations for Pre-Algebra':{d:'Mathematics',ty:'Core',g:[6],t:'Mr. Hale',r:'101'},
+ 'Pre-Algebra':{d:'Mathematics',ty:'Core',g:[7],t:'Mr. Hale',r:'102'},
+ 'Concepts of Studio Building':{d:'Mathematics',ty:'Elective',g:[7],h:1,t:'Mr. Hale',r:'Build Lab'},
+ 'Social Studies':{d:'World Languages & Cultures',ty:'Core',g:[6],t:'Coach Rivera',r:'110'},
+ 'World History':{d:'World Languages & Cultures',ty:'Core',g:[7],t:'Coach Rivera',r:'111'},
+ 'Foundations for MS French':{d:'World Languages & Cultures',ty:'Core',g:[6],t:'Coach Rivera',r:'112'},
+ 'English Language Arts (6th)':{d:'English & Media',ty:'Core',g:[6],t:'Ms. Brooks',r:'203'},
+ 'English Language Arts (7th)':{d:'English & Media',ty:'Core',g:[7],t:'Ms. Brooks',r:'204'},
+ 'Visual Art':{d:'English & Media',ty:'Elective',g:[6,7],t:'Ms. Brooks',r:'Art Room'},
+ 'Science (6th)':{d:'Science',ty:'Core',g:[6],t:'Mr. Hale',r:'Lab A'},
+ 'Earth and Space Science':{d:'Science',ty:'Core',g:[7],t:'Mr. Hale',r:'Lab B'},
+ 'Psychology':{d:'Science',ty:'Elective',g:[7],t:'Ms. Brooks',r:'205'}};
+const cName=c=>esc(c)+(CATALOG[c]?.h?' <span class="pill">Honors</span>':'');
+const forGrade=g=>Object.keys(CATALOG).filter(c=>CATALOG[c].g.includes(g));
+const SCHED6=['Foundations for Pre-Algebra','English Language Arts (6th)','Science (6th)','Social Studies','Foundations for MS French','Visual Art'];
+const SCHED7=['Pre-Algebra','English Language Arts (7th)','Earth and Space Science','World History','Visual Art','Psychology'];
+const STU=['maya_rides','jaxonblox','PixelPrincess22','tr3vor_rbx','Kenzi_Lane','builderbro_09','sunny_daze','OliverTwisty'];
+const GL=[7,6,7,6,7,6,7,6];
+const NP=6;
+const MTOPICS=['Course selection or schedule change','Grades or progress check','Academic concern','Planning for next year','Other'];
+const MTIMES=['Monday, before session','Tuesday, before session','Wednesday, before session','Thursday, before session','After any session','Any time'];
+const MPLACES=['In-game advising office','Discord voice call','Either'];
+const ADVISORS=()=>S.staff.filter(p=>['advisor','senior-advisor'].includes(p.rank));
+const openM=m=>m.st==='Requested'||m.st==='Scheduled';
+const SEED_MTG=()=>[
+ {id:2,stu:'jaxonblox',topic:'Grades or progress check',detail:'Wants to know what to do to bring up the Pre-Algebra grade.',pref:'After any session',mode:'In-game advising office',adv:'Any advisor',src:'In-game',st:'Requested',d:'Dec 18, 2026'},
+ {id:1,stu:'maya_rides',topic:'Course selection or schedule change',detail:'Interested in the Concepts of Studio Building honors elective.',pref:'Thursday, before session',mode:'Either',adv:'Ms. Patel',src:'Website',st:'Scheduled',when:'2026-12-22T17:45',where:'In-game advising office',by:'Ms. Patel',reply:'See you in the advising office in the main hall.',d:'Dec 17, 2026'}];
+const fmtW=w=>{if(!w)return'';const[d,t]=w.split('T'),[h,mi]=t.split(':').map(Number);return fmtD(d)+', '+((h%12)||12)+':'+String(mi).padStart(2,'0')+(h<12?' AM':' PM')};
+const CATS=[['School Events','#2f6fae'],['Athletics','#4f7d5c'],['Administrative','#6b5fa8'],['Terms & Grading','#b7791f'],['Holidays & Breaks','#c2474f'],['District','var(--district)'],['Staff Schedule','#6b7280']];
+const catColor=c=>(CATS.find(x=>x[0]===c)||CATS[0])[1];
+const SEED_CAL=()=>[
+ ['2026-12-02','','Fire Drill','School Events','4:10 PM','Whole campus','Practice evacuating to the courtyard during Period 1.'],
+ ['2026-12-03','','Mustangs Basketball vs. Eastview','Athletics','After dismissal','Gym',''],
+ ['2026-12-07','','Founders Day','School Events','','','South Laine Middle School was founded on December 7, 2026.'],
+ ['2026-12-08','','Staff Meeting','Staff Schedule','3:30 PM','Discord · Staff voice','Monthly all-staff meeting before session.'],
+ ['2026-12-11','','Progress Reports Posted','Terms & Grading','','SIS Portal','Check your grades in the SIS Portal.'],
+ ['2026-12-14','','School Board Meeting','District','5:45 PM','Auditorium','Open to all students and staff.'],
+ ['2026-12-16','','Winter Assembly','School Events','4:00 PM','Auditorium','Awards, performances and the honor roll.'],
+ ['2026-12-17','','Schedule Change Deadline','Administrative','','SIS Portal','Last day for advisors to submit schedule changes this term.'],
+ ['2026-12-22','','Half day','note','','',''],
+ ['2026-12-23','2027-01-03','Winter Break','Holidays & Breaks','','','No sessions over winter break.'],
+ ['2027-01-04','','Term 2 Begins','Terms & Grading','','',''],
+ ['2027-01-04','','Mustang Stampede','School Events','4:00 PM','Campus','Whole-school race to start the term.'],
+ ['2027-01-07','','Basketball Tryouts','Athletics','After dismissal','Gym','With Coach Rivera.'],
+ ['2027-01-12','','Staff Training','Staff Schedule','3:30 PM','Discord · Staff voice',''],
+ ['2027-01-25','2027-01-28','Homecoming Week','School Events','','',''],
+ ['2027-01-28','','Homecoming Game','Athletics','After dismissal','Gym','']].map(([d,e,t,cat,time,where,desc],i)=>({id:i+1,d,e:e||'',t,cat,time,where,desc}));
+const isoOf=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const todayIso=()=>{const t=new Date();return isoOf(t.getFullYear(),t.getMonth(),t.getDate())};
+const isStaff=()=>!!S.user?.staff;
+const catsShown=()=>CATS.filter(([c])=>c!=='Staff Schedule'||isStaff());
+const evVisible=e=>e.cat==='note'||(catsShown().some(([c])=>c===e.cat)&&!(S.cv?.off||{})[e.cat]);
+const evOn=day=>S.cal.filter(e=>evVisible(e)&&e.d<=day&&(e.e||e.d)>=day).sort((a,b)=>(a.e?0:1)-(b.e?0:1)||a.t.localeCompare(b.t));
+const nextSession=()=>{const n=new Date();for(let i=0;i<8;i++){const x=new Date(n.getFullYear(),n.getMonth(),n.getDate()+i,16);const w=x.getDay();if(w>=1&&w<=4&&new Date(x.getFullYear(),x.getMonth(),x.getDate(),17,40)>n)return (i===0?'Today':x.toLocaleDateString('en-US',{weekday:'short'}))+' 4 PM'}return 'Mon 4 PM'};
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function calView(){
+ const now=new Date(),cv=S.cv??={};cv.y??=now.getFullYear();cv.m??=now.getMonth();cv.view??=(innerWidth<640?'list':'month');cv.off??={};
+ const {y,m}=cv,first=new Date(y,m,1),start=new Date(y,m,1-first.getDay()),dim=new Date(y,m+1,0).getDate(),weeks=Math.ceil((first.getDay()+dim)/7),td=todayIso();
+ const bar=e=>`<button class="ev" style="--c:${catColor(e.cat)}" data-ev="${e.id}" title="${esc(e.t)}">${esc(e.t)}</button>`;
+ let body='';
+ if(cv.view==='month'){
+  body=`<div class="cal" role="grid"><div class="cal-h">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div>${d}</div>`).join('')}</div><div class="cal-b">`;
+  for(let i=0;i<weeks*7;i++){const dt=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),iso=isoOf(dt.getFullYear(),dt.getMonth(),dt.getDate()),evs=evOn(iso);
+   body+=`<div class="cell${dt.getMonth()!==m?' out':''}${iso===td?' today':''}"><span class="dn">${dt.getDate()}</span>${evs.filter(e=>e.cat==='note').map(e=>`<span class="dnote">${esc(e.t)}</span>`).join('')}${evs.filter(e=>e.cat!=='note').map(bar).join('')}</div>`}
+  body+='</div></div>';
+ }else{
+  const days=[];for(let d=1;d<=dim;d++){const iso=isoOf(y,m,d),evs=evOn(iso);if(evs.length)days.push([iso,evs])}
+  body=days.length?`<div class="cal-list">${days.map(([iso,evs])=>`<div class="cl-day${iso===td?' today':''}"><div class="cl-date"><b>${Number(iso.slice(8))}</b><span>${fmtD(iso).split(',')[0]}</span></div><div class="cl-evs">${evs.map(e=>e.cat==='note'?`<span class="dnote">${esc(e.t)}</span>`:`<button class="cl-ev" data-ev="${e.id}"><i style="background:${catColor(e.cat)}"></i><span><b>${esc(e.t)}</b><small>${[e.time,e.where,e.cat].filter(Boolean).map(esc).join(' · ')}</small></span></button>`).join('')}</div></div>`).join('')}</div>`:'<div class="lock">No events this month.</div>';
+ }
+ const open=S.cal.find(e=>e.id===cv.open);
+ return `<div class="cal-top"><div class="row"><button class="ghost sq" data-calnav="-1" aria-label="Previous month">‹</button><button class="ghost sq" data-calnav="1" aria-label="Next month">›</button><button class="ghost" data-calnav="0">Today</button></div>
+  <h2 class="cal-title">${MONTHS[m]} ${y}</h2><div class="seg2"><button class="${cv.view==='month'?'on':''}" data-calview="month">Month</button><button class="${cv.view==='list'?'on':''}" data-calview="list">List</button></div></div>
+ <div class="chips">${catsShown().map(([c,col])=>`<button class="chip${cv.off[c]?' off':''}" data-calcat="${esc(c)}" aria-pressed="${!cv.off[c]}"><i style="background:${col}"></i>${esc(c)}</button>`).join('')}</div>
+ ${body}
+ ${open?`<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(open.t)}"><div class="mcard"><div class="row" style="justify-content:space-between;align-items:start"><span class="chip static"><i style="background:${catColor(open.cat)}"></i>${esc(open.cat)}</span><button class="ghost sq" data-evclose="1" aria-label="Close">×</button></div>
+  <h2 style="margin:12px 0 6px">${esc(open.t)}</h2><p class="lead" style="margin:0 0 8px">${fmtD(open.d)}${open.e?` – ${fmtD(open.e)}`:''}${open.time?` · ${esc(open.time)}`:''}</p>${open.where?`<p><b>Where:</b> ${esc(open.where)}</p>`:''}${open.desc?`<p>${esc(open.desc)}</p>`:''}</div></div>`:''}`;
+}
+const mtgTag=m=>`<span class="tag m-${m.st}">${m.st}</span>`;
+const REVIEW=['principal','owner'];
+const sec=(c,i)=>`${c} · P${i+1}`;
+const secsOf=s=>S.sched[s].map(sec);
+const SECTIONS=()=>[...new Set(STU.flatMap(secsOf))].sort((a,b)=>a.slice(-1)-b.slice(-1)||a.localeCompare(b));
+const roster=c=>STU.filter(s=>secsOf(s).includes(c));
+const gr=(s,c)=>S.grades[s][c]??(S.grades[s][c]=100);
+const cur=()=>SECTIONS().includes(S.cls)?S.cls:SECTIONS()[0];
+
+function def(){
+ const sched={};STU.forEach((s,i)=>sched[s]=[...(GL[i]===6?SCHED6:SCHED7)]);sched.Kenzi_Lane[4]='Concepts of Studio Building';sched.sunny_daze[5]='Concepts of Studio Building';
+ const grades={};STU.forEach((s,i)=>{grades[s]={};sched[s].forEach((c,j)=>grades[s][sec(c,j)]=70+((i*7+j*11)%30))});
+ return {v:4,
+ mtg:SEED_MTG(),
+ open:{instructor:true,advisor:true,'coord-activities':true,nurse:true},
+ health:[{id:1,stu:'builderbro_09',c:'Fell off the bleachers during PE (roleplay)',a:'First aid, returned to class',by:'Nurse Adams',d:'Dec 16, 2026'}],
+ cal:SEED_CAL(),
+ user:null,tab:'overview',sched,
+ news:[
+  {t:'Winter session schedule posted',d:'Dec 15, 2026',b:'Sessions run Monday through Thursday from 4:00 to 5:40 PM Central through January. Check the SIS Portal for your class periods.'},
+  {t:'Mustangs basketball tryouts',d:'Dec 10, 2026',b:'Tryouts happen in the in-game gym after Thursday session. Coach Rivera will post the roster in the portal.'},
+  {t:'Now hiring teachers and admin staff',d:'Dec 2, 2026',b:'We are looking for active, mature players to teach classes and help run sessions. Apply on the Careers page.'}],
+ apps:SEED_APPS(),
+ att:{},
+ refs:SEED_REFS(),
+ grades,
+ rv:[
+  {id:3,kind:'schedule',stu:'maya_rides',p:4,from:'Visual Art',to:'Concepts of Studio Building',why:'Strong building portfolio; Mr. Hale recommends her for the honors elective.',by:'Ms. Patel',d:'Dec 17, 2026',st:'Pending'},
+  {id:2,kind:'note',stu:'Kenzi_Lane',text:'Running for student council. May need to move an elective next term.',by:'Ms. Grant',d:'Dec 17, 2026',st:'Pending'},
+  {id:1,kind:'note',stu:'tr3vor_rbx',text:'Met about chat behavior and a falling Pre-Algebra grade. Agreed on a check-in every Thursday.',by:'Ms. Patel',d:'Dec 16, 2026',st:'Approved',rev:'Principal Ortega',rc:'Thanks, keep me posted.',dd:'Dec 16, 2026'}],
+ staff:STAFF0.map(([n,disc,rank])=>({n,disc,rank,bio:SEED_BIOS[n]||''})),
+ rolemap:[{role:'@Student',rank:'student'},...POS.map(p=>({role:'@'+p.n.replace(' / Principal',''),rank:p.id})),{role:'@Founder',rank:'owner'}],
+ events:[{t:'jaxonblox checked in to Foundations for Pre-Algebra · P1 in-game',at:'4:07 PM'},{t:'Mr. Hale started a session on the server "Main Campus"',at:'4:00 PM'}],
+ log:[{t:'laine_dev updated Discord role mapping',at:'Dec 12'}],
+ sent:false
+ }};
+let S;
+const save=()=>{};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)};
+const IS=(...r)=>!!S.user&&r.includes(S.user.rank);
+const can=min=>S.user&&RANKS[S.user.rank].lvl>=RANKS[min].lvl;
+const logIt=()=>{};
+
+
+
+/* ---------- SITE MAP (modeled on signature.edu's tabs) ---------- */
+const MENU=[
+ {id:'about',n:'About',i:'Who we are, how we got here and the people who run South Laine Middle School.',k:[['about-us','About Us'],['news','Recognition, News and Awards'],['profile','School Profile'],['history','History'],['directory','Staff Directory'],['board','Foundation Board Directory'],['testimonials','Testimonials'],['faq','FAQs'],['careers','Career Opportunities'],['more-info','Additional Information']]},
+ {id:'admissions',n:'Admissions',i:'Everything you need to enroll as a Mustang.',k:[['enroll','Enrollment Form'],['new-students','New Students'],['transfer','Transfer Students'],['apply','Application Procedures and Eligibility']]},
+ {id:'life',n:'Life at Laine',i:'What a week at Laine feels like, in class and out of it.',k:[['new-here',"I'm New Here"],['traditions','Traditions'],['campus','Our Campus'],['clubs','Clubs and Organizations'],['athletics','Athletics'],['fine-arts','Fine Arts'],['mustang-way','Our Core Values'],['spirit-wear','Spirit Wear']]},
+ {id:'academics',n:'Academics',i:'Real class periods and real grades, tracked in the SIS Portal.',k:[['curriculum','Curriculum'],['courses','Course Descriptions'],['program','Program of Studies']]},
+ {id:'college',n:'College Prep',i:'Moving up from 6th to 7th grade and planning what comes after Laine.',k:[['grad-plan','Graduation Plan'],['advising','Academic Advising'],['honors','Honor Roll'],['universities','Partner Universities']]},
+ {id:'giving',n:'Giving',i:'Help keep the servers, builds and events running.',k:[['give-welcome','Welcome'],['impact','Impact'],['ways-to-give','Ways to Give']]}];
+const UTIL=[
+ {id:'calendar',n:'Calendar and Events'},
+ {id:'students',n:'Students',i:'Quick Links for current students.',k:[['portal','SIS Portal'],['bulletin','Daily Bulletin'],['block','Block Schedule'],['teachers','Teacher Directory'],['tutoring','Tutoring'],['service','Community Service'],['calendar','Calendar and Events']]},
+ {id:'staff-hub',n:'Staff',i:'Quick Links for teachers and administrators.',k:[['portal','SIS Portal'],['handbook','Staff Handbook'],['careers','Career Opportunities'],['directory','Staff Directory']]},
+ {id:'alumni',n:'Alumni',i:'Once a Mustang, always a Mustang.',k:[['spotlight','Spotlight'],['alum-events','Alumni Events'],['alum-update','Update Contact Info']]},
+ {id:'contact',n:'Contact'}];
+const IDX={home:{n:'Home'},portal:{n:'SIS Portal'}};
+[...MENU,...UTIL].forEach(s=>{IDX[s.id]??={n:s.n,sec:s};(s.k||[]).forEach(([k,n])=>{IDX[k]??={n,p:s}})});
+
+const cards=a=>`<div class="grid">${a.map(([h,p])=>`<div class="card"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>`;
+const steps=a=>`<ol class="steplist">${a.map(([h,p])=>`<li><b>${h}</b><br>${p}</li>`).join('')}</ol>`;
+const tbl=(h,rows)=>`<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const faq=a=>a.map(([q,x])=>`<details><summary>${q}</summary><p>${x}</p></details>`).join('');
+const SAMPLE='';
+
+const TXT={
+'about-us':`<p class="lead">Inspiring Tomorrow's Leaders.</p><p>South Laine Middle School is an upcoming virtual education roleplaying experience, founded on December 7, 2026, serving 6th and 7th grade. We are developing our institution to provide a realistic, community-oriented and innovative middle school experience to all of our students. Students will have the opportunity to take academically rigorous courses as well as a variety of Career & Technical Education courses.</p><h3 style="margin-top:22px">Core values</h3>`+cards([['Commitment','Show up, stay engaged and follow through, in class and in the community.'],['Leadership','Set the example for classmates, help others and take responsibility.'],['Education','Take learning seriously and challenge yourself in every course.']])+`<h3>Hours of operation</h3><p>Monday through Thursday, 4:00 to 5:40 PM Central.</p>`,
+profile:tbl(['',''],[['School','South Laine Middle School'],['Motto',"Inspiring Tomorrow's Leaders"],['Founded','December 7, 2026'],['Grades','6th and 7th'],['Core values','Commitment, Leadership, Education'],['Mascot','Mustangs'],['Colors','Navy, silver and sage'],['Hours','Monday–Thursday, 4:00–5:40 PM Central'],['Class periods','6 per session'],['Where','Roblox game + Discord server'],['Student records','Laine SIS Portal']]),
+history:`<div class="timeline">${[['December 7, 2026','South Laine Middle School is founded to serve 6th and 7th grade.'],['Building the campus','The development team builds classrooms, the gym and the advising office.'],['SIS Portal launch','Grades, attendance, enrollment and staff tools move online and sync with the game.'],['Opening day','The first full Monday–Thursday session schedule begins.']].map(([h,p])=>`<div><b>${h}</b><p>${p}</p></div>`).join('')}</div><p class="demo">Milestones after the founding date are placeholders.</p>`,
+testimonials:`<p>Ask a few students and staff for a short quote about Laine, with their permission, and add them here.</p><div class="grid">${['Student quote','Teacher quote','Parent or alumni quote'].map(x=>`<div class="card blank"><h3>${x}</h3><p class="demo">Waiting for a real quote.</p></div>`).join('')}</div>`,
+faq:faq([['Does it cost anything to attend?','No. Enrolling, attending classes and using the SIS Portal are free.'],['When are sessions?','Monday through Thursday, 4:00 to 5:40 PM Central. Your periods are in the SIS Portal under My Schedule.'],['How do I get my rank?','Sign in to the SIS Portal with Discord. Your rank comes from your roles in the Laine ISD Discord server.'],['How do grades work?','Teachers enter grades in the portal from classwork, participation and in-game quizzes. You can check them any time.'],['What if I miss a session?','Missed periods show as absent. Let your teacher know in Discord and they can excuse it.'],['Can I be a student and staff member?','No. Staff and student accounts are kept separate so grading stays fair.']]),
+'more-info':cards([['Code of Conduct','Follow Roblox Community Standards and the Laine rules channel in Discord. Referrals are filed in the SIS Portal.'],['Privacy','The portal stores your Roblox and Discord Usernames, grades and attendance. Nothing else.'],['Appeals','Discipline decisions can be appealed to the school board through a Discord ticket.']]),
+'new-students':steps([['Fill out the enrollment form','Create your roleplay student and choose a grade on the <a href="#enroll">Enrollment Form</a>.'],['Join the Roblox group and Discord','Get the @Student role in the verify channel so the SIS Portal can find you.'],['Wait for your decision','The enrollment office reviews forms. If your grade is full, your form enters the enrollment lottery.'],['Come to orientation','Once accepted, sign in to the SIS Portal to see your schedule. Your first session starts with a campus tour.']]),
+transfer:`<p>Coming from another Roblox school? Welcome. Transfer Students enroll the same way as new students, then open a Discord ticket with:</p><ul><li>Your previous school and grade level</li><li>A screenshot of your old report card, if you have one</li><li>Any club or athletic roles you held</li></ul><p>An administrator places you in the right grade within a few days.</p>`,
+applyX:`<h3>Eligibility</h3><ul><li>A Roblox account in good standing</li><li>A Discord account (13 or older) to sign in to the SIS Portal</li><li>Able to attend at least two of the four weekly sessions (Monday–Thursday)</li></ul><h3>Seats and the enrollment lottery</h3><p>Each grade has a set number of seats so classes stay a good size. While seats are open, forms are reviewed in the order they arrive. Once a grade is full, new forms join that grade's lottery pool, and administrators draw names at random. Applicants who aren't drawn go on a numbered waitlist and are offered seats as they open.</p>%%SEATS%%<a class="btn" href="#enroll" style="margin-top:14px">Go to the Enrollment Form</a>`,
+'new-here':`<p class="lead">Your first session, step by step.</p>`+steps([['Spawn at the front office','Staff check you in and point you to homeroom.'],['Follow the bell','Each period lasts about 10 minutes. Walk to the next room when the bell rings.'],['Check in to each class','Touch the check-in pad in the classroom so attendance marks you present.'],['Check the portal afterwards','Your grades and attendance appear in the SIS Portal.']]),
+traditions:cards([['Mustang Stampede','The first session of every term: a whole-school race across campus.'],['Spirit Thursdays','Wear navy and silver on the Thursday before a game.'],['Homecoming week','Dress-up days, a pep rally and the homecoming game.'],['Graduation','Seniors walk the stage in the auditorium at the end of the year.']]),
+campus:cards([['Main hall','Front office, homerooms and the clock tower.'],['Science wing','Science labs A and B and the Build Lab.'],['Gym','Basketball court, locker rooms and PE.'],['Auditorium','Assemblies, drama shows and graduation.'],['Cafeteria','Lunch between periods 3 and 4.'],['Courtyard','Club meetups and Spirit Friday events.']]),
+athletics:`<p>The Mustangs compete in in-game tournaments against other Roblox schools.</p>`+cards([['Basketball','Tryouts after Thursday session with Coach Rivera.'],['Track and field','Weekly races and the spring meet.'],['Soccer','Fall season on the main field.'],['Dodgeball','Intramural league, open to everyone.']]),
+'fine-arts':cards([['Drama club','Scripted roleplay performances in the auditorium.'],['Band','Play in-game instruments at assemblies and games.'],['Art and build club','Design new campus areas with the development team.']]),
+'mustang-way':`<p class="lead">Commitment, leadership and education guide everything at South Laine.</p>`+cards([['Commitment','Show up to sessions, check in to every class and follow through on your work and your word.'],['Leadership','Set the example for your classmates, help new students find their way and own your mistakes.'],['Education','Take your courses seriously, ask questions and challenge yourself, from core classes to Career & Technical Education.']]),
+'spirit-wear':`<p>Show your Mustang pride with silver and navy avatar shirts from the Laine ISD Roblox group store. Wear them on Spirit Thursdays and game days.</p>`+SAMPLE,
+curriculum:`<p>Every student takes six classes per session: academically rigorous core classes for their grade plus electives, with more Career & Technical Education courses on the way. Courses are organized into four departments.</p>`+tbl(['Department','6th grade','7th grade'],DEPTS.map(d=>[`<b>${d}</b>`,...[6,7].map(g=>forGrade(g).filter(c=>CATALOG[c].d===d).map(cName).join('<br>'))]))+`<h3 style="margin-top:22px">How grades are weighted</h3>`+tbl(['Part','Weight'],[['Classwork and participation','40%'],['In-game quizzes','35%'],['Projects','25%']])+SAMPLE,
+courses:DEPTS.map(d=>`<h3 style="margin-top:20px">${d}</h3>`+tbl(['Course','Type','Grade','Teacher'],Object.keys(CATALOG).filter(c=>CATALOG[c].d===d).map(c=>[cName(c),CATALOG[c].ty,CATALOG[c].g.map(g=>g+'th').join(', '),CATALOG[c].t]))).join('')+`<p class="demo">Teacher assignments are sample content — replace with your own.</p>`,
+program:`<p class="lead">Course sequencing from 6th to 7th grade.</p>`+tbl(['Department','6th grade','→','7th grade'],[['Mathematics','Foundations for Pre-Algebra','→','Pre-Algebra'],['World Languages & Cultures','Social Studies<br>Foundations for MS French','→','World History'],['English & Media','English Language Arts (6th)','→','English Language Arts (7th)'],['Science','Science (6th)','→','Earth and Space Science']])+`<h3 style="margin-top:22px">Electives</h3>`+tbl(['Elective','Department','Open to'],Object.keys(CATALOG).filter(c=>CATALOG[c].ty==='Elective').map(c=>[cName(c),CATALOG[c].d,CATALOG[c].g.map(g=>g+'th').join(' and ')])),
+'grad-plan':`<p>To move up from 6th to 7th grade, and to complete 7th grade at South Laine, a student needs:</p><ul><li>Passing grades (70% or higher) in every core class for their grade</li><li>At least 75% attendance across the year</li><li>No suspensions in the final term</li></ul>`+SAMPLE,
+
+honors:tbl(['List','Requirement'],[['A Honor Roll','90% or higher in every class'],['A/B Honor Roll','80% or higher in every class'],['Perfect attendance','Present for every period in the term']])+`<p>The honor roll is posted in News at the end of each term.</p>`,
+universities:`<p>Students who complete 7th grade can continue at partner Roblox schools and university groups. Partners will be listed here as agreements are made.</p>`,
+'give-welcome':`<p class="lead">Laine ISD is free for every student.</p><p>Gifts from the community pay for the things that keep it running.</p>`,
+impact:cards([['Builds','New classrooms, the gym and event maps.'],['Events','Prizes for tournaments and homecoming.'],['Growth','Group ads to bring in new students.']]),
+'ways-to-give':cards([['Group funds','Donate Robux to the Laine ISD Roblox group.'],['Game passes','Buy a supporter pass in the game.'],['Volunteer','Apply to join the staff under Career Opportunities.']]),
+tutoring:`<p>Peer tutors from the A Honor Roll help after sessions in the library. Ask in the Discord tutoring channel to book a time.</p>`,
+service:`<p>Earn community service hours by helping new students at orientation, mentoring younger grades or helping the build team. Hours are logged by staff in the SIS Portal.</p>`,
+handbook:`<ul><li>Arrive 5 minutes before your first period and stay in character during class.</li><li>Take Attendance every period in the SIS Portal.</li><li>Enter grades within 24 hours of a session.</li><li>Use referrals, not public call-outs, for discipline.</li><li>Ask an administrator before giving a suspension.</li></ul>`,
+spotlight:`<p>Each term we feature a graduate and what they went on to do. Nominate an alum through a Discord ticket.</p>`,
+'alum-events':`<p>Alumni are invited back for homecoming week and the graduation ceremony. Dates appear on the Calendar.</p>`,
+'alum-update':`<p>Changed your Discord or Roblox Username? Open a ticket in the alumni channel so we can update your record.</p>`,
+contact:cards([['General questions','Open a ticket in the Laine ISD Discord server.'],['Enrollment','Message an administrator in the admissions channel.'],['Staff jobs','Apply under Career Opportunities.']])+`<p class="demo">Add your Discord invite link and Roblox group link here.</p>`
+};
+
+const B={
+apply:()=>TXT.applyX.replace('%%SEATS%%',seatInfo()),
+enroll:()=>{const sent=S.enSent;return `<p class="lead">Create your student and join South Laine Middle School, where we're inspiring tomorrow's leaders. This is a roleplay form, so fill it out as your character.</p>
+ <div class="notice" style="margin:0 0 22px"><b>Keep it in character.</b> Don't put your real name, age, address or school anywhere on this form.</div>
+ <h3>How South Laine works</h3>
+ <div class="grid" style="margin:12px 0 24px">${[
+  ['Hours','School meets Monday through Thursday, 4:00 to 5:40 PM Central. Each session runs homeroom, six class periods and lunch.'],
+  ['Your character','You play a 6th or 7th grade student. Stay in character during class, and keep out-of-character chat to Discord.'],
+  ['Classes and grades','You take core classes for your grade plus electives. Teachers grade classwork, in-game quizzes and projects, and you can check everything in the SIS Portal.'],
+  ['Attendance','Check in at each classroom. Try to make at least two of the four weekly sessions.'],
+  ['Core values','Commitment, leadership and education. Breaking school rules leads to referrals, detentions or, for serious problems, suspension.'],
+  ['Seats and the lottery','Each grade has a limited number of seats. When a grade fills up, new forms enter a random lottery run by the enrollment office.']].map(([h,p])=>`<div class="card"><h3>${h}</h3><p>${p}</p></div>`).join('')}</div>
+ <h3>Seats this term</h3>${seatInfo()}
+ ${sent?`<div class="notice" id="ensent" style="margin-top:18px">${sent.st==='Lottery pool'?`<b>${esc(sent.name)}'s form is in the ${sent.g}th grade lottery pool.</b> That grade is full, so the enrollment office will draw names at random. You'll hear back in the SIS Portal and Discord.`:`<b>${esc(sent.name)}'s form was received.</b> The enrollment office will review it. You'll hear back in the SIS Portal and Discord, usually within 48 hours.`}</div>`:''}
+ <h2 style="margin-top:30px">Enrollment Form</h2>
+ ${S.user?'':signInBox('fill out the enrollment form')}<form id="enform" class="card apply" ${S.user?'':'hidden'}>
+  <h3 class="full" style="margin:0">Your account</h3>
+  <label>Roblox Username<input id="en-user" required maxlength="20"></label>
+  <label>Discord Username<input id="en-disc" readonly value="${esc(S.user?.disc||'')}" title="From your Discord sign-in"></label>
+  <label>Roblox User ID (optional)<input id="en-rid" inputmode="numeric" placeholder="e.g. 1234567"></label>
+  <h3 class="full" style="margin:10px 0 0">Your student</h3>
+  <label>Character Name<input id="en-cname" required maxlength="40" placeholder="First and last name"></label>
+  <label>Grade<select id="en-grade">${[6,7].map(g=>`<option value="${g}">${g}th grade${seatsOpen(g)?'':' (full: lottery)'}</option>`).join('')}</select></label>
+  <label>Elective Interest<select id="en-el">${ELECTIVES.map(([e,g])=>`<option value="${e}">${e}${e==='Concepts of Studio Building'?' (Honors)':''}${g.length===1?' (7th only)':''}</option>`).join('')}</select></label>
+  <fieldset class="full"><legend>Clubs and Teams (optional)</legend>${CLUBS.map((c,i)=>`<label class="ck"><input type="checkbox" id="en-club${i}" value="${c}">${c}</label>`).join('')}</fieldset>
+  <fieldset class="full"><legend>Sessions You Can Attend (pick at least two)</legend>${DAYS.map(d=>`<label class="ck"><input type="checkbox" id="en-s-${d}" value="${d}">${d}</label>`).join('')}</fieldset>
+  <label class="full">Character Background<textarea id="en-bg" rows="3" maxlength="400" required placeholder="Who is your student? Personality, where they came from, what they want this year."></textarea></label>
+  <label>How Did You Hear About Us?<select id="en-heard"><option>A friend</option><option>Roblox group</option><option>Discord server list</option><option>In-game advertisement</option><option>Other</option></select></label>
+  <fieldset class="full"><legend>Agreements</legend>
+   <label class="ck"><input type="checkbox" id="en-a1" required>I'll follow the Roblox Community Standards.</label>
+   <label class="ck"><input type="checkbox" id="en-a2" required>I'll follow South Laine's core values and the school rules.</label>
+   <label class="ck"><input type="checkbox" id="en-a3" required>I'm 13 or older, which Discord requires.</label></fieldset>
+  <div class="full"><button type="submit">Submit Enrollment Form</button></div>
+ </form>`},
+
+advising:()=>`<p class="lead">Academic advisors help you choose classes, check your progress and plan for next year.</p>
+ <h3>Request a meeting</h3><div class="steplist row3">
+  <div><b>On the website</b><br>Sign in to the SIS Portal and open <b>Academic Advising</b>. Pick a topic, a time and where you'd like to meet.</div>
+  <div><b>In the game</b><br>Walk up to the advising kiosk in the main hall and press <b>E</b>, or type <b>/advising</b> and your question in chat.</div>
+  <div><b>What happens next</b><br>An advisor schedules your meeting, usually within 48 hours. The time shows in the SIS Portal, and you get a notice the next time you join the game.</div></div>
+ <a class="btn" href="#portal">Request a Meeting in the SIS Portal</a>
+ <h3 style="margin-top:26px">Our advisors</h3>
+ ${sgrid(ADVISORS())}
+ <h3 style="margin-top:22px">Good reasons to meet</h3><ul><li>Choosing electives or changing a class</li><li>A grade that's slipping</li><li>Moving up from 6th to 7th grade</li><li>Anything about school that's worrying you</li></ul>`,
+news:()=>S.news.map(n=>`<article class="news-item"><time>${esc(n.d)}</time><h3>${esc(n.t)}</h3><p>${esc(n.b)}</p></article>`).join(''),
+board:()=>`<p>The Directional Team leads South Laine and hears appeals on discipline decisions.</p>`+sgrid(S.staff.filter(p=>RANKS[p.rank]?.t==='dir').sort((a,b)=>RANKS[b.rank].lvl-RANKS[a.rank].lvl)),
+clubs:()=>cards([['Mustangs basketball','In-game gym, tryouts after Thursday session.'],['Drama club','Scripted roleplay performances in the auditorium.'],['Student council','Elected each term. Plans events and gives feedback to admins.'],['Builders guild','Help design new campus areas with the dev team.'],['Newspaper','Write for the News page.'],['Track and field','Weekly races and the spring meet.']]),
+directory:()=>Object.entries(TEAMS).map(([t,tn])=>`<section class="team-h"><h2>${tn}</h2><p>${TEAMD[t]}</p>${sgrid(S.staff.filter(p=>RANKS[p.rank].t===t).sort((a,b)=>RANKS[b.rank].lvl-RANKS[a.rank].lvl))}</section>`).join('')+`<p class="demo">Staff add their photo (Roblox user ID) and bio in the SIS Portal.</p>`,
+teachers:()=>`<section class="team-h"><h2>Instructors</h2><p>The teachers leading classes at South Laine this term.</p>${sgrid(S.staff.filter(p=>p.rank==='instructor'))}</section>`,
+bulletin:()=>`<p class="lead">${today()}</p>`+S.news.slice(0,3).map(n=>`<div class="news-item"><h3>${esc(n.t)}</h3><p>${esc(n.b)}</p></div>`).join(''),
+block:()=>`<p class="lead">Monday through Thursday, 4:00 to 5:40 PM Central.</p>`+tbl(['Block','Time (Central)','What'],[['Homeroom','4:00–4:05 PM','Check in at the front office'],['Period 1','4:05–4:17 PM','Class'],['Period 2','4:19–4:31 PM','Class'],['Period 3','4:33–4:45 PM','Class'],['Lunch','4:45–4:55 PM','Cafeteria'],['Period 4','4:55–5:07 PM','Class'],['Period 5','5:09–5:21 PM','Class'],['Period 6','5:23–5:35 PM','Class'],['Dismissal','5:35–5:40 PM','Announcements, then clubs and athletics']])+`<p class="demo">Period lengths are a suggested split of the 4:00–5:40 PM day.</p>`,
+
+careers:()=>{const op=POS.filter(p=>S.open[p.id]),R='<span class="req" aria-hidden="true">*</span>';
+ const scale=(name,lo,hi)=>`<div class="scale" role="radiogroup" aria-label="${name==='j-av'?'Weekday availability':'Dedication'}"><span class="demo">${lo}</span><div class="scale-row">${Array.from({length:10},(_,i)=>`<label><input type="radio" name="${name}" value="${i+1}" required><span>${i+1}</span></label>`).join('')}</div><span class="demo">${hi}</span></div>`;
+ const radios=(name,opts,other)=>`<div class="radios">${opts.map(o=>`<label class="ck"><input type="radio" name="${name}" value="${o}" required>${o}</label>`).join('')}${other?`<label class="ck"><input type="radio" name="${name}" value="Other" required>Other:<input id="${name}-other" class="other" aria-label="Other"></label>`:''}</div>`;
+ const longQ=(id,q)=>`<div class="q"><label for="${id}">${q} ${R}</label><textarea id="${id}" rows="4" required data-sent="3"></textarea><small class="demo" id="${id}-n">At least three sentences · 0 so far</small></div>`;
+ return `<p class="lead">${op.length?`${op.length} position${op.length>1?'s are':' is'} open right now.`:'No positions are open right now. Check back soon.'}</p>
+ ${Object.entries(TEAMS).map(([t,tn])=>`<h3 style="margin-top:22px">${tn}</h3><div class="pos">${POS.filter(p=>p.t===t).map(p=>`<div class="card"><div class="row" style="justify-content:space-between;align-items:start"><b>${p.n}</b><span class="tag ${S.open[p.id]?'open':'closed'}">${S.open[p.id]?'Open':'Closed'}</span></div><ul>${p.d.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('')}
+ ${S.sent?`<div class="notice" id="jsent">Application received. Please allow 24–48 hours for the Human Resources Team to send feedback, stay in the group, and keep your Discord messages open.</div>`:''}
+ ${op.length?`<h2 id="apply-now" style="margin-top:34px">South Laine Employment Application</h2>
+ <div class="jprog"><div class="meter"><i id="jbar" style="width:25%"></i></div><span id="jlabel">Page 1 of 4 · About South Laine</span></div>
+ ${S.user?'':signInBox('apply')}<form class="card jform" id="apply" novalidate ${S.user?'':'hidden'}>
+ <section data-jpage="1">
+  <h3>About South Laine</h3>
+  <p>Welcome to South Laine Middle School! A community of creative, intellectual and talented stakeholders dedicated to the mission of education on ROBLOX. Housing a handful of high-yield educational programs, we are an institution designed to put faculty and students first. From the first day you step onto our campus to the very last day you walk across our stage or deliver a final lecture, our community is our constant priority.</p>
+  <h4>Hours of operation</h4><ul><li>Office and instructional hours: Monday–Thursday, 4:00–5:40 PM Central</li></ul>
+  <h4>Qualification requirements</h4><ul><li>Minimum age of 15 years.</li><li>Ability to handle stressful situations and challenges with adaptability.</li><li>Familiarity with routine tasks, responsibilities and procedures, with the ability to follow specific instructions even without prior experience.</li><li>Proficiency in grammar, including accurate spelling, punctuation and capitalization.</li><li>Excellent communication skills.</li></ul>
+  <h4>Important reminders</h4><ul><li>Please allow 24–48 hours for the Human Resources Team to provide feedback on your application. We appreciate your patience as we make sure every applicant receives feedback.</li><li>All applicants must stay in the group throughout the application and feedback process. Leaving the group during this time could result in the denial of your application.</li><li>Before applying, make sure you have turned on messages from individuals. If we can't message you, your application will not be accepted.</li><li>Longer questions need detailed answers of at least three sentences so we can review them thoroughly.</li></ul>
+  <p>Thank you for your interest in joining us. We look forward to your application!</p>
+ </section>
+ <section data-jpage="2" hidden>
+  <h3>Section 1: Contact Information</h3>
+  <div class="q"><label for="j-rp">What is your preferred first and last name? ${R}</label><small class="demo">Don't give personal information here. Come up with a roleplay name with a first and last name.</small><input id="j-rp" required maxlength="40" data-two="1"></div>
+  <div class="q"><label for="j-user">What is your Roblox username? ${R}</label><input id="j-user" required maxlength="20"></div>
+  <div class="q"><label for="j-rid">Roblox user ID (optional)</label><small class="demo">Adds your avatar to the Staff Directory if you're hired. Find it in your profile link: roblox.com/users/<b>ID</b>/profile.</small><input id="j-rid" inputmode="numeric" pattern="\\d{1,20}"></div>
+  <div class="split2"><div class="q"><label for="j-disc">Discord username ${R}</label><input id="j-disc" readonly value="${esc(S.user?.disc||'')}" title="From your Discord sign-in"></div>
+  <div class="q"><label for="j-did">Discord ID ${R}</label><input id="j-did" required inputmode="numeric" pattern="\\d{15,20}" title="Your Discord ID is a 15 to 20 digit number"></div></div>
+  <small class="demo" style="display:block;margin:-6px 0 14px">Make sure you're in the communications server. If you aren't, feedback can't be sent and you will be declined.</small>
+  <div class="q"><span class="qt">What gender do you identify as? ${R}</span>${radios('j-gender',['Male','Female'],true)}</div>
+  <div class="q"><span class="qt">Are you 15 or older? ${R}</span>${radios('j-age',['Yes','No'])}</div>
+  <div class="q"><span class="qt">What is your current time zone? ${R}</span><small class="demo">If yours isn't listed, choose Other and type it.</small>${radios('j-tz',['Central Standard Time','Eastern Standard Time','Mountain Standard Time','Pacific Standard Time'],true)}</div>
+ </section>
+ <section data-jpage="3" hidden>
+  <h3>Section 2: Employment Information</h3>
+  <div class="q"><label for="j-start">When can you start working if you are hired? ${R}</label><input type="date" id="j-start" required min="${todayIso()}" style="max-width:240px"></div>
+  <div class="q"><label for="j-role">What position are you applying for? ${R}</label><small class="demo">Only open positions are listed.</small><select id="j-role" required>${op.map(p=>`<option>${p.n}</option>`).join('')}</select></div>
+  ${longQ('j-exp','Please detail any relevant experience you have for the position you are applying for.')}
+  ${longQ('j-apart','What sets you apart and makes you the ideal candidate for this position?')}
+  <div class="q"><span class="qt">On a scale of 1 to 10, how available will you be on weekdays? ${R}</span>${scale('j-av','Not available','Fully available')}</div>
+  <div class="q"><span class="qt">On a scale of 1 to 10, how would you rate your level of dedication? ${R}</span>${scale('j-de','Not dedicated','Fully dedicated')}</div>
+  ${longQ('j-sw','Could you describe your strengths and weaknesses in the context of working within an educational setting?')}
+ </section>
+ <section data-jpage="4" hidden>
+  <h3>Section 3: Application Finalization</h3>
+  <div class="q"><span class="qt">Failure to show patience may result in your application being rejected. Please don't contact HR about your application until at least 48 hours have passed. Cheating or getting answers from outside sources is strictly prohibited. Submitting too many applications may lead to a temporary ban from employment. Do you acknowledge these terms? ${R}</span>${radios('j-ack1',['Yes','No'])}</div>
+  <div class="q"><span class="qt">By completing this application, you consent to demonstrate commitment and appreciation toward South Laine Middle School. ${R}</span>${radios('j-ack2',['Yes','No'])}</div>
+  <div class="q"><label for="j-inq">Do you have any questions for Human Resources? If not, write "N/A". ${R}</label><input id="j-inq" required maxlength="300"></div>
+ </section>
+ <p class="jerr" id="jerr" role="alert"></p>
+ <div class="row jnav"><button type="button" class="ghost" data-jstep="-1" hidden>Back</button><button type="button" data-jstep="1">Start Application</button><button type="submit" hidden>Submit Application</button></div>
+ </form>`:''}`}
+};
+
+const fmtD=iso=>{const[y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})};
+const crumb=(arr)=>`<div class="crumb">${arr.map(([h,n],i)=>i<arr.length-1?`<a href="#${h}">${n}</a> › `:`<span>${n}</span>`).join('')}</div>`;
+function landing(s){return `<section class="page-head"><div class="wrap">${crumb([['home','Home'],[s.id,s.n]])}<h1>${s.n}</h1><p>${s.i}</p></div></section>
+ <section class="band"><div class="wrap tiles">${s.k.map(([k,n])=>`<a class="tile" href="#${k}"><div class="ph"><span>${esc(n[0])}</span></div><div class="tx"><h3>${n}</h3><span>Learn More →</span></div></a>`).join('')}</div></section>`}
+const WIDE=new Set(['directory','teachers']);
+function sub(id){const it=IDX[id],par=it.p,body=(B[id]?B[id]():TXT[id])||'<p>Coming soon.</p>';
+ return `<section class="page-head"><div class="wrap">${crumb([['home','Home'],...(par?[[par.id,par.n]]:[]),[id,it.n]])}<h1>${it.n}</h1></div></section>
+ <section class="band"><div class="wrap sub${WIDE.has(id)?' wide':''}"><div class="body">${body}</div>${par&&!WIDE.has(id)?`<aside><h3>${par.n}</h3>${par.k.map(([k,n])=>`<a href="#${k}" class="${k===id?'on':''}">${n}</a>`).join('')}</aside>`:''}</div></section>`}
+
+const P={
+home:()=>`<section class="hero"><div class="wrap">
+  <div><h1>Laine Independent School District</h1>
+  <p class="tagline">Inspiring Tomorrow's Leaders</p><p>South Laine Middle School is a virtual education roleplay experience for 6th and 7th grade, founded December 7, 2026. Real class periods, real grades and a school community built around commitment, leadership and education.</p>
+  <div class="acts"><a class="btn" href="#enroll">Enroll Now</a><a class="btn ghost" href="#portal">Open SIS Portal</a></div></div>
+  <div class="crest"><img src="emblem.webp" width="600" height="578" alt="South Laine Middle School Mustangs emblem"></div></div></section>
+ <section class="quick"><div class="wrap">${[['new-here',"I'm New Here"],['block','Block Schedule'],['bulletin','Daily Bulletin'],['calendar','Calendar and Events'],['careers','Join Our Staff']].map(([k,n])=>`<a href="#${k}">${n}</a>`).join('')}</div></section>
+ <section class="band"><div class="wrap"><h2>Explore Laine</h2><div class="tiles">${MENU.map(s=>`<a class="tile" href="#${s.id}"><div class="ph"><span>${s.n[0]}</span></div><div class="tx"><h3>${s.n}</h3><p>${s.i}</p></div></a>`).join('')}</div></div></section>
+ <section class="band alt"><div class="wrap"><h2>Latest News</h2><div class="grid">${S.news.slice(0,3).map(n=>`<div class="card"><time class="demo">${esc(n.d)}</time><h3>${esc(n.t)}</h3><p>${esc(n.b)}</p></div>`).join('')}</div></div></section>`,
+portal:()=>S.user?portal():login(),
+calendar:()=>`<section class="page-head"><div class="wrap">${crumb([['home','Home'],['calendar','Calendar and Events']])}<h1>Calendar and Events</h1></div></section><section class="band"><div class="wrap">${calView()}<p class="demo" style="margin-top:14px">Events are added in the SIS Portal by Campus Activities and Campus Life staff.${isStaff()?' Staff Schedule events are only visible to signed-in staff.':''}</p></div></section>`
+};
+function pageFor(id){
+ if(P[id])return P[id]();
+ const it=IDX[id];if(!it)return P.home();
+ if(it.sec&&it.sec.k)return landing(it.sec);
+ return sub(id);
+}
+const rootOf=id=>{const it=IDX[id];return it?(it.sec?it.sec.id:it.p?it.p.id:id):'home'};
+const navHTML=list=>list.map(s=>`<div class="dd"><a href="#${s.id}" data-root="${s.id}">${s.n}</a>${s.k?`<div class="menu">${s.k.map(([k,n])=>`<a href="#${k}">${n}</a>`).join('')}</div>`:''}</div>`).join('');
+
+/* ---------- PORTAL ---------- */
+function login(){return `<section class="page-head"><div class="wrap">${crumb([['home','Home'],['portal','SIS Portal']])}<h1>SIS Portal</h1><p>Grades, schedules, attendance and staff tools for South Laine Middle School.</p></div></section><div class="login"><div class="card">
+ <img src="emblem-sm.webp" width="110" height="106" alt="" style="display:block;margin:0 auto 12px">
+ <h2 style="text-align:center">Laine SIS Portal</h2><p style="text-align:center;color:var(--mute)">Sign in with your Discord account. Your position comes from your roles in the Laine ISD Discord server.</p>
+ ${S.loaded?`<a class="btn dc" href="/api/auth?a=login" data-act="dc">Continue with Discord</a>`:'<p style="text-align:center">Loading…</p>'}
+ <p class="demo" style="text-align:center;margin-top:14px">You need to be a member of the Laine ISD Discord server.</p></div></div>`}
+
+const tl=t=>typeof t.n==='function'?t.n():t.n;
+const TABS=[
+ {id:'overview',n:'Overview',g:'General',ok:()=>true},
+ {id:'myapps',n:'My Applications',g:'General',ok:()=>!S.user.staff},
+ {id:'profile',n:'Directory Profile',g:'General',ok:()=>S.user.staff},
+ {id:'enroll',n:()=>'Enrollment'+(openAlerts().length?' (!)':''),g:'Administration',ok:()=>may('enroll')},
+ {id:'apps',n:()=>{const c=S.apps.filter(a=>a.st==='Pending').length;return 'Job Applications'+(c?` (${c})`:'')},g:'Administration',ok:()=>may('apps')},
+ {id:'staff',n:'Staff and Positions',g:'Administration',ok:()=>may('staff')},
+ {id:'positions',n:'Hiring',g:'Leadership',ok:()=>may('positions')},
+ {id:'log',n:'Audit Log',g:'Leadership',ok:()=>may('log')},
+ {id:'announce',n:'Announcements',g:'Campus Life',ok:()=>may('announce')},
+ {id:'events',n:'Calendar Events',g:'Campus Life',ok:()=>may('events')},
+ {id:'roles',n:'Discord Roles',g:'Owner',ok:()=>may('roles')}];
+
+function portal(){
+ const u=S.user,tabs=TABS.filter(t=>t.ok()),me=S.staff.find(p=>p.id===u.id)||{n:u.name,rank:u.rank,rid:u.roblox_id};
+ if(!tabs.find(t=>t.id===S.tab))S.tab='overview';
+ let g='',side='';
+ tabs.forEach(t=>{if(t.g!==g){g=t.g;side+=`<div class="grp">${g}</div>`}side+=`<button class="${S.tab===t.id?'on':''}" data-tab="${t.id}" ${S.tab===t.id?'aria-current="page"':''}>${tl(t)}</button>`});
+ return `<section class="page-head"><div class="wrap phead"><div>${crumb([['home','Home'],['portal','SIS Portal']])}<h1>SIS Portal</h1></div>
+  <div class="me">${hs(me,56)}<div><b>${esc(u.name)}</b><small class="hd">@${esc(u.disc)}</small>${tagR(u.rank)}</div><button class="ghost" data-act="logout">Sign Out</button></div></div></section>
+  <section class="pband"><div class="wrap shell"><aside class="side" aria-label="Portal sections">${side}</aside>
+  <div class="content">${V[S.tab]()}</div></div></section>`}
+
+const attOf=(s,c)=>S.att[s+'|'+c]||'';
+const avg=s=>{const c=secsOf(s);return Math.round(c.reduce((a,x)=>a+gr(s,x),0)/c.length)};
+const letter=n=>n>=90?'A':n>=80?'B':n>=70?'C':n>=60?'D':'F';
+
+const V={
+overview(){
+ const u=S.user,staff=u.rank!=='student';
+ const pend=S.apps.filter(a=>a.st==='Pending').length;
+ const third=IS(...REVIEW)?['Awaiting Your Review',S.rv.filter(r=>r.st==='Pending').length]:may('records')?['Your Pending Requests',S.rv.filter(r=>r.by===u.name&&r.st==='Pending').length]:['Pending Applications',may('apps')?pend:'—'];
+ const k=staff?[['Students',STU.length],['Open Referrals',S.refs.length],third,['Game Server','Online']]
+   :[['Average',avg(u.name)+'%'],['Classes',S.sched[u.name].length],['Referrals',S.refs.filter(r=>r.stu===u.name).length],['Next Session',nextSession()]];
+ return `<h2>Welcome, ${esc(u.name)}</h2><p class="demo">Signed in with Discord as @${esc(u.disc)} · ${tagR(u.rank)}</p>
+ ${may('enroll')?openAlerts().map(a=>`<div class="alert"><b>Enrollment cap reached</b><p>${alertText(a)}</p><button data-tab="enroll">Go to Enrollment</button></div>`).join(''):''}
+ <div class="kpis">${k.map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('')}</div>
+ <div class="grid"><div class="card"><h3>Live From the Game</h3><div class="feed">${S.events.slice(0,6).map(e=>`<div>${esc(e.t)}<small>${esc(e.at)}</small></div>`).join('')}</div>
+ ${staff?`<button class="ghost" style="margin-top:12px" data-act="sim">Simulate In-Game Event</button>`:''}</div>
+ ${staff&&S.staff.find(p=>p.n===u.name)?(()=>{const me=S.staff.find(p=>p.n===u.name);return `<div class="card prof"><div class="who-cell" style="align-items:start">${hs(me,72)}<div style="flex:1;display:grid;gap:10px"><h3 style="margin:0">Your Directory Profile</h3><label>Your Roblox User ID<input class="rid" inputmode="numeric" data-ridedit="${S.staff.indexOf(me)}" value="${esc(me.rid||'')}" placeholder="e.g. 1234567"></label><p class="demo" style="margin:-4px 0 0">${RID_HINT}.</p><label>Your Bio<textarea id="mybio" rows="4" maxlength="${BIOMAX}" placeholder="Introduce yourself: what you teach or do, how long you've been in Roblox schools, something fun about you.">${esc(me.bio||'')}</textarea></label><div class="row"><button data-biosave="${S.staff.indexOf(me)}">Save Profile</button><a href="#directory">View in Staff Directory</a><span class="demo" id="biocount">${(me.bio||'').length}/${BIOMAX}</span></div></div></div></div>`})():''}<div class="card"><h3>What You Can Do</h3>${RANKS[u.rank].d?`<p><b>${esc(RANKS[u.rank].n)}</b> · ${TEAMS[RANKS[u.rank].t]}</p><ul>${RANKS[u.rank].d.map(x=>`<li>${x}</li>`).join('')}</ul><p><b>Your Portal Tools</b></p>`:'<p>Your tools depend on your position.</p>'}
+ <ul>${TABS.filter(t=>t.ok()&&t.id!=='overview').map(t=>`<li>${tl(t)}</li>`).join('')}</ul>
+ ${u.rank!=='owner'?`<div class="lock">Other tools are locked for your position. Sign Out and pick another demo account to compare.</div>`:''}</div></div>`},
+
+schedule(){const s=S.user.name,pend=S.rv.filter(r=>r.stu===s&&r.kind==='schedule'&&r.st==='Pending');return `<h2>My Schedule</h2>
+ ${pend.map(r=>`<div class="notice" style="border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent);margin-bottom:14px">A change to period ${r.p+1} (${esc(r.from)} → ${esc(r.to)}) is waiting for principal review.</div>`).join('')}
+ <table><thead><tr><th>Period</th><th>Class</th><th>Teacher</th><th>Room</th></tr></thead><tbody>
+ ${S.sched[s].map((c,i)=>`<tr><td>${i+1}</td><td>${cName(c)}</td><td>${CATALOG[c].t}</td><td>${CATALOG[c].r}</td></tr>`).join('')}</tbody></table>`},
+
+grades(){const s=S.user.name;return `<h2>My Grades</h2><p>Overall Average <b>${avg(s)}%</b></p><table><thead><tr><th>Class</th><th>Grade</th><th>Letter</th></tr></thead><tbody>
+ ${secsOf(s).map(c=>`<tr><td>${esc(c)}</td><td>${gr(s,c)}%</td><td>${letter(gr(s,c))}</td></tr>`).join('')}</tbody></table>`},
+
+myatt(){const s=S.user.name,L={P:'Present',T:'Tardy',A:'Absent','':'Not taken yet'};return `<h2>My Attendance · ${today()}</h2><table><thead><tr><th>Class</th><th>Status</th></tr></thead><tbody>
+ ${secsOf(s).map(c=>`<tr><td>${esc(c)}</td><td>${L[attOf(s,c)]}</td></tr>`).join('')}</tbody></table>
+ <p class="demo">Checking in to a class in-game marks you present automatically.</p>`},
+
+attendance(){const c=cur();return `<h2>Take Attendance</h2>
+ <div class="row"><label>Class<select data-cls>${SECTIONS().map(x=>`<option ${x===c?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
+ <button class="ghost" data-act="allP" style="align-self:end">Mark All Present</button></div>
+ <table style="margin-top:14px"><thead><tr><th>Student</th><th>Status</th></tr></thead><tbody>
+ ${roster(c).map(s=>`<tr><td>${esc(s)}</td><td><div class="seg">${['P','T','A'].map(v=>`<button class="${v} ${attOf(s,c)===v?'on':''}" data-att="${esc(s)}" data-v="${v}">${{P:'Present',T:'Tardy',A:'Absent'}[v]}</button>`).join('')}</div></td></tr>`).join('')}</tbody></table>`},
+
+gradebook(){const c=cur();return `<h2>Gradebook</h2>
+ <label style="max-width:320px">Class<select data-cls>${SECTIONS().map(x=>`<option ${x===c?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
+ <table style="margin-top:14px"><thead><tr><th>Student</th><th>Grade %</th><th>Letter</th></tr></thead><tbody>
+ ${roster(c).map(s=>`<tr><td>${esc(s)}</td><td><input type="number" min="0" max="100" style="max-width:110px" data-grade="${esc(s)}" value="${gr(s,c)}" aria-label="Grade for ${esc(s)}"></td><td>${letter(gr(s,c))}</td></tr>`).join('')}</tbody></table>`},
+
+refs(){return `<h2>Referrals</h2>
+ <form id="refform" class="card row" style="align-items:end">
+  <label style="flex:1 1 160px">Student<select id="r-stu">${STU.map(s=>`<option>${esc(s)}</option>`).join('')}</select></label>
+  <label style="flex:2 1 220px">Reason<input id="r-why" required placeholder="What happened"></label>
+  <label style="flex:1 1 140px">Action<select id="r-act"><option>Warning</option><option>Detention</option>${IS(...REVIEW)?'<option>Suspension</option>':''}</select></label>
+  <button type="submit">File Referral</button></form>
+ ${!IS(...REVIEW)?'<p class="demo">Only the Principal can give suspensions.</p>':''}
+ <table style="margin-top:14px"><thead><tr><th>Date</th><th>Student</th><th>Reason</th><th>Action</th><th>By</th><th>Source</th>${IS(...REVIEW,'dir-life')?'<th></th>':''}</tr></thead><tbody>
+ ${S.refs.map(r=>`<tr><td>${esc(r.d)}</td><td>${esc(r.stu)}</td><td>${esc(r.r)}</td><td>${esc(r.a)}</td><td>${esc(r.by)}</td><td><span class="pill">${esc(r.src)}</span></td>${IS(...REVIEW,'dir-life')?`<td><button class="ghost" data-delref="${r.id}">Remove</button></td>`:''}</tr>`).join('')||'<tr><td colspan="7">No referrals.</td></tr>'}</tbody></table>`},
+
+apps(){const f=S.af||'Pending',list=S.apps.filter(a=>f==='All'||a.st===f);
+ const sc=(l,v)=>`<div class="score"><span>${l}</span><div class="meter"><i style="width:${(+v||0)*10}%"></i></div><b>${esc(v)}/10</b></div>`;
+ const qa=(q,a)=>`<div class="qa"><b>${q}</b><p>${esc(a||'—')}</p></div>`;
+ return `<h2>Job Applications</h2><p>Employment applications from the Careers page. The Human Resources Team should send feedback within 24–48 hours.</p>
+ <div class="seg2 wrapseg" style="margin:6px 0 16px">${['Pending','Accepted','Denied','All'].map(x=>`<button class="${f===x?'on':''}" data-af="${x}">${x}${x!=='All'?` (${S.apps.filter(a=>a.st===x).length})`:''}</button>`).join('')}</div>
+ ${list.map(a=>`<div class="card japp" style="margin-bottom:16px">
+  <div class="row" style="justify-content:space-between;align-items:start"><div><h3 style="margin:0">${esc(a.rp||a.name)} · ${esc(a.role)}</h3><p class="demo" style="margin:4px 0 0">Roblox @${esc(a.name)} · Discord @${esc(a.disc)}${a.did?` (ID ${esc(a.did)})`:''} · ${esc(a.tz||'')} · ${esc(a.gender||'')} · 15 or older: ${esc(a.age15||'—')}</p><p class="demo" style="margin:2px 0 0">Applied ${esc(a.d)}${a.start?` · Can start ${fmtD(a.start)}`:''}</p></div><span class="tag en-${a.st==='Accepted'?'Accepted':a.st==='Denied'?'Declined':'Pending'}">${esc(a.st)}</span></div>
+  <div class="scores">${sc('Weekday availability',a.avail)}${sc('Dedication',a.ded)}</div>
+  ${qa('Relevant experience',a.exp)}${qa('What sets them apart',a.apart)}${qa('Strengths and weaknesses in an educational setting',a.sw)}${qa('Questions for HR',a.inq)}
+  ${a.st==='Pending'?`<div class="q" style="margin-top:12px"><label for="fb-${a.id}">Feedback to the applicant</label><textarea id="fb-${a.id}" rows="2" placeholder="Optional. Sent with your decision."></textarea></div>
+   <div class="row"><button data-app="${a.id}" data-st="Accepted">Accept and Add as Staff</button><button class="ghost" data-app="${a.id}" data-st="Denied">Deny</button></div>`
+  :`<p class="demo" style="margin:10px 0 0">${esc(a.st)} by ${esc(a.by||'HR')}${a.fb?` · Feedback: “${esc(a.fb)}”`:''}</p>`}
+ </div>`).join('')||'<div class="lock">Nothing here.</div>'}`},
+
+announce(){return `<h2>Post an Announcement</h2><form id="newsform" class="card" style="display:grid;gap:12px">
+ <label>Title<input id="n-t" required></label><label>Message<textarea id="n-b" rows="4" required></textarea></label>
+ <div><button type="submit">Publish to News Page</button></div></form>
+ <h3 style="margin-top:24px">Published</h3>${S.news.map((n,i)=>`<div class="news-item row" style="justify-content:space-between"><span><b>${esc(n.t)}</b><br><span class="demo">${esc(n.d)}</span></span><button class="ghost" data-delnews="${i}">Delete</button></div>`).join('')}`},
+
+staff(){const me=RANKS[S.user.rank].lvl,opts=Object.entries(RANKS).filter(([k,r])=>r.lvl<me&&k!=='student');return `<h2>Staff and Positions</h2><p>You can change the position of anyone below you, to a position below yours. Only the Owner can appoint a Principal.</p>
+ ${Object.entries(TEAMS).map(([t,tn])=>`<h3 style="margin-top:20px">${tn}</h3><table class="stack"><thead><tr><th>Name</th><th>Discord</th><th>Position</th><th>Roblox User ID</th></tr></thead><tbody>
+ ${S.staff.map((p,i)=>[p,i]).filter(([p])=>RANKS[p.rank].t===t).map(([p,i])=>{const edit=RANKS[p.rank].lvl<me;return `<tr><td>${person(p)}</td><td>@${esc(p.disc)}</td><td>${edit?`<select data-staff="${i}" aria-label="Position for ${esc(p.n)}">${opts.map(([k,r])=>`<option value="${k}" ${k===p.rank?'selected':''}>${esc(r.n)}</option>`).join('')}</select>`:tagR(p.rank)}</td><td>${edit||p.n===S.user.name?`<input class="rid" inputmode="numeric" data-ridedit="${i}" value="${esc(p.rid||'')}" placeholder="e.g. 1234567" aria-label="Roblox user ID for ${esc(p.n)}">`:esc(p.rid||'—')}</td></tr>`}).join('')||'<tr><td colspan="4" class="demo">No one in this team yet.</td></tr>'}</tbody></table>`).join('')}<p class="demo">${RID_HINT}. Headshots show in the Staff Directory and Teacher Directory.</p>`},
+
+positions(){return `<h2>Positions</h2><p>Open positions appear on the public Careers page and in the application form. Closed positions stay listed on Careers as closed.</p>
+ <div class="row" style="margin-bottom:8px"><button class="ghost" data-allpos="1">Open All</button><button class="ghost" data-allpos="0">Close All</button></div>
+ ${Object.entries(TEAMS).map(([t,tn])=>`<h3 style="margin-top:20px">${tn}</h3><table><thead><tr><th>Position</th><th>Filled By</th><th>Hiring</th></tr></thead><tbody>
+ ${POS.filter(p=>p.t===t).map(p=>{const f=S.staff.filter(x=>x.rank===p.id).map(x=>esc(x.n)).join(', ');return `<tr><td><b>${p.n}</b></td><td>${f||'<span class="demo">Vacant</span>'}</td><td><button class="${S.open[p.id]?'':'ghost'}" data-pos="${p.id}" aria-pressed="${!!S.open[p.id]}">${S.open[p.id]?'Open':'Closed'}</button></td></tr>`}).join('')}</tbody></table>`).join('')}`},
+
+health(){return `<h2>Nurse's Office</h2><p>Visit records are only visible to the Campus Nurse, Student Support and the Principal.</p>
+ ${IS('nurse','principal','owner')?`<form id="hform" class="card row" style="align-items:end">
+  <label style="flex:1 1 160px">Student<select id="h-stu">${STU.map(s=>`<option>${esc(s)}</option>`).join('')}</select></label>
+  <label style="flex:2 1 220px">Concern<input id="h-c" required placeholder="What happened"></label>
+  <label style="flex:1 1 200px">Action<select id="h-a"><option>First aid, returned to class</option><option>Rested in nurse's office</option><option>Sent home (left session)</option><option>Referred to Student Support</option></select></label>
+  <button type="submit">Log Visit</button></form>`:'<p class="demo">View only. Only the Campus Nurse logs visits.</p>'}
+ <table style="margin-top:14px"><thead><tr><th>Date</th><th>Student</th><th>Concern</th><th>Action</th><th>By</th></tr></thead><tbody>
+ ${S.health.map(h=>`<tr><td>${esc(h.d)}</td><td>${esc(h.stu)}</td><td>${esc(h.c)}</td><td>${esc(h.a)}</td><td>${esc(h.by)}</td></tr>`).join('')||'<tr><td colspan="5">No visits yet.</td></tr>'}</tbody></table>`},
+
+events(){return `<h2>Calendar Events</h2><p>Events you add show up on the public Calendar and Events page. Staff Schedule events are only shown to signed-in staff.</p>
+ <form id="evform" class="card" style="display:grid;gap:12px">
+  <div class="row"><label style="flex:3 1 240px">Title<input id="e-t" required placeholder="Winter Assembly"></label><label style="flex:2 1 200px">Category<select id="e-cat">${CATS.map(([c])=>`<option>${esc(c)}</option>`).join('')}<option value="note">Day note (small text, e.g. Half day)</option></select></label></div>
+  <div class="row"><label style="flex:1 1 160px">Start Date<input type="date" id="e-d" required></label><label style="flex:1 1 160px">End Date (optional)<input type="date" id="e-e"></label><label style="flex:1 1 160px">Time<input id="e-time" placeholder="4:00 PM"></label><label style="flex:2 1 200px">Where<input id="e-where" placeholder="Auditorium"></label></div>
+  <label>Description<input id="e-desc" placeholder="Optional"></label>
+  <div><button type="submit">Add Event</button></div></form>
+ <table class="stack" style="margin-top:14px"><thead><tr><th>Date</th><th>Event</th><th>Category</th><th></th></tr></thead><tbody>
+ ${[...S.cal].sort((a,b)=>a.d.localeCompare(b.d)).map(e=>`<tr><td>${fmtD(e.d)}${e.e?` – ${fmtD(e.e)}`:''}</td><td>${esc(e.t)}</td><td>${e.cat==='note'?'Day note':`<span class="chip static"><i style="background:${catColor(e.cat)}"></i>${esc(e.cat)}</span>`}</td><td><button class="ghost" data-delev="${e.id}">Remove</button></td></tr>`).join('')}</tbody></table>`},
+
+enroll(){const f=S.enf||'Pending',list=S.en.filter(a=>f==='All'||a.st===f);
+ return `<h2>Enrollment</h2><p>Forms from the public Enrollment Form land here. When a grade reaches its cap, new forms go to that grade's lottery pool and the enrollment team is notified.</p>
+ ${openAlerts().map(a=>`<div class="alert"><b>Lottery needed</b><p>${alertText(a)}</p><div class="row"><a class="btn" href="#portal" data-jump="lot-${a.g}">Create Lottery</a><button class="ghost" data-alertx="${a.id}">Dismiss</button></div></div>`).join('')}
+ <div class="split" style="margin-top:0">${[6,7].map(g=>{const o=seatsOpen(g),pct=Math.min(100,Math.round(enrolledIn(g)/Math.max(1,capOf(g))*100)),pool=poolOf(g).length;return `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${g}th Grade</h3><span class="tag ${o?'open':'closed'}">${o?`${o} open`:'Full'}</span></div>
+  <div class="meter" style="margin:12px 0 6px"><i style="width:${pct}%"></i></div><p class="demo" style="margin:0 0 12px">${enrolledIn(g)} enrolled of ${capOf(g)} seats · ${S.en.filter(a=>a.grade===g&&a.st==='Pending').length} pending · ${pool} in lottery pool · ${S.en.filter(a=>a.grade===g&&a.st==='Waitlisted').length} waitlisted</p>
+  <form class="row" data-capform="${g}" style="align-items:end"><label style="flex:1 1 140px">Enrollment Cap<input type="number" min="${enrolledIn(g)}" max="200" value="${capOf(g)}" required></label><button type="submit">Save Cap</button></form>
+  ${pool?`<form class="lot" id="lot-${g}" data-lotform="${g}"><b>Enrollment Lottery</b><p class="demo" style="margin:4px 0 10px">${pool} in the pool · ${o} open seat${o===1?'':'s'}. Names are drawn at random; everyone else goes on a numbered waitlist. Awarding more seats than are open raises the cap to fit.</p>
+   <div class="row" style="align-items:end"><label style="flex:1 1 140px">Seats to Award<input type="number" min="1" max="${pool}" value="${Math.max(1,Math.min(pool,o||1))}" required></label><button type="submit">Run Lottery</button></div></form>`:''}</div>`}).join('')}</div>
+ <div class="row" style="margin:22px 0 12px"><div class="seg2 wrapseg">${['Pending','Lottery pool','Waitlisted','Accepted','All'].map(x=>`<button class="${f===x?'on':''}" data-enf="${x}">${x}${x!=='All'?` (${S.en.filter(a=>a.st===x).length})`:''}</button>`).join('')}</div></div>
+ ${list.sort((a,b)=>(a.wl||0)-(b.wl||0)).map(a=>`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(a.cname)} <span class="demo" style="font:400 15px 'Google Sans',sans-serif">· ${esc(a.user)} · ${a.grade}th grade</span></h3><span class="tag en-${a.st.replace(' ','')}">${a.st==='Waitlisted'?`Waitlist #${a.wl}`:esc(a.st)}${a.lot&&a.st==='Accepted'?' (lottery)':''}</span></div>
+  <p style="margin:8px 0">${esc(a.bg)}</p>
+  <p class="demo" style="margin:0 0 10px">Discord @${esc(a.disc)} · Elective: ${esc(a.elective)} · Clubs: ${a.clubs.length?a.clubs.map(esc).join(', '):'none'} · Sessions: ${a.sessions.map(esc).join(', ')} · Heard from: ${esc(a.heard)} · ${esc(a.d)}</p>
+  ${['Pending','Waitlisted'].includes(a.st)?`<div class="row"><button data-enacc="${a.id}" ${seatsOpen(a.grade)?'':'disabled'}>${a.st==='Waitlisted'?'Offer Seat':'Accept'}</button><button class="ghost" data-endec="${a.id}">Decline</button>${seatsOpen(a.grade)?'':'<span class="demo">Grade is full: raise the cap or use the lottery.</span>'}</div>`:a.st==='Lottery pool'?'<p class="demo" style="margin:0">Waiting for the lottery.</p>':''}
+ </div>`).join('')||'<div class="lock">Nothing here.</div>'}
+ ${S.lots.length?`<h3 style="margin-top:26px">Lottery History</h3>${S.lots.map(l=>`<div class="note"><b>${l.g}th grade · ${l.n} seat${l.n>1?'s':''} awarded from ${l.order.length} entrant${l.order.length>1?'s':''}</b><p>Drawn order: ${l.order.map((n,i)=>i<l.n?`<b>${i+1}. ${esc(n)} (accepted)</b>`:`${i+1}. ${esc(n)}`).join(', ')}</p><small class="demo">Run by ${esc(l.by)} · ${esc(l.d)}</small></div>`).join('')}`:''}`},
+
+advising(){const s=S.user.name,mine=S.mtg.filter(m=>m.stu===s),open=mine.find(openM);
+ return `<h2>Academic Advising</h2><p>Request a meeting with an academic advisor. You can also request one in-game at the advising kiosk in the main hall, or by typing <b>/advising</b> and your question in chat.</p>
+ ${open?`<div class="card" style="border-color:var(--accent)"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Your current request</h3>${mtgTag(open)}</div>
+  <p><b>${esc(open.topic)}</b> · requested ${esc(open.d)} on the ${open.src==='In-game'?'in-game kiosk':'website'}</p>
+  ${open.st==='Scheduled'?`<p class="lead" style="margin:6px 0">${fmtW(open.when)} · ${esc(open.where)}</p><p>With ${esc(open.by)}${open.reply?`: “${esc(open.reply)}”`:''}</p>`:`<p>Waiting for an advisor to schedule it. You'll see the time here and get a notice in-game when you join.</p>`}
+  <button class="ghost" data-mcancel="${open.id}">Cancel Request</button></div>`
+ :`<form id="mform" class="card" style="display:grid;gap:12px">
+  <div class="row"><label style="flex:2 1 240px">Topic<select id="m-topic">${MTOPICS.map(x=>`<option>${x}</option>`).join('')}</select></label>
+  <label style="flex:1 1 200px">Preferred Advisor<select id="m-adv"><option>Any advisor</option>${ADVISORS().map(p=>`<option>${esc(p.n)}</option>`).join('')}</select></label></div>
+  <label>What would you like to talk about?<textarea id="m-detail" rows="3" required></textarea></label>
+  <div class="row"><label style="flex:1 1 200px">Preferred Time<select id="m-pref">${MTIMES.map(x=>`<option>${x}</option>`).join('')}</select></label>
+  <label style="flex:1 1 200px">Where<select id="m-mode">${MPLACES.map(x=>`<option>${x}</option>`).join('')}</select></label></div>
+  <div><button type="submit">Request Meeting</button></div></form>`}
+ <h3 style="margin-top:24px">Past Requests</h3>
+ ${mine.filter(m=>!openM(m)).map(m=>`<div class="note"><div class="row" style="justify-content:space-between"><b>${esc(m.topic)}</b>${mtgTag(m)}</div><small class="demo">${esc(m.d)}${m.by?` · ${esc(m.by)}`:''}${m.reply?` · “${esc(m.reply)}”`:''}</small></div>`).join('')||'<p class="demo">No past requests.</p>'}`},
+
+meetings(){const f=S.mf||'open',list=S.mtg.filter(m=>f==='all'||openM(m));
+ return `<h2>Meeting Requests</h2><p>Students request meetings from the SIS Portal website or the in-game advising kiosk. Scheduling a meeting shows the time on the student's portal and sends them a notice in-game.</p>
+ <div class="row" style="margin-bottom:14px"><div class="seg"><button class="${f==='open'?'on P':''}" data-mf="open">Open</button><button class="${f==='all'?'on P':''}" data-mf="all">All</button></div><button class="ghost" data-act="simm">Simulate In-Game Request</button></div>
+ ${list.map(m=>`<div class="card" style="margin-bottom:14px">
+  <div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(m.stu)} · ${GL[STU.indexOf(m.stu)]}th grade</h3><span class="row" style="gap:6px"><span class="src">${m.src==='In-game'?'In-game kiosk':'Website'}</span>${mtgTag(m)}</span></div>
+  <p><b>${esc(m.topic)}</b> — ${esc(m.detail)}</p>
+  <p class="demo">Requested ${esc(m.d)} · Prefers ${esc(m.pref)} · ${esc(m.mode)} · ${esc(m.adv)}</p>
+  ${m.st==='Requested'?`<form class="row" data-msched="${m.id}" style="align-items:end">
+    <label style="flex:1 1 210px">Date and Time<input type="datetime-local" required></label>
+    <label style="flex:1 1 190px">Where<select>${MPLACES.slice(0,2).map(x=>`<option ${m.mode===x?'selected':''}>${x}</option>`).join('')}</select></label>
+    <label style="flex:2 1 220px">Message to Student<input placeholder="Optional"></label>
+    <button type="submit">Schedule</button><button type="button" class="ghost" data-mdecline="${m.id}">Decline</button></form>`
+  :m.st==='Scheduled'?`<p class="lead" style="margin:6px 0">${fmtW(m.when)} · ${esc(m.where)} · ${esc(m.by)}</p>
+   <form class="row" data-mdone="${m.id}" style="align-items:end"><label style="flex:3 1 260px">Meeting Summary (optional, saved to Student Records)<input placeholder="What you discussed and next steps"></label><button type="submit">Mark Completed</button><button type="button" class="ghost" data-mcancel="${m.id}">Cancel</button></form>`
+  :`<p class="demo">${esc(m.st)}${m.by?` by ${esc(m.by)}`:''}${m.reply?` · “${esc(m.reply)}”`:''}</p>`}
+ </div>`).join('')||'<div class="lock">No open meeting requests.</div>'}`},
+
+game(){return `<h2>Game and Discord Link</h2>
+ <div class="grid"><div class="card"><h3>Discord Role → Portal Rank</h3><p>When someone signs in, the portal reads their roles in your Discord server and gives them the highest matching rank.</p>
+ <table><tbody>${S.rolemap.map((m,i)=>`<tr><td><input data-role="${i}" value="${esc(m.role)}" aria-label="Discord role"></td><td><select data-rmap="${i}" aria-label="Portal rank">${Object.entries(RANKS).map(([k,r])=>`<option value="${k}" ${k===m.rank?'selected':''}>${esc(r.n)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>
+ <div class="card"><h3>Roblox Game Connection</h3><p><span class="tag" style="background:var(--good)">Connected</span> Main Campus · place ID 0000000000</p>
+ <p>The game sends check-ins, detentions, session starts and advising meeting requests to the portal, and reads grades and scheduled meetings back.</p>
+ <div class="row"><button data-act="sim">Send Test Event</button><button class="ghost" data-act="key">Rotate API Key</button></div>
+ <p class="demo">Sample connection; no real game is linked.</p></div></div>`},
+
+files(){
+ const s=STU.includes(S.fs)?S.fs:null,canClose=IS('principal','owner');
+ const list=`<div class="fpick${s?' compact':''}"><input id="fsearch" placeholder="Search students" aria-label="Search students" autocomplete="off"><div class="flist">${STU.map((x,i)=>`<button class="${x===s?'on':''}" data-fs="${esc(x)}"><span class="hs" style="width:34px;height:34px;font-size:14px;background:#5b6b8c">${esc(x[0].toUpperCase())}</span><span><b>${esc(x)}</b><small>${GL[i]}th grade · ${avg(x)}%</small></span></button>`).join('')}</div></div>`;
+ if(!s)return `<h2>Student Files</h2><p>Academic history, current classes and records for every student. Opening a file is recorded in the audit log.</p>${list}
+  ${canClose?`<div class="card" style="margin-top:22px"><h3 style="margin:0 0 6px">Close the Term</h3><p class="demo" style="margin:0 0 12px">Archives every student's current grades and attendance into their academic history as <b>${esc(S.term)}</b>, then starts a new term with blank grades on the same schedules.</p>
+   <form class="row" id="termform" style="align-items:end"><label style="flex:1 1 240px">Name of the New Term<input id="t-next" required value="Term 2 · Spring 2027"></label><button type="submit" class="${S.ctArm?'danger':''}">${S.ctArm?'Click again to close the term':'Close Term'}</button></form></div>`:''}`;
+ const i=STU.indexOf(s),cur=curCourses(s),gC=gpaOf(cur),gAll=gpaOf(allGraded(s)),at=attOfStu(s),view=S.fview||'overview';
+ const notes=S.rv.filter(r=>r.stu===s&&r.kind==='note'&&r.st==='Approved'),changes=S.rv.filter(r=>r.stu===s&&r.kind==='schedule'),mt=S.mtg.filter(m=>m.stu===s),refs=S.refs.filter(r=>r.stu===s);
+ const head=`<div class="fhead card"><div class="who-cell">${hs({n:s,rank:'student'},64)}<div><h2 style="margin:0">${esc(s)}</h2><p class="demo" style="margin:4px 0 0">${charOf(s)?`Character: ${esc(charOf(s))} · `:''}${GL[i]}th grade · Enrolled ${esc(S.enDate[s]||'Dec 7, 2026')} · Status: Enrolled</p></div></div>
+  <div class="kpis" style="margin:16px 0 0"><div>Current Average<b>${avg(s)}%</b></div><div>Term GPA<b>${gC?gC.u:'—'}</b></div><div>Cumulative GPA<b>${gAll?gAll.u:'—'}</b></div><div>Attendance<b>${at.rate==null?'—':at.rate+'%'}</b></div></div></div>`;
+ const seg=`<div class="row" style="margin:16px 0"><div class="seg2"><button class="${view==='overview'?'on':''}" data-fview="overview">Overview</button><button class="${view==='transcript'?'on':''}" data-fview="transcript">Transcript</button></div><button class="ghost" data-fs="">All Students</button></div>`;
+ const termTbl=(rows,showP)=>`<table><thead><tr>${showP?'<th>Period</th>':''}<th>Course</th>${showP?'<th>Teacher</th>':''}<th>Grade</th><th>Letter</th><th>Credit</th></tr></thead><tbody>${rows.map(r=>`<tr>${showP?`<td>${r.p}</td>`:''}<td>${esc(r.c)}${r.h?' <span class="pill">Honors</span>':''}</td>${showP?`<td>${esc(r.t)}</td>`:''}<td>${r.g}%</td><td>${letter(r.g)}</td><td>${r.g>=60?'1.0':'0.0'}</td></tr>`).join('')}</tbody></table>`;
+ if(view==='transcript'){
+  const terms=[...histOf(s),{term:S.term+' (in progress)',courses:cur,cur:true}];
+  const credits=allGraded(s).filter(x=>x.g>=60).length;
+  return `${list}${seg}<article class="transcript card" id="transcript">
+   <div class="t-top"><img src="emblem-sm.webp" width="64" height="62" alt=""><div><h2 style="margin:0">South Laine Middle School</h2><p style="margin:2px 0 0">Academic Transcript · Unofficial copy</p></div></div>
+   <div class="t-info"><div><span>Student</span><b>${esc(s)}</b></div><div><span>Character</span><b>${esc(charOf(s)||'—')}</b></div><div><span>Grade</span><b>${GL[i]}th</b></div><div><span>Enrolled</span><b>${esc(S.enDate[s]||'Dec 7, 2026')}</b></div></div>
+   ${terms.map(t=>{const g=gpaOf(t.courses);return `<section class="t-term"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(t.term)}</h3><span class="demo">Term GPA ${g?g.u:'—'}${g&&g.w!==g.u?` · weighted ${g.w}`:''}</span></div>${termTbl(t.courses,false)}</section>`}).join('')}
+   <div class="t-sum"><div><span>Cumulative GPA</span><b>${gAll?gAll.u:'—'}</b></div><div><span>Weighted GPA</span><b>${gAll?gAll.w:'—'}</b></div><div><span>Credits earned</span><b>${credits.toFixed(1)}</b></div><div><span>Attendance rate</span><b>${at.rate==null?'—':at.rate+'%'}</b></div></div>
+   <p class="demo" style="margin:14px 0 0">Grading scale: A 90–100, B 80–89, C 70–79, D 60–69, F below 60. Honors courses add 0.5 to the weighted GPA. Generated by ${esc(S.user.name)} on ${today()}.</p>
+  </article><div class="row" style="margin-top:12px"><button data-act="copytr">Copy Transcript as Text</button></div>`}
+ const sect=(h,body)=>`<section class="fsec"><h3>${h}</h3>${body}</section>`;
+ return `${list}${seg}${head}
+  ${sect(`Current Classes · ${esc(S.term)}`,termTbl(cur,true))}
+  ${sect('Academic History',histOf(s).length?histOf(s).map(t=>{const g=gpaOf(t.courses);return `<div class="note"><div class="row" style="justify-content:space-between"><b>${esc(t.term)}</b><span class="demo">GPA ${g?g.u:'—'}</span></div><p class="demo" style="margin:4px 0 0">${t.courses.map(c=>`${esc(c.c)}: ${letter(c.g)} (${c.g}%)`).join(' · ')}</p></div>`}).join(''):'<p class="demo">No completed terms yet. This is the student\'s first term at South Laine.</p>')}
+  ${sect('Attendance',`<div class="scores">${[['Present',at.P],['Tardy',at.T],['Absent',at.A]].map(([l,v])=>`<div class="score"><span>${l}</span><div class="meter"><i style="width:${at.n?v/at.n*100:0}%"></i></div><b>${v}</b></div>`).join('')}</div>`)}
+  ${sect('Advisor and Staff Notes',notes.map(r=>`<div class="note"><b>${esc(r.by)}</b><p>${esc(r.text)}</p><small class="demo">${esc(r.d)}</small></div>`).join('')||'<p class="demo">No approved notes.</p>')}
+  ${sect('Schedule Changes',changes.map(r=>`<div class="note">P${r.p+1}: ${esc(r.from)} → ${esc(r.to)} · <span class="tag st-${r.st}">${r.st}</span><br><small class="demo">${esc(r.by)} · ${esc(r.d)}${r.why?` · ${esc(r.why)}`:''}</small></div>`).join('')||'<p class="demo">No schedule changes.</p>')}
+  ${sect('Advising Meetings',mt.map(m=>`<div class="note"><b>${esc(m.topic)}</b> ${mtgTag(m)}<br><small class="demo">${esc(m.d)}${m.when?` · ${fmtW(m.when)}`:''}${m.by?` · ${esc(m.by)}`:''}</small></div>`).join('')||'<p class="demo">No advising meetings.</p>')}
+  ${sect('Referrals',refs.map(r=>`<div class="note"><b>${esc(r.a)}</b>: ${esc(r.r)}<br><small class="demo">${esc(r.by)} · ${esc(r.d)} · ${esc(r.src)}</small></div>`).join('')||'<p class="demo">No referrals.</p>')}`},
+
+reports(){
+ const r=S.rp??={type:'grades',scope:'one',stu:STU[0],ref:null,note:'',len:'',to:'student',custom:''};
+ if(!STU.includes(r.stu))r.stu=STU[0];
+ const notice=['Warning','Detention','Suspension'].includes(r.type),scoped=['grades','discipline'].includes(r.type),one=!scoped||r.scope==='one';
+ const refs=notice?S.refs.filter(x=>x.stu===r.stu&&x.a===r.type):[];
+ if(notice&&!refs.some(x=>x.id===r.ref))r.ref=refs[0]?.id??null;
+ const text=buildReport(),n=text?text.length:0;
+ const recips=[...(one?[[`student`,`${r.stu} (student) · @${discOf(r.stu)}`]]:[]),...S.staff.map((p,i)=>[`staff:${i}`,`${p.n} · @${p.disc} · ${RANKS[p.rank].n}`]),['custom','Another Discord user…']];
+ if(!recips.some(([k])=>k===r.to))r.to=recips[0][0];
+ const toName=r.to==='student'?discOf(r.stu):r.to==='custom'?r.custom.replace(/^@/,''):S.staff[+r.to.split(':')[1]]?.disc;
+ return `<h2>Reports</h2><p>Build a report or notice, check how it will look in Discord, then send it as a direct message from the Laine SIS bot.</p>
+ <div class="rgrid"><form class="card rform" onsubmit="return false">
+  <label>Report<select data-rp="type">${RTYPES.map(([k,n])=>`<option value="${k}" ${r.type===k?'selected':''}>${n}</option>`).join('')}</select></label>
+  ${scoped?`<label>Who<select data-rp="scope">${[['one','One student'],['6','6th grade'],['7','7th grade'],['all','Whole school']].map(([k,n])=>`<option value="${k}" ${r.scope===k?'selected':''}>${n}</option>`).join('')}</select></label>`:''}
+  ${one?`<label>Student<select data-rp="stu">${STU.map(x=>`<option ${x===r.stu?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`:''}
+  ${notice?(refs.length?`<label>${r.type} on file<select data-rp="ref">${refs.map(x=>`<option value="${x.id}" ${x.id===r.ref?'selected':''}>${esc(x.d)} · ${esc(x.r.slice(0,50))}</option>`).join('')}</select></label>`:`<div class="lock" style="margin:0">No ${r.type.toLowerCase()} is on file for ${esc(r.stu)}. File one under Referrals first.</div>`):''}
+  ${r.type==='Detention'||r.type==='Suspension'?`<label>Length (optional)<input data-rp="len" value="${esc(r.len)}" placeholder="${r.type==='Detention'?'e.g. 10 minutes':'e.g. 3 sessions'}"></label>`:''}
+  <label>Note from administration (optional)<textarea data-rp="note" rows="3" maxlength="400">${esc(r.note)}</textarea></label>
+  <hr>
+  <label>Send to<select data-rp="to">${recips.map(([k,n])=>`<option value="${k}" ${r.to===k?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
+  ${r.to==='custom'?`<label>Discord username<input data-rp="custom" value="${esc(r.custom)}" placeholder="username"></label>`:''}
+  <div class="row"><button type="button" data-act="rsend" ${text&&toName?'':'disabled'} class="${S.rArm?'danger':''}">${S.rArm?`Confirm: send to @${esc(toName)}`:'Send on Discord'}</button><button type="button" class="ghost" data-act="rcopy" ${text?'':'disabled'}>Copy for Discord</button></div>
+  ${n>2000?`<p class="demo" style="margin:0">This report is ${n} characters, over Discord's 2,000 limit for one message. It will be sent as a .txt file attached to a short message.</p>`:''}
+ </form>
+ <div><div class="dmprev"><div class="dm-head"><span class="hs" style="width:40px;height:40px;font-size:15px;background:var(--sage-d);border:0">SIS</span><div><b>Laine SIS</b> <span class="bot">APP</span><small>Today</small></div></div>
+  <div class="dm-body" id="rtext">${text?mdHtml(text):'<i>Choose a referral to build this notice.</i>'}</div></div>
+  <p class="demo" style="margin:8px 2px">${n} characters · Discord preview</p></div></div>
+ <h3 style="margin-top:26px">Sent Reports</h3>
+ ${S.rsent.length?`<table class="stack"><thead><tr><th>Sent</th><th>Report</th><th>To</th><th>By</th><th>Status</th></tr></thead><tbody>${S.rsent.map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(x.t)}</td><td>@${esc(x.to)}</td><td>${esc(x.by)}</td><td><span class="tag open">${esc(x.st)}</span></td></tr>`).join('')}</tbody></table>`:'<p class="demo">No reports sent yet.</p>'}`},
+
+records(){
+ const s=STU.includes(S.stu)?S.stu:STU[0],direct=IS(...REVIEW),items=S.rv.filter(r=>r.stu===s);
+ const tagSt=r=>`<span class="tag st-${r.st}">${r.st==='Pending'?'Pending principal review':r.st}</span>`;
+ const pendP=new Set(items.filter(r=>r.kind==='schedule'&&r.st==='Pending').map(r=>r.p));
+ return `<h2>Student Records</h2>
+ <p>${direct?'As Principal, your notes and schedule changes take effect right away and are logged.':'Notes and schedule changes you submit go to the principal. They take effect once approved.'}</p>
+ ${may('files')?`<div style="float:right"><button class="ghost" data-fs="${esc(STU.includes(S.stu)?S.stu:STU[0])}">Open Student File</button></div>`:''}<label style="max-width:320px">Student<select data-stu>${STU.map(x=>`<option ${x===s?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
+ <div class="kpis" style="margin-top:16px"><div>Grade Level<b>${GL[STU.indexOf(s)]}th</b></div><div>Average<b>${avg(s)}%</b></div><div>Referrals<b>${S.refs.filter(r=>r.stu===s).length}</b></div><div>Pending Reviews<b>${items.filter(r=>r.st==='Pending').length}</b></div></div>
+ <div class="split">
+ <div class="card"><h3>Schedule</h3><table><thead><tr><th>Period</th><th>Class</th><th>Teacher</th></tr></thead><tbody>
+  ${S.sched[s].map((c,i)=>`<tr><td>${i+1}</td><td>${cName(c)} ${pendP.has(i)?'<span class="tag st-Pending">Change pending</span>':''}</td><td>${CATALOG[c].t}</td></tr>`).join('')}</tbody></table>
+  <form id="schedform" style="display:grid;gap:10px;margin-top:14px">
+   <div class="row"><label style="flex:1 1 110px">Period<select id="s-p">${Array.from({length:NP},(_,i)=>i+1).map(n=>`<option value="${n-1}">Period ${n}</option>`).join('')}</select></label>
+   <label style="flex:2 1 160px">Change To<select id="s-to">${forGrade(GL[STU.indexOf(s)]).map(c=>`<option>${esc(c)}${CATALOG[c].h?' (Honors)':''}</option>`).join('')}</select></label></div>
+   <label>Reason<input id="s-why" required placeholder="Why this change is needed"></label>
+   <div><button type="submit">${direct?'Change Schedule':'Send to Principal'}</button></div></form></div>
+ <div class="card"><h3>Notes</h3>
+  <form id="noteform" style="display:grid;gap:10px"><label>New Note<textarea id="nt" rows="3" required placeholder="Meeting summary, concern, plan…"></textarea></label><div><button type="submit">${direct?'Add Note':'Send to Principal'}</button></div></form>
+  ${items.filter(r=>r.kind==='note').map(r=>`<div class="note"><div class="row" style="justify-content:space-between"><b>${esc(r.by)}</b>${tagSt(r)}</div><p>${esc(r.text)}</p><small class="demo">${esc(r.d)}${r.rev?` · ${esc(r.st.toLowerCase())} by ${esc(r.rev)}`:''}${r.rc?` · “${esc(r.rc)}”`:''}</small></div>`).join('')||'<p class="demo">No notes yet.</p>'}</div>
+ </div>
+ <h3 style="margin-top:24px">Schedule Change History</h3>
+ ${(()=>{const h=items.filter(r=>r.kind==='schedule');return h.length?`<table><thead><tr><th>Date</th><th>Change</th><th>Requested By</th><th>Status</th><th>Principal Comment</th></tr></thead><tbody>${h.map(r=>`<tr><td>${esc(r.d)}</td><td>P${r.p+1}: ${esc(r.from)} → ${esc(r.to)}</td><td>${esc(r.by)}</td><td>${tagSt(r)}</td><td>${esc(r.rc||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="demo">No schedule changes yet.</p>'})()}`},
+
+review(){
+ const p=S.rv.filter(r=>r.st==='Pending'),done=S.rv.filter(r=>r.st!=='Pending').slice(0,10);
+ return `<h2>Principal Review</h2><p>Notes and schedule changes from advisors and administrators wait here. Approving a schedule change updates the student's schedule, gradebook and attendance rosters.</p>
+ ${p.map(r=>`<div class="card rv" style="margin-bottom:14px">
+  <div class="row" style="justify-content:space-between"><h3 style="margin:0">${r.kind==='schedule'?'Schedule change':'Student note'} · ${esc(r.stu)}</h3><span class="demo">${esc(r.by)} · ${esc(r.d)}</span></div>
+  ${r.kind==='schedule'?`<p><b>Period ${r.p+1}:</b> ${esc(r.from)} → ${esc(r.to)}</p><p><b>Reason:</b> ${esc(r.why)}</p>`:`<p>${esc(r.text)}</p>`}
+  <div class="row"><input id="rc-${r.id}" placeholder="Comment (optional)" style="flex:1 1 220px" aria-label="Comment"><button data-rv="${r.id}" data-st="Approved">Approve</button><button class="ghost" data-rv="${r.id}" data-st="Denied">Deny</button></div></div>`).join('')||'<div class="lock">Nothing waiting for review.</div>'}
+ <h3 style="margin-top:24px">Recent Decisions</h3>
+ ${done.length?`<table><thead><tr><th>Date</th><th>Item</th><th>Student</th><th>From</th><th>Decision</th><th>Comment</th></tr></thead><tbody>${done.map(r=>`<tr><td>${esc(r.dd||r.d)}</td><td>${r.kind==='schedule'?`P${r.p+1}: ${esc(r.from)} → ${esc(r.to)}`:'Note'}</td><td>${esc(r.stu)}</td><td>${esc(r.by)}</td><td><span class="tag st-${r.st}">${r.st}</span></td><td>${esc(r.rc||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="demo">No decisions yet.</p>'}`},
+
+log(){return `<h2>Audit Log</h2><div class="feed">${S.log.map(l=>`<div>${esc(l.t)}<small>${esc(l.at)}</small></div>`).join('')}</div>`}
+};
+
+/* ---------- LIVE SITE: portal views for Phase 1 ---------- */
+const TEAM_ORDER=['dir','coord','acad','sup'];
+Object.assign(V,{
+overview(){
+ const u=S.user,pos=RANKS[u.rank]||{};
+ const kp=[];
+ if(may('enroll'))kp.push(['Enrollment forms to review',S.en.filter(a=>a.st==='Pending').length],['In the lottery pool',S.en.filter(a=>a.st==='Lottery pool').length]);
+ if(may('apps'))kp.push(['Job applications to review',S.apps.filter(a=>a.st==='Pending').length]);
+ kp.push(['Open positions',POS.filter(p=>S.open[p.id]).length]);
+ return `<h2>Welcome, ${esc(u.name)}</h2><p class="demo">Signed in with Discord as @${esc(u.disc)} · ${tagR(u.rank)}</p>
+ ${may('enroll')?openAlerts().map(a=>`<div class="alert"><b>Enrollment cap reached</b><p>${alertText(a)}</p><button data-tab="enroll">Go to Enrollment</button></div>`).join(''):''}
+ ${u.staff?`<div class="kpis">${kp.map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('')}</div>`:''}
+ <div class="grid">
+ ${u.rank==='visitor'?`<div class="card"><h3>Welcome to South Laine</h3><p>You're signed in, but you don't have a school role in the Discord server yet.</p><div class="row"><a class="btn" href="#enroll">Enroll as a Student</a><a class="btn ghost" href="#careers">Apply for a Staff Position</a></div></div>`:''}
+ ${u.rank==='student'?`<div class="card"><h3>Your student portal</h3><p>Schedules, grades, attendance and advising are coming to the SIS Portal soon. For now, check announcements and the calendar.</p><div class="row"><a class="btn" href="#calendar">Calendar and Events</a><a class="btn ghost" href="#news">News</a></div></div>`:''}
+ ${pos.d?`<div class="card"><h3>Your Position</h3><p><b>${esc(pos.n)}</b> · ${TEAMS[pos.t]}</p><ul>${pos.d.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
+ <div class="card"><h3>Latest News</h3>${S.news.slice(0,3).map(n=>`<div class="note"><b>${esc(n.t)}</b><br><small class="demo">${esc(n.d)}</small></div>`).join('')||'<p class="demo">No announcements yet.</p>'}</div>
+ </div>`},
+myapps(){
+ const m=S.mine;
+ return `<h2>My Applications</h2><p>The status of your enrollment forms and job applications.</p>
+ <h3>Enrollment</h3>${m.enroll.map(x=>`<div class="note"><div class="row" style="justify-content:space-between"><b>${esc(x.character)} · ${x.grade}th grade</b><span class="tag en-${String(x.status).replace(' ','')}">${x.status==='Waitlisted'?`Waitlist #${x.waitlist}`:esc(x.status)}</span></div><small class="demo">Submitted ${fmtTS(x.created_at)}</small></div>`).join('')||'<p class="demo">No enrollment forms yet. <a href="#enroll">Fill one out</a>.</p>'}
+ <h3 style="margin-top:22px">Job Applications</h3>${m.jobs.map(x=>`<div class="note"><div class="row" style="justify-content:space-between"><b>${esc(x.position)}</b><span class="tag en-${x.status==='Accepted'?'Accepted':x.status==='Denied'?'Declined':'Pending'}">${esc(x.status)}</span></div><small class="demo">Submitted ${fmtTS(x.created_at)}</small>${x.feedback?`<p style="margin:6px 0 0"><b>Feedback from HR:</b> ${esc(x.feedback)}</p>`:''}</div>`).join('')||'<p class="demo">No job applications yet. <a href="#careers">See open positions</a>.</p>'}`},
+profile(){
+ const me=S.staff.find(p=>p.id===S.user.id)||{n:S.user.name,rank:S.user.rank,bio:'',rid:''};
+ return `<h2>Directory Profile</h2><p>How you appear in the Staff Directory and Teacher Directory.</p>
+ <form id="profform" class="card" style="display:grid;gap:14px;max-width:720px"><div class="who-cell">${hs(me,72)}<div><b>${esc(me.n)}</b><br>${tagR(S.user.rank)}</div></div>
+  <label>Directory Name<input id="p-name" maxlength="40" value="${esc(S.user.display_name)}" placeholder="${esc(S.user.name)} (e.g. Mr. Hale)"></label>
+  <label>Roblox User ID<input id="p-rid" inputmode="numeric" maxlength="20" value="${esc(S.user.roblox_id)}" placeholder="e.g. 1234567"></label><p class="demo" style="margin:-8px 0 0">${RID_HINT}. Your avatar headshot appears on your directory card.</p>
+  <label>Bio<textarea id="p-bio" rows="5" maxlength="${BIOMAX}">${esc(S.user.bio)}</textarea></label>
+  <div class="row"><button type="submit">Save Profile</button><a href="#directory">View the Staff Directory</a></div></form>`},
+staff(){
+ return `<h2>Staff and Positions</h2><p>Positions come from Discord roles. To change someone's position, change their role in the Discord server. It updates the next time they sign in.</p>
+ ${TEAM_ORDER.map(t=>{const list=S.staff.filter(p=>RANKS[p.rank]?.t===t).sort((a,b)=>RANKS[b.rank].lvl-RANKS[a.rank].lvl);return `<h3 style="margin-top:20px">${TEAMS[t]}</h3>${list.length?`<table class="stack"><thead><tr><th>Name</th><th>Discord</th><th>Position</th><th>Roblox ID</th></tr></thead><tbody>${list.map(p=>`<tr><td>${person(p)}</td><td>@${esc(p.disc)}</td><td>${tagR(p.rank)}</td><td>${esc(p.rid||'—')}</td></tr>`).join('')}</tbody></table>`:'<p class="demo">No one in this team has signed in yet.</p>'}`}).join('')}`},
+roles(){
+ const rows=Object.entries(S.roleMap||{});
+ return `<h2>Discord Roles</h2><p>Match each Discord role to a portal position. When someone signs in, they get the highest position among their roles. To copy a role ID, turn on Developer Mode in Discord (User Settings → Advanced), then right-click the role in Server Settings → Roles and choose Copy Role ID.</p>
+ <form id="rolesform" class="card" style="display:grid;gap:10px;max-width:760px"><div id="rolerows">${(rows.length?rows:[['','student']]).map(([id,r])=>roleRow(id,r)).join('')}</div>
+ <div class="row"><button type="button" class="ghost" data-roleadd="1">Add Role</button><button type="submit">Save Roles</button></div></form>`},
+announce(){return `<h2>Post an Announcement</h2><form id="newsform" class="card" style="display:grid;gap:12px">
+ <label>Title<input id="n-t" required maxlength="120"></label><label>Message<textarea id="n-b" rows="4" required maxlength="2000"></textarea></label>
+ <div><button type="submit">Publish to News Page</button></div></form>
+ <h3 style="margin-top:24px">Published</h3>${S.news.map(n=>`<div class="news-item row" style="justify-content:space-between"><span><b>${esc(n.t)}</b><br><span class="demo">${esc(n.d)}</span></span><button class="ghost" data-delnews="${n.id}">Delete</button></div>`).join('')||'<p class="demo">Nothing posted yet.</p>'}`}
+});
+const roleRow=(id,r)=>`<div class="row rrow"><input class="rid-in" inputmode="numeric" placeholder="Discord role ID" value="${esc(id)}" style="flex:2 1 200px" aria-label="Discord role ID"><select style="flex:2 1 220px" aria-label="Position">${['student',...POS.map(p=>p.id),'owner'].map(k=>`<option value="${k}" ${k===r?'selected':''}>${esc(RANKS[k].n)}</option>`).join('')}</select><button type="button" class="ghost" data-roledel="1" aria-label="Remove">×</button></div>`;
+
+/* ---------- RENDER + EVENTS ---------- */
+function render(){
+ const id=location.hash.slice(1)||'home';
+ $('#app').innerHTML=pageFor(id)+bioModal();
+ const root=rootOf(id);
+ document.querySelectorAll('[data-root]').forEach(a=>a.classList.toggle('on',a.dataset.root===root));
+ $('#hdr').classList.remove('open');document.activeElement?.blur?.();
+ hydrateHS();save();
+}
+const rerender=()=>{$('#app').innerHTML=P.portal();hydrateHS();save()};
+
+function decide(r,st,rc){
+ r.st=st;r.rev=S.user.name;r.rc=rc;r.dd=today();
+ if(st==='Approved'&&r.kind==='schedule'){S.sched[r.stu][r.p]=r.to;gr(r.stu,sec(r.to,r.p))}
+ logIt(`${st.toLowerCase()} ${r.by}'s ${r.kind==='schedule'?`schedule change for ${r.stu} (P${r.p+1} ${r.from} → ${r.to})`:`note on ${r.stu}`}`);
+}
+function submitRv(o){
+ const r=Object.assign({id:Date.now(),by:S.user.name,d:today(),st:'Pending'},o);S.rv.unshift(r);
+ if(IS(...REVIEW)){decide(r,'Approved','Entered by principal');toast(r.kind==='schedule'?'Schedule updated':'Note added')}
+ else{logIt(`sent a ${r.kind==='schedule'?'schedule change':'note'} for ${r.stu} to the principal`);toast('Sent to the principal for review')}
+}
+function kioskReq(){const s=STU[Math.floor(Math.random()*STU.length)];
+ if(S.mtg.some(m=>m.stu===s&&openM(m)))return `${s} used the advising kiosk but already has an open request`;
+ const t=MTOPICS[Math.floor(Math.random()*3)];
+ S.mtg.unshift({id:Date.now(),stu:s,topic:t,detail:'Sent from the advising kiosk in the main hall.',pref:'After any session',mode:'In-game advising office',adv:'Any advisor',src:'In-game',st:'Requested',d:today()});
+ return `${s} requested an advising meeting at the in-game kiosk`}
+const SIMS=[
+ ()=>{const s=STU[Math.floor(Math.random()*STU.length)],c=secsOf(s)[Math.floor(Math.random()*NP)];S.att[s+'|'+c]='P';return `${s} checked in to ${c} in-game (marked present)`},
+ ()=>{const s=STU[Math.floor(Math.random()*STU.length)];S.refs.unshift({id:Date.now(),stu:s,by:'Mr. Hale',r:'Left class without permission',a:'Detention',d:today(),src:'In-game'});return `Mr. Hale gave ${s} a detention in-game (referral filed)`},
+ kioskReq,
+ ()=>'Session started on server "Main Campus" with 24 players'];
+
+document.addEventListener('click',e=>{
+ const j=e.target.closest('[data-jump]');if(j){e.preventDefault();document.getElementById(j.dataset.jump)?.scrollIntoView({behavior:'smooth',block:'center'});return}
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.calnav!==undefined){const cv=S.cv,n=+d.calnav;if(!n){const t=new Date();cv.y=t.getFullYear();cv.m=t.getMonth()}else{const t=new Date(cv.y,cv.m+n,1);cv.y=t.getFullYear();cv.m=t.getMonth()}render();return}
+ if(d.calview){S.cv.view=d.calview;render();return}
+ if(d.calcat){S.cv.off[d.calcat]=!S.cv.off[d.calcat];render();return}
+ if(d.ev){S.cv.open=+d.ev;render();$('.modal [data-evclose]')?.focus();return}
+ if(d.enf){S.enf=d.enf;rerender();return}
+ if(d.alertx){S.alerts.find(a=>a.id==d.alertx).done=true;rerender();return}
+ if(d.enacc){const a=S.en.find(x=>x.id==d.enacc);if(!seatsOpen(a.grade)){toast('This grade is full');return}
+  if(!enrollStudent(a)){toast(`${a.user} is already a student`);return}
+  a.st='Accepted';delete a.wl;renumberWL(a.grade);logIt(`accepted ${a.user} (${a.cname}) into ${a.grade}th grade`);
+  if(!seatsOpen(a.grade)&&poolOf(a.grade).length)raiseAlert(a.grade);rerender();toast(`${a.cname} enrolled`);return}
+ if(d.endec){const a=S.en.find(x=>x.id==d.endec);a.st='Declined';delete a.wl;renumberWL(a.grade);logIt(`declined ${a.user}'s enrollment form`);rerender();return}
+ if(d.bio){S.bioOpen=+d.bio;render();$('.modal [data-bioclose]')?.focus();return}
+ if(d.bioclose){S.bioOpen=null;render();return}
+ if(d.biosave){const p=S.staff[+d.biosave];p.bio=$('#mybio').value.trim().slice(0,BIOMAX);logIt('updated their directory bio');rerender();toast('Profile saved');return}
+ if(d.evclose){S.cv.open=null;render();return}
+ if(d.act==='menu'){const o=$('#hdr').classList.toggle('open');b.setAttribute('aria-expanded',o);return}
+ if(d.act==='dc'){$('#pick').hidden=false;return}
+ if(d.act==='who'){S.user=ACCTS.find(a=>a.id===$('#who').value);S.tab='overview';rerender();toast(`Signed in as ${S.user.name}`);return}
+ if(d.act==='logout'){S.user=null;rerender();return}
+ if(d.tab){S.tab=d.tab;rerender();return}
+ if(d.act==='sim'){const t=SIMS[Math.floor(Math.random()*SIMS.length)]();S.events.unshift({t,at:now()});rerender();toast('Game event received');return}
+ if(d.act==='key'){logIt('rotated the game API key');rerender();toast('New API key issued (demo)');return}
+ if(d.act==='allP'){const c=cur();roster(c).forEach(s=>S.att[s+'|'+c]='P');logIt(`marked all present in ${c}`);rerender();return}
+ if(d.att){const c=cur();S.att[d.att+'|'+c]=d.v;rerender();return}
+ if(d.act==='rsend'){const r=S.rp,text=buildReport();if(!text)return;
+  const to=r.to==='student'?discOf(r.stu):r.to==='custom'?r.custom.replace(/^@/,'').trim():S.staff[+r.to.split(':')[1]]?.disc;if(!to){toast('Enter a Discord username');return}
+  if(!S.rArm){S.rArm=true;rerender();return}
+  const title=RTYPES.find(([k])=>k===r.type)[1]+' · '+(['grades','discipline'].includes(r.type)&&r.scope!=='one'?scopeName(r.scope):r.stu);
+  S.rsent.unshift({t:title,to,by:S.user.name,d:today()+' '+now(),st:'Sent (demo)'});S.rArm=false;logIt(`sent "${title}" to @${to} on Discord`);rerender();toast(`Sent to @${to} (demo)`);return}
+ if(d.act==='rcopy'){const t=buildReport()||'';navigator.clipboard?.writeText(t).then(()=>toast('Copied. Paste it into Discord.'),()=>toast('Copy was blocked by the browser'));return}
+ if('fs' in d){S.fs=d.fs||null;S.fview='overview';S.ctArm=false;if(d.fs){S.tab='files';logIt(`opened ${d.fs}'s student file`)}rerender();scrollTo(0,0);return}
+ if(d.fview){S.fview=d.fview;rerender();return}
+ if(d.act==='copytr'){const t=$('#transcript')?.innerText||'';navigator.clipboard?.writeText(t).then(()=>toast('Transcript copied'),()=>toast('Copy was blocked by the browser'));return}
+ if(d.jstep){jGo(+d.jstep);return}
+ if(d.af){S.af=d.af;rerender();return}
+ if(d.app){const a=S.apps.find(x=>x.id==d.app);a.st=d.st;a.by=S.user.name;a.fb=($('#fb-'+a.id)?.value||'').trim();if(d.st==='Accepted')S.staff.push({n:a.rp||a.name,disc:a.disc,rid:a.rid||'',bio:'',rank:(POS.find(p=>p.n===a.role)||{id:'instructor'}).id});logIt(`${d.st.toLowerCase()} ${a.rp||a.name}'s application for ${a.role}`);rerender();toast(`Application ${d.st.toLowerCase()}`);return}
+ if(d.delref){S.refs=S.refs.filter(r=>r.id!=d.delref);logIt('removed a referral');rerender();return}
+ if(d.rv){const r=S.rv.find(x=>x.id==d.rv);decide(r,d.st,($('#rc-'+r.id)?.value||'').trim());rerender();toast(`${r.kind==='schedule'?'Schedule change':'Note'} ${d.st.toLowerCase()}`);return}
+ if(d.mf){S.mf=d.mf;rerender();return}
+ if(d.act==='simm'){S.events.unshift({t:kioskReq(),at:now()});rerender();toast('In-game request received');return}
+ if(d.mcancel){const m=S.mtg.find(x=>x.id==d.mcancel);m.st='Cancelled';if(S.user.rank!=='student'){m.by=S.user.name;logIt(`cancelled ${m.stu}'s advising meeting`)}rerender();toast('Meeting cancelled');return}
+ if(d.mdecline){const m=S.mtg.find(x=>x.id==d.mdecline),f=b.closest('form');m.st='Declined';m.by=S.user.name;m.reply=f.querySelectorAll('input')[1].value.trim();logIt(`declined ${m.stu}'s advising request`);rerender();toast('Request declined');return}
+ if(d.pos){S.open[d.pos]=!S.open[d.pos];logIt(`marked ${RANKS[d.pos].n} as ${S.open[d.pos]?'open':'closed'}`);rerender();toast(`${RANKS[d.pos].n}: ${S.open[d.pos]?'open':'closed'}`);return}
+ if(d.allpos){POS.forEach(p=>S.open[p.id]=d.allpos==='1');logIt(`marked all positions ${d.allpos==='1'?'open':'closed'}`);rerender();return}
+ if(d.delev){S.cal=S.cal.filter(e=>e.id!=d.delev);logIt('removed a calendar event');rerender();return}
+ if(d.delnews){S.news.splice(+d.delnews,1);logIt('deleted an announcement');rerender();return}
+});
+document.addEventListener('change',e=>{
+ {const t=e.target;if(t.dataset?.rp){const k=t.dataset.rp;S.rp[k]=k==='ref'?+t.value:t.value;if(k==='type'||k==='stu'){S.rp.ref=null}if(['type','scope','stu'].includes(k))S.rp.to='student';S.rArm=false;rerender();return}}
+ const t=e.target,d=t.dataset;
+ if('cls' in d){S.cls=t.value;rerender()}
+ else if('stu' in d){S.stu=t.value;rerender()}
+ else if(d.grade){const c=cur();S.grades[d.grade][c]=Math.max(0,Math.min(100,+t.value||0));logIt(`set ${d.grade}'s ${c} grade to ${S.grades[d.grade][c]}%`);rerender()}
+ else if(d.ridedit){const p=S.staff[+d.ridedit],x=t.value.trim();if(x&&!/^\d{1,20}$/.test(x)){toast('A Roblox user ID is numbers only');t.value=p.rid||'';return}p.rid=x;logIt(`set ${p.n}'s Roblox user ID`);rerender();toast(x?'Roblox user ID saved':'Roblox user ID removed')}
+ else if(d.staff){const p=S.staff[+d.staff];p.rank=t.value;logIt(`moved ${p.n} to ${RANKS[t.value].n}`);rerender();toast('Position updated')}
+ else if(d.rmap){S.rolemap[+d.rmap].rank=t.value;logIt('updated Discord role mapping');save()}
+ else if(d.role){S.rolemap[+d.role].role=t.value;logIt('renamed a mapped Discord role');save()}
+});
+document.addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target,v=id=>$('#'+id).value.trim();
+ if(f.id==='termform'){if(!S.ctArm){S.ctArm=true;rerender();return}
+  const old=S.term;STU.forEach(x=>{const courses=curCourses(x).map(({c,g,h})=>({c,g,h})),r={P:0,T:0,A:0};Object.entries(S.att).forEach(([k,val])=>{if(k.startsWith(x+'|')&&r[val]!=null)r[val]++});(S.hist[x]??=[]).push({term:old,courses,att:r});S.grades[x]={}});
+  S.att={};S.term=v('t-next');S.ctArm=false;logIt(`closed ${old} and started ${S.term}`);rerender();toast(`${old} archived`)}
+ if(f.id==='apply'){const last=f.querySelector('section[data-jpage="4"]');if(last.hidden||!jCheck(last))return;
+  const rv=n=>radioVal(n)==='Other'?($('#'+n+'-other').value.trim()||'Other'):radioVal(n);
+  S.apps.unshift({id:Date.now(),rp:v('j-rp'),name:v('j-user'),rid:v('j-rid'),disc:v('j-disc'),did:v('j-did'),gender:rv('j-gender'),age15:radioVal('j-age'),tz:rv('j-tz'),start:v('j-start'),role:v('j-role'),exp:v('j-exp'),apart:v('j-apart'),avail:+radioVal('j-av'),ded:+radioVal('j-de'),sw:v('j-sw'),inq:v('j-inq'),st:'Pending',d:today()});
+  S.sent=true;render();$('#jsent')?.scrollIntoView({block:'center'});toast('Application submitted')}
+ if(f.id==='refform'){S.refs.unshift({id:Date.now(),stu:v('r-stu'),by:S.user.name,r:v('r-why'),a:v('r-act'),d:today(),src:'Portal'});logIt(`filed a referral for ${v('r-stu')}`);rerender();toast('Referral filed')}
+ if(f.id==='noteform'){submitRv({kind:'note',stu:S.stu||STU[0],text:v('nt')});rerender()}
+ if(f.id==='schedform'){const stu=STU.includes(S.stu)?S.stu:STU[0],p=+v('s-p'),to=v('s-to').replace(' (Honors)',''),from=S.sched[stu][p];
+  if(to===from){toast(`${stu} already has ${to} in period ${p+1}`);return}
+  if(S.rv.some(r=>r.stu===stu&&r.kind==='schedule'&&r.p===p&&r.st==='Pending')){toast(`Period ${p+1} already has a change waiting for review`);return}
+  submitRv({kind:'schedule',stu,p,from,to,why:v('s-why')});rerender()}
+ if(f.id==='enform'){const g=+v('en-grade'),el=v('en-el'),sessions=DAYS.filter(x=>$('#en-s-'+x).checked),rid=v('en-rid'),user=v('en-user');
+  if(sessions.length<2){toast('Pick at least two sessions');return}
+  if(!ELECTIVES.find(([e])=>e===el)[1].includes(g)){toast(`${el} is for 7th grade only`);return}
+  if(rid&&!/^\d{1,20}$/.test(rid)){toast('A Roblox user ID is numbers only');return}
+  if(STU.some(x=>x.toLowerCase()===user.toLowerCase())||S.en.some(a=>a.user.toLowerCase()===user.toLowerCase()&&['Pending','Lottery pool','Waitlisted'].includes(a.st))){toast('That Roblox account already has a form or is enrolled');return}
+  const full=!seatsOpen(g),a={id:Date.now(),user,disc:v('en-disc'),rid,cname:v('en-cname'),grade:g,elective:el,clubs:CLUBS.filter((c,i)=>$('#en-club'+i).checked),bg:v('en-bg'),sessions,heard:v('en-heard'),st:full?'Lottery pool':'Pending',d:today()};
+  S.en.unshift(a);if(full)raiseAlert(g);S.enSent={st:a.st,g,name:a.cname};render();$('#ensent')?.scrollIntoView({block:'center'});toast('Enrollment form submitted')}
+ if(f.dataset.capform){const g=+f.dataset.capform,n=+f.querySelector('input').value;if(n<enrolledIn(g)){toast(`The cap can't be below the ${enrolledIn(g)} students already enrolled`);return}
+  S.cap[g]=n;logIt(`set the ${g}th grade enrollment cap to ${n}`);if(!seatsOpen(g)&&poolOf(g).length)raiseAlert(g);rerender();toast('Enrollment cap saved')}
+ if(f.dataset.lotform){const g=+f.dataset.lotform,pool=poolOf(g),n=Math.min(pool.length,Math.max(1,+f.querySelector('input').value||1));
+  const order=shuffle(pool),raised=n>seatsOpen(g);if(raised)S.cap[g]=enrolledIn(g)+n;
+  const prevWL=S.en.filter(x=>x.st==='Waitlisted'&&x.grade===g).sort((p,q)=>p.wl-q.wl);
+  order.forEach((a,i)=>{if(i<n){enrollStudent(a);a.st='Accepted';a.lot=true}else{a.st='Waitlisted'}});
+  [...prevWL,...order.slice(n)].forEach((x,i)=>x.wl=i+1);
+  S.lots.unshift({id:Date.now(),g,n,order:order.map(a=>`${a.cname} (${a.user})`),by:S.user.name,d:today()});
+  S.alerts.filter(a=>a.g===g).forEach(a=>a.done=true);
+  logIt(`ran the ${g}th grade enrollment lottery: ${n} accepted, ${order.length-n} waitlisted${raised?` (cap raised to ${S.cap[g]})`:''}`);S.enf='All';rerender();toast(`Lottery complete: ${n} accepted`)}
+ if(f.id==='mform'){const s=S.user.name;if(S.mtg.some(m=>m.stu===s&&openM(m))){toast('You already have an open request');return}
+  S.mtg.unshift({id:Date.now(),stu:s,topic:v('m-topic'),detail:v('m-detail'),pref:v('m-pref'),mode:v('m-mode'),adv:v('m-adv'),src:'Website',st:'Requested',d:today()});rerender();toast('Meeting requested')}
+ if(f.dataset.msched){const m=S.mtg.find(x=>x.id==f.dataset.msched),[when,msg]=[...f.querySelectorAll('input')].map(x=>x.value.trim());
+  Object.assign(m,{st:'Scheduled',when,where:f.querySelector('select').value,reply:msg,by:S.user.name});logIt(`scheduled an advising meeting with ${m.stu}`);S.events.unshift({t:`In-game notice queued for ${m.stu}: advising meeting ${fmtW(when)}`,at:now()});rerender();toast('Meeting scheduled')}
+ if(f.dataset.mdone){const m=S.mtg.find(x=>x.id==f.dataset.mdone),sum=f.querySelector('input').value.trim();m.st='Completed';m.by=m.by||S.user.name;logIt(`completed an advising meeting with ${m.stu}`);
+  if(sum){S.stu=m.stu;submitRv({kind:'note',stu:m.stu,text:'Advising meeting: '+sum})}rerender();if(!sum)toast('Meeting completed')}
+ if(f.id==='hform'){S.health.unshift({id:Date.now(),stu:v('h-stu'),c:v('h-c'),a:v('h-a'),by:S.user.name,d:today()});logIt(`logged a nurse visit for ${v('h-stu')}`);rerender();toast('Visit logged')}
+ if(f.id==='evform'){const d=v('e-d'),e2=v('e-e');if(e2&&e2<d){toast('End date is before the start date');return}S.cal.push({id:Date.now(),d,e:e2&&e2!==d?e2:'',t:v('e-t'),cat:v('e-cat'),time:v('e-time'),where:v('e-where'),desc:v('e-desc')});logIt(`added "${v('e-t')}" to the calendar`);rerender();toast('Added to the calendar')}
+ if(f.id==='newsform'){S.news.unshift({t:v('n-t'),b:v('n-b'),d:today()});logIt('posted an announcement');rerender();toast('Published to News')}
+});
+addEventListener('keydown',e=>{if(e.key!=='Escape'||!S)return;if(S.cv?.open){S.cv.open=null;render()}else if(S.bioOpen!=null){S.bioOpen=null;render()}});
+addEventListener('input',e=>{const t=e.target;if(t.id==='fsearch'){const q=t.value.toLowerCase();document.querySelectorAll('.flist [data-fs]').forEach(b=>b.hidden=!b.dataset.fs.toLowerCase().includes(q))}if(t.dataset?.sent){const n=sentN(t.value),c=$('#'+t.id+'-n');if(c)c.textContent=`At least three sentences · ${n} so far`;if(n>=3)t.setCustomValidity('')}if(e.target.id==='mybio'){const c=$('#biocount');if(c)c.textContent=e.target.value.length+'/'+BIOMAX}});
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+
+/* ---------- LIVE SITE: data loading and server actions ---------- */
+const fmtTS=iso=>iso?new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
+async function api(path,body){
+ const r=await fetch(path,{method:body?'POST':'GET',headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin'});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(j.error||'Something went wrong. Please try again.');
+ return j}
+function baseState(){return{user:null,tab:'overview',news:[],cal:[],staff:[],open:{},cap:{6:30,7:30},enrolled:{6:0,7:0},pool:{6:0,7:0},en:[],apps:[],alerts:[],lots:[],log:[],tools:{},mine:{enroll:[],jobs:[]},roleMap:{},term:'',cv:null,enSent:null,sent:false,loaded:false}}
+async function reload(){
+ const p=await api('/api/public');
+ S.user=p.user?{...p.user,disc:p.user.username}:null;
+ S.news=p.news.map(n=>({id:n.id,t:n.title,b:n.body,d:fmtTS(n.created_at)}));
+ S.cal=p.events.map(e=>({id:e.id,d:e.start_date,e:e.end_date||'',t:e.title,cat:e.category,time:e.time||'',where:e.place||'',desc:e.description||''}));
+ S.staff=p.staff.map(x=>({id:x.id,n:x.name,disc:x.disc,rank:x.rank,bio:x.bio,rid:x.rid}));
+ Object.assign(S,{open:p.open,cap:p.caps,enrolled:p.enrolled,pool:p.pool,term:p.term,loaded:true});
+ if(S.user?.staff){
+  const b=await api('/api/staff?a=bootstrap');S.tools=b.tools;
+  S.en=(b.enroll||[]).map(x=>({id:x.id,user:x.roblox_user,disc:x.discord_user,rid:x.roblox_id,cname:x.character,grade:x.grade,elective:x.elective,clubs:x.clubs||[],bg:x.background,sessions:x.sessions||[],heard:x.heard,st:x.status,wl:x.waitlist,lot:x.via_lottery,d:fmtTS(x.created_at)}));
+  S.lots=(b.lotteries||[]).map(l=>({id:l.id,g:l.grade,n:l.seats,order:l.drawn,by:l.run_by,d:fmtTS(l.created_at)}));
+  S.alerts=(b.alerts||[]).map(a=>({id:a.id,g:a.grade,d:fmtTS(a.created_at),done:a.done}));
+  S.apps=(b.apps||[]).map(a=>({id:a.id,rp:a.rp_name,name:a.roblox_user,rid:a.roblox_id,disc:a.discord_user,did:a.discord_given_id,gender:a.gender,age15:a.age15,tz:a.timezone,start:a.start_date,role:a.position,exp:a.experience,apart:a.apart,avail:a.availability,ded:a.dedication,sw:a.strengths,inq:a.hr_questions,st:a.status,fb:a.feedback,by:a.decided_by,d:fmtTS(a.created_at)}));
+  S.log=(b.log||[]).map(l=>({t:`${l.actor}: ${l.action}`,at:fmtTS(l.created_at)}));
+  S.roleMap=b.roleMap||{};
+ }else{S.tools={};S.en=[];S.apps=[];S.alerts=[];S.lots=[];S.log=[]}
+ if(S.user)S.mine=await api('/api/submit?a=mine').catch(()=>({enroll:[],jobs:[]}));
+}
+async function act(path,body,msg){
+ try{await api(path,body);await reload();render();if(msg)toast(msg);return true}
+ catch(e){toast(e.message);return false}}
+const signInBox=what=>`<div class="notice" style="margin:14px 0"><b>Sign in with Discord to ${what}.</b> We use your Discord account so the school can contact you about your form.<div style="margin-top:10px"><a class="btn" href="/api/auth?a=login" data-login="1">Sign in with Discord</a></div></div>`;
+
+/* Clicks that talk to the server run first and stop the prototype's local handlers. */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;let h=null;
+ if(d.login!==undefined)h=()=>{try{sessionStorage.setItem('sl_return',location.hash)}catch(x){}location.href='/api/auth?a=login'};
+ else if(d.act==='dc')h=()=>{location.href='/api/auth?a=login'};
+ else if(d.act==='logout')h=()=>{location.href='/api/auth?a=logout'};
+ else if(d.pos)h=()=>act('/api/staff?a=pos.set',{id:d.pos,open:!S.open[d.pos]},'Saved');
+ else if(d.allpos)h=()=>act('/api/staff?a=pos.set',{id:'*',open:d.allpos==='1'},'Saved');
+ else if(d.delev)h=()=>act('/api/staff?a=event.del',{id:+d.delev},'Event removed');
+ else if(d.delnews)h=()=>act('/api/staff?a=news.del',{id:+d.delnews},'Announcement deleted');
+ else if(d.enacc)h=()=>act('/api/staff?a=enroll.decide',{id:+d.enacc,decision:'Accepted'},'Student enrolled');
+ else if(d.endec)h=()=>act('/api/staff?a=enroll.decide',{id:+d.endec,decision:'Declined'},'Form declined');
+ else if(d.alertx)h=()=>act('/api/staff?a=alert.dismiss',{id:+d.alertx});
+ else if(d.app)h=()=>act('/api/staff?a=job.decide',{id:+d.app,decision:d.st,feedback:($('#fb-'+d.app)?.value||'').trim()},`Application ${d.st.toLowerCase()}`);
+ else if(d.roleadd)h=()=>$('#rolerows').insertAdjacentHTML('beforeend',roleRow('','student'));
+ else if(d.roledel)h=()=>b.closest('.rrow').remove();
+ if(h){e.preventDefault();e.stopImmediatePropagation();h()}
+},true);
+
+document.addEventListener('submit',async e=>{
+ const f=e.target,v=id=>($('#'+id)?.value||'').trim();
+ const map={newsform:1,evform:1,enform:1,apply:1,profform:1,rolesform:1};
+ if(!map[f.id]&&!f.dataset.capform&&!f.dataset.lotform)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ const btn=f.querySelector('button[type=submit],button:not([type])');if(btn)btn.disabled=true;
+ try{
+ if(f.id==='newsform')await act('/api/staff?a=news.add',{title:v('n-t'),body:v('n-b')},'Published to News');
+ else if(f.id==='evform')await act('/api/staff?a=event.add',{title:v('e-t'),category:v('e-cat'),start_date:v('e-d'),end_date:v('e-e'),time:v('e-time'),place:v('e-where'),description:v('e-desc')},'Added to the calendar');
+ else if(f.dataset.capform)await act('/api/staff?a=cap.set',{grade:+f.dataset.capform,cap:+f.querySelector('input').value},'Enrollment cap saved');
+ else if(f.dataset.lotform)await act('/api/staff?a=lottery.run',{grade:+f.dataset.lotform,seats:+f.querySelector('input').value},'Lottery complete');
+ else if(f.id==='profform'){if(await act('/api/submit?a=profile',{display_name:v('p-name'),roblox_id:v('p-rid'),bio:v('p-bio')},'Profile saved'))HS_CLEAR()}
+ else if(f.id==='rolesform'){const m={};f.querySelectorAll('.rrow').forEach(r=>{const id=r.querySelector('input').value.trim();if(id)m[id]=r.querySelector('select').value});await act('/api/staff?a=roles.set',{map:m},'Roles saved. They apply the next time each person signs in.')}
+ else if(f.id==='enform'){
+  const g=+v('en-grade'),sessions=DAYS.filter(x=>$('#en-s-'+x).checked);
+  if(sessions.length<2){toast('Pick at least two sessions');return}
+  if(!f.reportValidity())return;
+  try{const r=await api('/api/submit?a=enroll',{roblox_user:v('en-user'),roblox_id:v('en-rid'),character:v('en-cname'),grade:g,elective:v('en-el'),clubs:CLUBS.filter((c,i)=>$('#en-club'+i).checked),sessions,background:v('en-bg'),heard:v('en-heard'),agree1:$('#en-a1').checked,agree2:$('#en-a2').checked,agree3:$('#en-a3').checked});
+   S.enSent={st:r.status,g:r.grade,name:r.character};await reload();render();$('#ensent')?.scrollIntoView({block:'center'});toast('Enrollment form submitted')}catch(x){toast(x.message)}}
+ else if(f.id==='apply'){
+  const last=f.querySelector('section[data-jpage="4"]');if(last.hidden||!jCheck(last))return;
+  const rv=n=>radioVal(n)==='Other'?($('#'+n+'-other').value.trim()||'Other'):radioVal(n);
+  try{await api('/api/submit?a=apply',{rp_name:v('j-rp'),roblox_user:v('j-user'),roblox_id:v('j-rid'),discord_given_id:v('j-did'),gender:rv('j-gender'),age15:radioVal('j-age'),timezone:rv('j-tz'),start_date:v('j-start'),position:v('j-role'),experience:v('j-exp'),apart:v('j-apart'),availability:+radioVal('j-av'),dedication:+radioVal('j-de'),strengths:v('j-sw'),hr_questions:v('j-inq'),ack1:radioVal('j-ack1'),ack2:radioVal('j-ack2')});
+   S.sent=true;await reload();render();$('#jsent')?.scrollIntoView({block:'center'});toast('Application submitted')}catch(x){toast(x.message)}}
+ }finally{if(btn&&document.body.contains(btn))btn.disabled=false}
+},true);
+
+const HS_CLEAR=()=>{for(const k in HS)delete HS[k]};
+async function boot(){
+ $('#nav').innerHTML=navHTML(MENU);$('#util').innerHTML=navHTML(UTIL);
+ S=baseState();render();
+ try{await reload()}catch(e){toast('Could not load the latest school data. Please refresh.')}
+ const q=new URLSearchParams(location.search).get('login');
+ if(q){history.replaceState(null,'',location.pathname+location.hash);toast(q==='notmember'?'Join the Laine ISD Discord server first, then sign in again.':'Discord sign-in did not finish. Please try again.')}
+ let ret=null;try{ret=sessionStorage.getItem('sl_return');sessionStorage.removeItem('sl_return')}catch(x){}
+ if(ret&&S.user&&ret!==location.hash){location.hash=ret;return}
+ render();
+}
+boot();
+
+}
+</script>
+</body>
+</html>

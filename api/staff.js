@@ -1,0 +1,182 @@
+// Staff tools. GET /api/staff?a=bootstrap returns everything this staff member may see.
+// POST /api/staff?a=<action> performs one action after checking the member's position.
+
+import { json, query, readBody, handler, checkOrigin, HttpError, str, oneOf, int } from '../lib/http.js';
+import { list, get, insert, update, remove, setting, setSetting, audit } from '../lib/db.js';
+import { requireUser } from '../lib/session.js';
+import { may, isStaffRank, POSITIONS, RANKS } from '../lib/ranks.js';
+import { caps, enrolledCounts, seatsOpen, raiseAlert, renumberWaitlist, enrollFromApp, shuffle } from '../lib/enroll.js';
+
+const CATS = ['School Events', 'Athletics', 'Administrative', 'Terms & Grading', 'Holidays & Breaks', 'District', 'Staff Schedule', 'note'];
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function need(me, tool) {
+  if (!may(me, tool)) throw new HttpError(403, 'Your position does not have access to this tool.');
+}
+
+export default handler(async (req, res) => {
+  const { a } = query(req);
+  const me = await requireUser(req);
+  if (!isStaffRank(me.rank)) throw new HttpError(403, 'Staff only.');
+  const who = me.display_name || me.global_name || me.username;
+
+  if (req.method === 'GET' && a === 'bootstrap') {
+    const out = { tools: Object.fromEntries(['announce', 'events', 'positions', 'enroll', 'apps', 'staff', 'log', 'roles'].map(t => [t, may(me, t)])) };
+    if (may(me, 'enroll')) {
+      [out.enroll, out.lotteries, out.alerts, out.students] = await Promise.all([
+        list('enroll_apps', { order: 'created_at.desc' }), list('lotteries', { order: 'created_at.desc' }),
+        list('alerts', { where: { done: false } }), list('students', { order: 'enrolled_at.desc' }),
+      ]);
+    }
+    if (may(me, 'apps')) out.apps = await list('job_apps', { order: 'created_at.desc' });
+    if (may(me, 'log')) out.log = await list('audit_log', { order: 'created_at.desc', limit: 200 });
+    if (may(me, 'roles')) out.roleMap = await setting('role_map', {});
+    return json(res, 200, out);
+  }
+
+  if (req.method !== 'POST') throw new HttpError(405, 'Method not allowed');
+  checkOrigin(req);
+  const b = await readBody(req);
+  const done = (extra = {}) => json(res, 200, { ok: true, ...extra });
+
+  switch (a) {
+    /* ---- Announcements ---- */
+    case 'news.add': {
+      need(me, 'announce');
+      const title = str(b.title, { min: 3, max: 120, field: 'Title' });
+      await insert('announcements', { title, body: str(b.body, { min: 3, max: 2000, field: 'Message' }), author: who });
+      await audit(who, `posted the announcement "${title}"`);
+      return done();
+    }
+    case 'news.del': {
+      need(me, 'announce');
+      const n = await get('announcements', { id: b.id });
+      await remove('announcements', { id: b.id });
+      await audit(who, `deleted the announcement "${n?.title || b.id}"`);
+      return done();
+    }
+
+    /* ---- Calendar ---- */
+    case 'event.add': {
+      need(me, 'events');
+      const start = str(b.start_date, { min: 10, max: 10, field: 'Start date' });
+      const end = str(b.end_date, { max: 10 });
+      if (!DATE.test(start) || (end && !DATE.test(end))) throw new HttpError(400, 'Dates are not valid.');
+      if (end && end < start) throw new HttpError(400, 'The end date is before the start date.');
+      const title = str(b.title, { min: 2, max: 80, field: 'Title' });
+      await insert('events', {
+        start_date: start, end_date: end && end !== start ? end : null, title, category: oneOf(b.category, CATS, 'Category'),
+        time: str(b.time, { max: 30 }), place: str(b.place, { max: 60 }), description: str(b.description, { max: 300 }), created_by: who,
+      });
+      await audit(who, `added "${title}" to the calendar`);
+      return done();
+    }
+    case 'event.del': {
+      need(me, 'events');
+      const ev = await get('events', { id: b.id });
+      await remove('events', { id: b.id });
+      await audit(who, `removed "${ev?.title || b.id}" from the calendar`);
+      return done();
+    }
+
+    /* ---- Open positions ---- */
+    case 'pos.set': {
+      need(me, 'positions');
+      const open = await setting('open_positions', {});
+      const ids = b.id === '*' ? Object.keys(POSITIONS) : [oneOf(b.id, Object.keys(POSITIONS), 'Position')];
+      for (const id of ids) open[id] = !!b.open;
+      await setSetting('open_positions', open);
+      await audit(who, b.id === '*' ? `marked all positions ${b.open ? 'open' : 'closed'}` : `marked ${POSITIONS[b.id].n} as ${b.open ? 'open' : 'closed'}`);
+      return done();
+    }
+
+    /* ---- Enrollment ---- */
+    case 'cap.set': {
+      need(me, 'enroll');
+      const grade = int(b.grade, { min: 6, max: 7, field: 'Grade' });
+      const n = int(b.cap, { min: 0, max: 500, field: 'Cap' });
+      const enrolled = (await enrolledCounts())[grade];
+      if (n < enrolled) throw new HttpError(400, `The cap can't be below the ${enrolled} students already enrolled.`);
+      await setSetting('enroll_caps', { ...(await caps()), [grade]: n });
+      await audit(who, `set the ${grade}th grade enrollment cap to ${n}`);
+      if ((await seatsOpen(grade)) === 0 && (await list('enroll_apps', { where: { grade, status: 'Lottery pool' } })).length) await raiseAlert(grade);
+      return done();
+    }
+    case 'enroll.decide': {
+      need(me, 'enroll');
+      const app = await get('enroll_apps', { id: b.id });
+      if (!app || !['Pending', 'Waitlisted'].includes(app.status)) throw new HttpError(400, 'This form can no longer be changed.');
+      if (b.decision === 'Accepted') {
+        if ((await seatsOpen(app.grade)) === 0) throw new HttpError(400, 'This grade is full. Raise the cap or use the lottery.');
+        if (await get('students', { roblox_user: app.roblox_user })) throw new HttpError(409, `${app.roblox_user} is already enrolled.`);
+        await enrollFromApp(app);
+        await update('enroll_apps', { id: app.id }, { status: 'Accepted', waitlist: null, decided_by: who });
+        await audit(who, `accepted ${app.roblox_user} (${app.character}) into ${app.grade}th grade`);
+        if ((await seatsOpen(app.grade)) === 0 && (await list('enroll_apps', { where: { grade: app.grade, status: 'Lottery pool' } })).length) await raiseAlert(app.grade);
+      } else {
+        await update('enroll_apps', { id: app.id }, { status: 'Declined', waitlist: null, decided_by: who });
+        await audit(who, `declined ${app.roblox_user}'s enrollment form`);
+      }
+      await renumberWaitlist(app.grade);
+      return done();
+    }
+    case 'lottery.run': {
+      need(me, 'enroll');
+      const grade = int(b.grade, { min: 6, max: 7, field: 'Grade' });
+      const pool = await list('enroll_apps', { where: { grade, status: 'Lottery pool' } });
+      if (!pool.length) throw new HttpError(400, 'The lottery pool is empty.');
+      const n = Math.min(pool.length, int(b.seats, { min: 1, max: 500, field: 'Seats' }));
+      const open = await seatsOpen(grade);
+      if (n > open) {
+        const c = await caps();
+        await setSetting('enroll_caps', { ...c, [grade]: (await enrolledCounts())[grade] + n });
+      }
+      const order = shuffle(pool);
+      const prevWL = await list('enroll_apps', { where: { grade, status: 'Waitlisted' }, order: 'waitlist.asc' });
+      let wl = prevWL.length;
+      for (let i = 0; i < order.length; i++) {
+        const app = order[i];
+        if (i < n) {
+          if (!(await get('students', { roblox_user: app.roblox_user }))) await enrollFromApp(app);
+          await update('enroll_apps', { id: app.id }, { status: 'Accepted', via_lottery: true, decided_by: `${who} (lottery)` });
+        } else {
+          await update('enroll_apps', { id: app.id }, { status: 'Waitlisted', waitlist: ++wl });
+        }
+      }
+      await insert('lotteries', { grade, seats: n, drawn: order.map(x => `${x.character} (${x.roblox_user})`), run_by: who });
+      await update('alerts', { grade, done: false }, { done: true });
+      await audit(who, `ran the ${grade}th grade enrollment lottery: ${n} accepted, ${order.length - n} waitlisted${n > open ? ' (cap raised to fit)' : ''}`);
+      return done();
+    }
+    case 'alert.dismiss': {
+      need(me, 'enroll');
+      await update('alerts', { id: b.id }, { done: true });
+      return done();
+    }
+
+    /* ---- Job applications ---- */
+    case 'job.decide': {
+      need(me, 'apps');
+      const app = await get('job_apps', { id: b.id });
+      if (!app || app.status !== 'Pending') throw new HttpError(400, 'This application was already decided.');
+      const decision = oneOf(b.decision, ['Accepted', 'Denied'], 'Decision');
+      await update('job_apps', { id: app.id }, { status: decision, feedback: str(b.feedback, { max: 1000 }) || null, decided_by: who });
+      await audit(who, `${decision.toLowerCase()} ${app.rp_name}'s application for ${app.position}`);
+      return done();
+    }
+
+    /* ---- Owner: Discord role → position map ---- */
+    case 'roles.set': {
+      need(me, 'roles');
+      const map = {};
+      for (const [roleId, rank] of Object.entries(b.map || {})) {
+        if (!/^\d{15,20}$/.test(roleId)) throw new HttpError(400, `"${roleId}" is not a Discord role ID.`);
+        map[roleId] = oneOf(rank, Object.keys(RANKS).filter(r => r !== 'visitor'), 'Position');
+      }
+      await setSetting('role_map', map);
+      await audit(who, 'updated the Discord role → position map');
+      return done();
+    }
+  }
+  throw new HttpError(404, 'Unknown action');
+});
