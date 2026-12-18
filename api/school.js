@@ -265,7 +265,8 @@ export default handler(async (req, res) => {
         const to = oneOf(b.to_course, Object.keys(COURSES), 'Course');
         if (!COURSES[to].g.includes(st.grade)) throw new HttpError(400, `${to} isn't offered for ${st.grade}th grade.`);
         const sched = scheduleOf(st);
-        if (sched[p - 1] === to) throw new HttpError(400, `${st.roblox_user} already has ${to} in period ${p}.`);
+        const at = sched.indexOf(to);
+        if (at >= 0) throw new HttpError(400, `${st.roblox_user} already has ${to} in period ${at + 1}.`);
         if ((await list('reviews', { where: { student_id: st.id, kind: 'schedule', period: p, status: 'Pending' } })).length)
           throw new HttpError(409, `Period ${p} already has a change waiting for review.`);
         Object.assign(row, { period: p, from_course: sched[p - 1], to_course: to, reason: str(b.reason, { min: 3, max: 300, field: 'Reason' }) });
@@ -279,6 +280,10 @@ export default handler(async (req, res) => {
       need(me, 'review');
       const r = await get('reviews', { id: b.id });
       if (!r || r.status !== 'Pending') throw new HttpError(400, 'This item was already decided.');
+      if (r.kind === 'schedule' && b.decision === 'Approved') {
+        const st = await studentById(r.student_id), at = scheduleOf(st).indexOf(r.to_course);
+        if (at >= 0 && at !== r.period - 1) throw new HttpError(409, `${st.roblox_user} already has ${r.to_course} in period ${at + 1}. Deny this change, or change period ${at + 1} first.`);
+      }
       await decideReview(r, oneOf(b.decision, ['Approved', 'Denied'], 'Decision'), str(b.comment, { max: 300 }), who);
       return done();
     }

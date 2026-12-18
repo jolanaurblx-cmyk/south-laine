@@ -179,6 +179,18 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .feed div{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 .feed small{color:var(--mute);display:block}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sl{display:grid;gap:6px;margin-top:6px}
+.sl-row{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:var(--panel)}
+.sl-row.on{outline:2px solid var(--sage);background:var(--sage-l)}
+.sl-p{font:700 13px Montserrat,sans-serif;color:var(--sage-d);text-align:center;background:var(--bg);border-radius:8px;padding:6px 0}
+.sl-c{min-width:0}.sl-c b{display:block;font-weight:600}.sl-c small{color:var(--mute)}
+.sl-pend{display:block;font-size:12px;color:var(--warn);font-weight:600;margin-top:2px}
+.sl-btn{padding:6px 12px;font-size:13px}
+.sl-form{grid-column:1/-1;display:grid;grid-template-columns:1fr;gap:8px;padding-top:6px}
+.sl-form .row{gap:8px}
+.sl-hist{margin-top:14px}.sl-hist summary{cursor:pointer;color:var(--mute);font-size:14px}
+.sl-hist div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.sl-hist small{color:var(--mute)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:22px}
 .kpis div{background:var(--panel);border-radius:10px;padding:14px}
 .kpis b{display:block;font:700 32px Montserrat,sans-serif}
@@ -1385,19 +1397,21 @@ records(){
  ${may('files')?`<div style="float:right"><button class="ghost" data-fs="${esc(STU.includes(S.stu)?S.stu:STU[0])}">Open Student File</button></div>`:''}<label style="max-width:320px">Student<select data-stu>${STU.map(x=>`<option ${x===s?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
  <div class="kpis" style="margin-top:16px"><div>Grade Level<b>${GL[STU.indexOf(s)]}th</b></div><div>Average<b>${avg(s)}%</b></div><div>Referrals<b>${S.refs.filter(r=>r.stu===s).length}</b></div><div>Pending Reviews<b>${items.filter(r=>r.st==='Pending').length}</b></div></div>
  <div class="split">
- <div class="card"><h3>Schedule</h3><table><thead><tr><th>Period</th><th>Class</th><th>Teacher</th></tr></thead><tbody>
-  ${S.sched[s].map((c,i)=>`<tr><td>${i+1}</td><td>${cName(c)} ${pendP.has(i)?'<span class="tag st-Pending">Change pending</span>':''}</td><td>${esc(teacherOf(c))}</td></tr>`).join('')}</tbody></table>
-  <form id="schedform" style="display:grid;gap:10px;margin-top:14px">
-   <div class="row"><label style="flex:1 1 110px">Period<select id="s-p">${Array.from({length:NP},(_,i)=>i+1).map(n=>`<option value="${n-1}">Period ${n}</option>`).join('')}</select></label>
-   <label style="flex:2 1 160px">Change To<select id="s-to">${forGrade(GL[STU.indexOf(s)]).map(c=>`<option>${esc(c)}${CATALOG[c].h?' (Honors)':''}</option>`).join('')}</select></label></div>
-   <label>Reason<input id="s-why" required placeholder="Why this change is needed"></label>
-   <div><button type="submit">${direct?'Change Schedule':'Send to Principal'}</button></div></form></div>
+ <div class="card"><h3 style="margin-bottom:2px">Schedule</h3>${(()=>{S.chgOpts=forGrade(GL[STU.indexOf(s)]).filter(x=>!S.sched[s].includes(x));return ''})()}<p class="demo" style="margin:0">${!S.chgOpts.length?'This student already takes every class offered for their grade, so there is nothing to switch to.':direct?'Changes take effect right away.':'Changes go to the Principal for approval.'}</p>
+  <div class="sl">${S.sched[s].map((c,i)=>{const pend=items.find(r=>r.kind==='schedule'&&r.st==='Pending'&&r.p===i),open=S.chg===i&&!pend;
+   return `<div class="sl-row${open?' on':''}"><span class="sl-p">P${i+1}</span><span class="sl-c"><b>${cName(c)}</b><small>${esc(teacherOf(c))}</small>${pend?`<span class="sl-pend">→ ${esc(pend.to)} · waiting for approval</span>`:''}</span>
+    ${pend||open||!S.chgOpts.length?'':`<button type="button" class="ghost sl-btn" data-chg="${i}">Change</button>`}
+    ${open?`<form id="schedform" class="sl-form"><input type="hidden" id="s-p" value="${i}">
+     <select id="s-to" aria-label="New class for period ${i+1}">${S.chgOpts.map(x=>`<option value="${esc(x)}">${esc(x)}${CATALOG[x].h?' (Honors)':''}</option>`).join('')}</select>
+     <input id="s-why" required maxlength="300" placeholder="Reason for the change" aria-label="Reason">
+     <div class="row"><button type="submit">${direct?'Save Change':'Send for Approval'}</button><button type="button" class="ghost" data-chgx="1">Cancel</button></div></form>`:''}</div>`}).join('')}</div>
+  ${(()=>{const h=items.filter(r=>r.kind==='schedule');return h.length?`<details class="sl-hist"><summary>Change history (${h.length})</summary>${h.map(r=>`<div><span>P${r.p+1}: ${esc(r.from)} → <b>${esc(r.to)}</b><br><small>${esc(r.d)} · ${esc(r.by)}${r.rc?` · “${esc(r.rc)}”`:''}</small></span><span class="tag st-${r.st}" style="align-self:start;white-space:nowrap;flex-shrink:0">${r.st}</span></div>`).join('')}</details>`:''})()}
+ </div>
  <div class="card"><h3>Notes</h3>
   <form id="noteform" style="display:grid;gap:10px"><label>New Note<textarea id="nt" rows="3" required placeholder="Meeting summary, concern, plan…"></textarea></label><div><button type="submit">${direct?'Add Note':'Send to Principal'}</button></div></form>
   ${items.filter(r=>r.kind==='note').map(r=>`<div class="note"><div class="row" style="justify-content:space-between"><b>${esc(r.by)}</b>${tagSt(r)}</div><p>${esc(r.text)}</p><small class="demo">${esc(r.d)}${r.rev?` · ${esc(r.st.toLowerCase())} by ${esc(r.rev)}`:''}${r.rc?` · “${esc(r.rc)}”`:''}</small></div>`).join('')||'<p class="demo">No notes yet.</p>'}</div>
  </div>
- <h3 style="margin-top:24px">Schedule Change History</h3>
- ${(()=>{const h=items.filter(r=>r.kind==='schedule');return h.length?`<table><thead><tr><th>Date</th><th>Change</th><th>Requested By</th><th>Status</th><th>Principal Comment</th></tr></thead><tbody>${h.map(r=>`<tr><td>${esc(r.d)}</td><td>P${r.p+1}: ${esc(r.from)} → ${esc(r.to)}</td><td>${esc(r.by)}</td><td>${tagSt(r)}</td><td>${esc(r.rc||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="demo">No schedule changes yet.</p>'})()}`},
+ `},
 
 review(){
  const p=S.rv.filter(r=>r.st==='Pending'),done=S.rv.filter(r=>r.st!=='Pending').slice(0,10);
@@ -1640,6 +1654,10 @@ document.addEventListener('click',e=>{
  else if(d.tdel)h=async()=>{const t=termAt(d.tdel);if(S.tdelArm!==t){S.tdelArm=t;rerender();return}S.tdelArm=null;b.disabled=true;await act('/api/school?a=term.del',{term:t},'Term removed')};
  if(h){e.preventDefault();e.stopImmediatePropagation();h()}
 },true);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.chg!==undefined){e.preventDefault();e.stopImmediatePropagation();S.chg=+b.dataset.chg;rerender();$('#s-to')?.focus()}
+ else if(b.dataset.chgx){e.preventDefault();e.stopImmediatePropagation();S.chg=null;rerender()}},true);
+document.addEventListener('change',e=>{if(e.target.dataset?.stu!==undefined)S.chg=null},true);
 document.addEventListener('submit',async e=>{
  const f=e.target;if(!f.dataset.mform&&!f.dataset.tform)return;
  e.preventDefault();e.stopImmediatePropagation();const v=n=>(f.elements[n]?.value||'').trim();
@@ -1903,7 +1921,7 @@ document.addEventListener('submit',async e=>{
  e.preventDefault();e.stopImmediatePropagation();
  if(f.id==='refform')await act('/api/school?a=ref.add',{student_id:S.sid[v('r-stu')],reason:v('r-why'),action:v('r-act')},'Referral filed');
  else if(f.id==='noteform')await act('/api/school?a=rv.add',{kind:'note',student_id:S.sid[curStu()],text:v('nt')},IS('principal','owner')?'Note added':'Sent to the Principal for review');
- else if(f.id==='schedform')await act('/api/school?a=rv.add',{kind:'schedule',student_id:S.sid[curStu()],period:+v('s-p')+1,to_course:v('s-to').replace(' (Honors)',''),reason:v('s-why')},IS('principal','owner')?'Schedule updated':'Sent to the Principal for review');
+ else if(f.id==='schedform'){const chg=S.chg;S.chg=null;if(!await act('/api/school?a=rv.add',{kind:'schedule',student_id:S.sid[curStu()],period:+v('s-p')+1,to_course:v('s-to').replace(' (Honors)',''),reason:v('s-why')},IS('principal','owner')?'Schedule updated':'Sent to the Principal for review'))S.chg=chg}
  else if(f.id==='mform')await act('/api/school?a=mtg.request',{topic:v('m-topic'),detail:v('m-detail'),preferred_time:v('m-pref'),place:v('m-mode'),advisor:v('m-adv')},'Meeting requested');
  else if(f.id==='hform')await act('/api/school?a=health.add',{student_id:S.sid[v('h-stu')],concern:v('h-c'),action:v('h-a')},'Visit logged');
  else if(f.id==='termform'){if(!S.ctArm){S.ctArm=true;rerender();return}S.ctArm=false;await act('/api/school?a=term.close',{next:v('t-next')},'Term closed')}
