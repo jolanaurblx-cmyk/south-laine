@@ -148,3 +148,11 @@ on conflict (id) do nothing;
 insert into events (start_date, title, category, description) values
   ('2026-12-07', 'Founders Day', 'School Events', 'South Laine Middle School was founded on December 7, 2026.')
 on conflict do nothing;
+
+-- Permissions: lets the website's server (service_role) use the tables.
+-- Newer Supabase projects don't always grant this automatically.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+alter default privileges in schema public grant select, insert, update, delete on tables to service_role;
+alter default privileges in schema public grant usage, select on sequences to service_role;
