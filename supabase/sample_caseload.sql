@@ -94,7 +94,7 @@ begin
 
   -- transfer transcript for the new 7th grader
   insert into history (student_id, term, courses, att, transfer) values
-    ((ids->>'sample_chloedaniels')::bigint, '6th Grade · Prior School',
+    ((ids->>'sample_chloedaniels')::bigint, 'Transfer credit · Ridgecrest Middle (Roblox), 6th grade',
      '[{"c":"Foundations for Pre-Algebra","g":84,"h":false},{"c":"English Language Arts (6th)","g":90,"h":false},{"c":"Science (6th)","g":82,"h":false},{"c":"Social Studies","g":88,"h":false},{"c":"Foundations for MS French","g":79,"h":false},{"c":"Visual Art","g":95,"h":false}]',
      '{"P": 52, "T": 3, "A": 2}', true);
 
