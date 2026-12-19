@@ -55,7 +55,17 @@ export default handler(async (req, res) => {
 
   /* ---------------- Student view ---------------- */
   if (req.method === 'GET' && a === 'me') {
-    const st = await get('students', { discord_id: me.id });
+    let st = await get('students', { discord_id: me.id });
+    // A student who enrolled in the Roblox game is connected to their portal account
+    // once they link the same Roblox account (Overview → Link Roblox Account).
+    if (!st && me.roblox_user_id) {
+      const ingame = await get('students', { roblox_id: String(me.roblox_user_id) });
+      if (ingame && String(ingame.discord_id || '').startsWith('rbx:')) {
+        await update('students', { id: ingame.id }, { discord_id: me.id, discord_user: me.username });
+        await audit(nameOf(me), `connected their portal account to ${ingame.roblox_user}'s student record (enrolled in the game)`);
+        st = { ...ingame, discord_id: me.id, discord_user: me.username };
+      }
+    }
     if (!st) return json(res, 200, { student: null });
     const [grades, att, meetings, hist] = await Promise.all([
       list('grades', { where: { student_id: st.id, term } }), list('attendance', { where: { student_id: st.id } }),

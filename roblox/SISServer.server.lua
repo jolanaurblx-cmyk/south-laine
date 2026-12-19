@@ -8,6 +8,8 @@
     Give each one a string attribute named Course with the exact course name,
     for example Pre-Algebra or English Language Arts (7th).
   - Advising kiosk: parts tagged "SISAdvisingKiosk" get a "Request Advising" prompt.
+  - Enrollment: players who aren't students can enroll from the My SIS panel, or at
+    parts tagged "SISEnrollKiosk" (an "Enroll" prompt).
   - News board: parts tagged "SISNewsBoard" show the latest SIS Portal announcements.
   - Student panel (button or J): classes, grades, assignments and advising meetings.
   - Staff panel (button or K): staff who linked their Roblox account in the portal can
@@ -60,6 +62,8 @@ local SubmitAdvising = remote("RemoteFunction", "SubmitAdvising")
 local FileReferral = remote("RemoteFunction", "FileReferral")
 local Notify = remote("RemoteEvent", "Notify") -- server -> client: { text, ok }
 local OpenAdvising = remote("RemoteEvent", "OpenAdvising") -- server -> client: lists for the form
+local SubmitEnroll = remote("RemoteFunction", "SubmitEnroll")
+local OpenEnroll = remote("RemoteEvent", "OpenEnroll") -- server -> client: open the enrollment form
 
 ---------------------------------------------------------------------------
 -- Talking to the SIS Portal
@@ -289,6 +293,66 @@ SubmitAdvising.OnServerInvoke = function(player, form)
 end
 
 ---------------------------------------------------------------------------
+-- Enrollment form (also opened from the My SIS panel)
+---------------------------------------------------------------------------
+local function setupEnrollKiosk(part)
+	if not part:IsA("BasePart") or part:FindFirstChild("SISEnroll") then
+		return
+	end
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "SISEnroll"
+	prompt.ActionText = "Enroll"
+	prompt.ObjectText = "Admissions Office"
+	prompt.HoldDuration = 0.3
+	prompt.MaxActivationDistance = 10
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = part
+	prompt.Triggered:Connect(function(player)
+		OpenEnroll:FireClient(player)
+	end)
+end
+
+SubmitEnroll.OnServerInvoke = function(player, form)
+	if type(form) ~= "table" then
+		return { ok = false, message = "Something went wrong. Try again." }
+	end
+	if not cooldown(player, "enroll", 20) then
+		return { ok = false, message = "Please wait a moment before sending the form again." }
+	end
+	local character, background = form.character, form.background
+	if type(character) ~= "string" or #character < 3 or #character > 40 then
+		return { ok = false, message = "Give your character a name (3 to 40 characters)." }
+	end
+	if type(background) ~= "string" or #background < 10 or #background > 400 then
+		return { ok = false, message = "Write a short character background (10 to 400 characters)." }
+	end
+	local cleanName, cleanBg = filtered(player, character), filtered(player, background)
+	if not cleanName or not cleanBg then
+		return { ok = false, message = "Couldn't check your text. Try again." }
+	end
+	local function strings(list, max)
+		local out = {}
+		if type(list) == "table" then
+			for _, v in ipairs(list) do
+				if type(v) == "string" and #out < max then
+					table.insert(out, v)
+				end
+			end
+		end
+		return out
+	end
+	local r = request("POST", "enroll", nil, {
+		userId = tostring(player.UserId), username = player.Name,
+		character = cleanName, grade = tonumber(form.grade), elective = tostring(form.elective or ""),
+		sessions = strings(form.sessions, 4), clubs = strings(form.clubs, 9),
+		background = cleanBg, heard = tostring(form.heard or ""),
+		agree1 = form.agree1 == true, agree2 = form.agree2 == true, agree3 = form.agree3 == true,
+	})
+	cache[player.UserId] = nil
+	return { ok = r.ok == true, message = r.message or "Enrollment failed." }
+end
+
+---------------------------------------------------------------------------
 -- Staff referrals
 ---------------------------------------------------------------------------
 FileReferral.OnServerInvoke = function(player, targetUserId, action, reason)
@@ -415,3 +479,7 @@ for _, part in ipairs(CollectionService:GetTagged("SISAdvisingKiosk")) do
 end
 CollectionService:GetInstanceAddedSignal("SISAdvisingKiosk"):Connect(setupKiosk)
 CollectionService:GetInstanceAddedSignal("SISNewsBoard"):Connect(drawBoard)
+for _, part in ipairs(CollectionService:GetTagged("SISEnrollKiosk")) do
+	setupEnrollKiosk(part)
+end
+CollectionService:GetInstanceAddedSignal("SISEnrollKiosk"):Connect(setupEnrollKiosk)

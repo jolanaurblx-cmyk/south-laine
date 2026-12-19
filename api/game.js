@@ -18,6 +18,8 @@ import { forStudent } from '../lib/assignments.js';
 import { may, RANKS } from '../lib/ranks.js';
 import { periodNow, centralNow, centralLabel } from '../lib/bell.js';
 import { TOPICS, TIMES, PLACES } from '../lib/advising.js';
+import { createEnrollment, DAYS, CLUBS, ELECTIVES, HEARD, OPEN_STATES } from '../lib/enrollForm.js';
+import { caps, enrolledCounts } from '../lib/enroll.js';
 
 const TERM_DEFAULT = 'Term 1 · Winter 2026–27';
 const letter = n => (n >= 90 ? 'A' : n >= 80 ? 'B' : n >= 70 ? 'C' : n >= 60 ? 'D' : 'F');
@@ -72,7 +74,7 @@ async function playerData(uid, uname) {
     canRefer: may(staffUser, 'refs'), canSuspend: isLeader(staffUser),
   } : null;
   const st = await findStudent(uid, uname);
-  if (!st) return { ok: true, enrolled: false, staff };
+  if (!st) return { ok: true, enrolled: false, staff, enroll: await enrollInfo(uid, uname) };
 
   const term = await setting('term', TERM_DEFAULT);
   const [grades, teachers, users, mine, meetings] = await Promise.all([
@@ -119,6 +121,19 @@ async function playerData(uid, uname) {
     student: { username: st.roblox_user, character: st.character || '', grade: st.grade },
     courses, assignments, meetings: openMeetings,
     todo: assignments.filter(a => a.status === 'Not graded yet' || a.status === 'Past due').length,
+  };
+}
+
+// Enrollment status and form choices for a player who isn't a student yet.
+async function enrollInfo(uid, uname) {
+  const [open, c, e, apps] = await Promise.all([setting('enroll_open', true), caps(), enrolledCounts(), list('enroll_apps', { order: 'created_at.desc' })]);
+  const lower = String(uname || '').toLowerCase();
+  const app = apps.find(x => (uid && String(x.roblox_id) === uid) || String(x.roblox_user).toLowerCase() === lower);
+  return {
+    open: !!open,
+    seats: { 6: Math.max(0, (c[6] || 0) - (e[6] || 0)), 7: Math.max(0, (c[7] || 0) - (e[7] || 0)) },
+    application: app ? { status: app.status, grade: app.grade, character: app.character, waitlist: app.waitlist, canReapply: !OPEN_STATES.includes(app.status) && app.status !== 'Accepted' } : null,
+    options: { days: DAYS, clubs: CLUBS, heard: HEARD, electives: Object.entries(ELECTIVES).map(([name, grades]) => ({ name, grades })) },
   };
 }
 
@@ -188,6 +203,16 @@ export default handler(async (req, res) => {
       await insert('referrals', { student_id: st.id, action, reason, source: 'In-game', created_by: who });
       await audit(who, `filed a ${action.toLowerCase()} for ${st.roblox_user} in the game`);
       return ok(`${action} filed for ${st.character || st.roblox_user}.`);
+    }
+
+    /* ---- Enrollment form from the game ---- */
+    case 'enroll': {
+      const uid = idOf(b.userId), uname = userOf(b.username);
+      if (!uid || !uname) throw new HttpError(400, 'userId and username are required.');
+      const row = await createEnrollment(b, { discord_id: `rbx:${uid}`, discord_user: 'Applied in Roblox', roblox_user: uname, roblox_id: uid, actor: uname }, {});
+      return ok(row.status === 'Lottery pool'
+        ? `Form received! ${row.grade}th grade is full, so your form entered the enrollment lottery. Check back here for your result.`
+        : `Form received! The enrollment office will review it soon. Check back here for your status.`, { status: row.status });
     }
 
     /* ---- Advising meeting requests from the in-game kiosk ---- */

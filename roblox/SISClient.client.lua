@@ -19,6 +19,8 @@ local SubmitAdvising = SIS:WaitForChild("SubmitAdvising")
 local FileReferral = SIS:WaitForChild("FileReferral")
 local Notify = SIS:WaitForChild("Notify")
 local OpenAdvising = SIS:WaitForChild("OpenAdvising")
+local SubmitEnroll = SIS:WaitForChild("SubmitEnroll")
+local OpenEnroll = SIS:WaitForChild("OpenEnroll")
 
 local NAVY = Color3.fromRGB(19, 35, 63)
 local SAGE = Color3.fromRGB(79, 111, 84)
@@ -85,7 +87,7 @@ local function button(parent, text, color, order)
 	return b
 end
 -- A button that cycles through a list of choices (simpler than a dropdown).
-local function chooser(parent, title, options, order)
+local function chooser(parent, title, options, order, onChange)
 	local holder = Instance.new("Frame")
 	holder.BackgroundTransparency = 1
 	holder.Size = UDim2.new(1, 0, 0, 0)
@@ -113,6 +115,9 @@ local function chooser(parent, title, options, order)
 	b.Activated:Connect(function()
 		index = index % #options + 1
 		show()
+		if onChange then
+			onChange(options[index])
+		end
 	end)
 	return function()
 		return options[index]
@@ -272,6 +277,8 @@ local currentTab = "Assignments"
 local lastData = nil
 
 local renderSIS -- forward declaration
+local renderEnrollStatus -- forward declaration
+local openEnrollForm -- forward declaration
 
 local function tabs()
 	local row = tabRow:Clone()
@@ -305,8 +312,12 @@ renderSIS = function(data)
 		return
 	end
 	if not data.enrolled then
-		local c = card(sisBody, 1)
-		label(c, data.staff and ("You're signed in as " .. data.staff.position .. ". Press K for the staff panel.") or "You aren't enrolled at South Laine Middle School yet. Apply on the SIS Portal website.", 15, INK, false, 1)
+		if data.staff then
+			local c = card(sisBody, 1)
+			label(c, "You're signed in as " .. data.staff.position .. ". Press K for the staff panel.", 15, INK, false, 1)
+			return
+		end
+		renderEnrollStatus(data.enroll)
 		return
 	end
 	local s = data.student
@@ -496,6 +507,207 @@ sendRef.Activated:Connect(function()
 		end
 	else
 		notice("Couldn't file the referral. Try again.", false)
+	end
+end)
+
+
+---------------------------------------------------------------------------
+-- Enrollment (for players who aren't students yet)
+---------------------------------------------------------------------------
+local STATUS_TEXT = {
+	["Pending"] = "Your enrollment form is waiting for the enrollment office to review it.",
+	["Lottery pool"] = "Your grade is full, so your form is in the enrollment lottery. Seats are drawn at random.",
+	["Waitlisted"] = "You're on the waitlist. If a seat opens, the enrollment office may offer it to you.",
+	["Accepted"] = "You've been accepted! Your student record is being set up. Rejoin in a moment.",
+	["Declined"] = "Your last enrollment form wasn't accepted. You can apply again.",
+}
+
+renderEnrollStatus = function(info)
+	local c = card(sisBody, 1)
+	label(c, "Enroll at South Laine Middle School", 17, INK, true, 1)
+	if not info then
+		label(c, "Enrollment information isn't available right now.", 14, MUTED, false, 2)
+		return
+	end
+	local app = info.application
+	if app then
+		label(c, app.character .. " - " .. app.grade .. "th grade - " .. app.status .. (app.status == "Waitlisted" and app.waitlist and (" #" .. app.waitlist) or ""), 14, NAVY, true, 2)
+		label(c, STATUS_TEXT[app.status] or "", 14, INK, false, 3)
+	end
+	if app and not app.canReapply then
+		return
+	end
+	if not info.open then
+		label(c, "Enrollment is closed right now. Watch the News board and the Laine ISD Discord for the next enrollment period.", 14, MUTED, false, 4)
+		return
+	end
+	label(c, "Seats open: 6th grade " .. info.seats["6"] .. " - 7th grade " .. info.seats["7"] .. ". If a grade is full, your form enters a random lottery.", 14, MUTED, false, 4)
+	local b = button(c, "Fill Out the Enrollment Form", SAGE, 5)
+	b.Activated:Connect(function()
+		openEnrollForm(info)
+	end)
+end
+
+local enFrame, enBody = window("South Laine - Enrollment Form", 520, 680)
+label(enBody, "This is a roleplay form. Fill it out as your character, and don't share your real name, age, address or school.", 13, MUTED, false, 0)
+local enName = textBox(enBody, "Character name", "First and last name", 1, false)
+local getElective, setElectives = chooser(enBody, "Elective", { "Visual Art" }, 3)
+local enAllElectives = {}
+local getGrade = chooser(enBody, "Grade (tap to change)", { "6th grade", "7th grade" }, 2, function(choice)
+	local g = choice == "7th grade" and 7 or 6
+	local list = {}
+	for _, e in ipairs(enAllElectives) do
+		for _, gg in ipairs(e.grades) do
+			if gg == g then
+				table.insert(list, e.name)
+			end
+		end
+	end
+	setElectives(#list > 0 and list or { "Visual Art" })
+end)
+
+-- Tap-to-toggle buttons for picking several options.
+local function toggles(parent, title, order)
+	local holder = Instance.new("Frame")
+	holder.BackgroundTransparency = 1
+	holder.Size = UDim2.new(1, 0, 0, 0)
+	holder.AutomaticSize = Enum.AutomaticSize.Y
+	holder.LayoutOrder = order
+	holder.Parent = parent
+	vlist(holder, 4)
+	label(holder, title, 13, MUTED, true, 1)
+	local grid = Instance.new("Frame")
+	grid.BackgroundTransparency = 1
+	grid.Size = UDim2.new(1, 0, 0, 0)
+	grid.AutomaticSize = Enum.AutomaticSize.Y
+	grid.LayoutOrder = 2
+	grid.Parent = holder
+	local g = Instance.new("UIGridLayout")
+	g.CellSize = UDim2.new(0.5, -4, 0, 34)
+	g.CellPadding = UDim2.new(0, 8, 0, 6)
+	g.SortOrder = Enum.SortOrder.LayoutOrder
+	g.Parent = grid
+	local picked = {}
+	local function set(options)
+		for _, ch in ipairs(grid:GetChildren()) do
+			if ch:IsA("TextButton") then
+				ch:Destroy()
+			end
+		end
+		picked = {}
+		for i, opt in ipairs(options) do
+			local t = Instance.new("TextButton")
+			t.BackgroundColor3 = WHITE
+			t.TextColor3 = INK
+			t.Font = Enum.Font.Gotham
+			t.TextSize = 13
+			t.TextWrapped = true
+			t.Text = opt
+			t.LayoutOrder = i
+			t.Parent = grid
+			corner(t, 6)
+			t.Activated:Connect(function()
+				picked[opt] = not picked[opt]
+				t.BackgroundColor3 = picked[opt] and SAGE or WHITE
+				t.TextColor3 = picked[opt] and WHITE or INK
+				t.Text = (picked[opt] and "[x] " or "") .. opt
+			end)
+		end
+	end
+	local function get()
+		local out = {}
+		for opt, on in pairs(picked) do
+			if on then
+				table.insert(out, opt)
+			end
+		end
+		return out
+	end
+	return get, set
+end
+
+local getSessions, setSessions = toggles(enBody, "Sessions you can attend (pick at least two)", 4)
+local getClubs, setClubs = toggles(enBody, "Clubs (optional)", 5)
+local getHeard, setHeard = chooser(enBody, "How did you hear about us?", { "A friend" }, 6)
+local enBg = textBox(enBody, "Character background", "A few sentences about your character", 7, true)
+local getAgree, setAgree = toggles(enBody, "Agreements (tap all three)", 8)
+local AGREEMENTS = {
+	"I'll follow the Roblox Community Standards.",
+	"I'll follow South Laine's core values and the school rules.",
+	"I'll stay in character and won't share real personal information.",
+}
+local enSend = button(enBody, "Submit Enrollment Form", SAGE, 9)
+local enSending = false
+
+openEnrollForm = function(info)
+	local o = info.options or {}
+	enAllElectives = o.electives or {}
+	setSessions(o.days or { "Monday", "Tuesday", "Wednesday", "Thursday" })
+	setClubs(o.clubs or {})
+	setHeard(o.heard or { "A friend" })
+	setAgree(AGREEMENTS)
+	local list = {}
+	for _, e in ipairs(enAllElectives) do
+		for _, gg in ipairs(e.grades) do
+			if gg == (getGrade() == "7th grade" and 7 or 6) then
+				table.insert(list, e.name)
+			end
+		end
+	end
+	setElectives(#list > 0 and list or { "Visual Art" })
+	sisFrame.Visible = false
+	enFrame.Visible = true
+end
+
+enSend.Activated:Connect(function()
+	if enSending then
+		return
+	end
+	local agreed = getAgree()
+	enSending = true
+	enSend.Text = "Sending..."
+	local ok, r = pcall(function()
+		return SubmitEnroll:InvokeServer({
+			character = enName.Text, grade = getGrade() == "7th grade" and 7 or 6, elective = getElective(),
+			sessions = getSessions(), clubs = getClubs(), heard = getHeard(), background = enBg.Text,
+			agree1 = #agreed >= 3, agree2 = #agreed >= 3, agree3 = #agreed >= 3,
+		})
+	end)
+	enSending = false
+	enSend.Text = "Submit Enrollment Form"
+	if ok and type(r) == "table" then
+		notice(r.message, r.ok)
+		if r.ok then
+			enFrame.Visible = false
+			enName.Text = ""
+			enBg.Text = ""
+		end
+	else
+		notice("Couldn't send your form. Try again.", false)
+	end
+end)
+
+OpenEnroll.OnClientEvent:Connect(function()
+	local ok, d = pcall(function()
+		return GetData:InvokeServer(true)
+	end)
+	if not ok or type(d) ~= "table" or not d.ok then
+		notice((type(d) == "table" and d.message) or "Couldn't load the enrollment form.", false)
+		return
+	end
+	if d.enrolled then
+		notice("You're already a South Laine student. Press J to see your classes.", true)
+		return
+	end
+	local info = d.enroll
+	if not info then
+		notice("Enrollment isn't available right now.", false)
+	elseif info.application and not info.application.canReapply then
+		notice(STATUS_TEXT[info.application.status] or "Your enrollment form is in review.", true)
+	elseif not info.open then
+		notice("Enrollment is closed right now.", false)
+	else
+		openEnrollForm(info)
 	end
 end)
 

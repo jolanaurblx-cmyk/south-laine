@@ -8,15 +8,10 @@ import { json, query, readBody, handler, checkOrigin, HttpError, str, oneOf, int
 import { list, insert, update, setting, audit } from '../lib/db.js';
 import { requireUser } from '../lib/session.js';
 import { isStaffRank, POSITIONS } from '../lib/ranks.js';
-import { seatsOpen, raiseAlert } from '../lib/enroll.js';
-import { notifyApplicant, siteOf } from '../lib/notify.js';
+import { siteOf } from '../lib/notify.js';
+import { createEnrollment } from '../lib/enrollForm.js';
 
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday'];
-const CLUBS = ['Student Council', 'Student Leaders', 'Languages Club', "Men's Basketball", "Women's Basketball", 'Soccer', 'Cheerleading', 'Dance', 'Theater Club'];
-const ELECTIVES = { 'Visual Art': [6, 7], Psychology: [7], 'Concepts of Studio Building': [7] };
-const HEARD = ['A friend', 'Roblox group', 'Discord server list', 'In-game advertisement', 'Other'];
 const sentences = t => (String(t).match(/[^.!?]*[A-Za-z][^.!?]*[.!?]+/g) || []).length;
-const OPEN_STATES = ['Pending', 'Lottery pool', 'Waitlisted'];
 
 export default handler(async (req, res) => {
   const { a } = query(req);
@@ -42,32 +37,8 @@ export default handler(async (req, res) => {
   const b = await readBody(req);
 
   if (a === 'enroll') {
-    if (!(await setting('enroll_open', true))) throw new HttpError(403, 'Enrollment is closed right now. Watch the News page and the Laine ISD Discord for the next enrollment period.');
-    const grade = int(b.grade, { min: 6, max: 7, field: 'Grade' });
-    const elective = oneOf(b.elective, Object.keys(ELECTIVES), 'Elective');
-    if (!ELECTIVES[elective].includes(grade)) throw new HttpError(400, `${elective} is for 7th grade only.`);
-    const sessions = (Array.isArray(b.sessions) ? b.sessions : []).filter(d => DAYS.includes(d));
-    if (sessions.length < 2) throw new HttpError(400, 'Pick at least two sessions.');
-    if (!(b.agree1 && b.agree2 && b.agree3)) throw new HttpError(400, 'Please accept all three agreements.');
-    const roblox_user = str(b.roblox_user, { min: 3, max: 20, field: 'Roblox username' });
-    const roblox_id = str(b.roblox_id, { max: 20 });
-    if (roblox_id && !/^\d+$/.test(roblox_id)) throw new HttpError(400, 'A Roblox user ID is numbers only.');
-    const mine = await list('enroll_apps', { where: { discord_id: me.id } });
-    if (mine.some(x => OPEN_STATES.includes(x.status) || x.status === 'Accepted'))
-      throw new HttpError(409, 'You already have an enrollment form in review or are already enrolled.');
-    const full = (await seatsOpen(grade)) === 0;
-    const row = await insert('enroll_apps', {
-      discord_id: me.id, discord_user: me.username, roblox_user, roblox_id: roblox_id || null,
-      character: str(b.character, { min: 3, max: 40, field: 'Character name' }), grade, elective,
-      clubs: (Array.isArray(b.clubs) ? b.clubs : []).filter(c => CLUBS.includes(c)), sessions,
-      background: str(b.background, { min: 10, max: 400, field: 'Character background' }),
-      heard: oneOf(b.heard, HEARD, 'How you heard about us'),
-      status: full ? 'Lottery pool' : 'Pending', waitlist: null,
-    });
-    if (full) await raiseAlert(grade);
-    await audit(me.username, `submitted an enrollment form for ${grade}th grade (${row.status})`);
-    await notifyApplicant(full ? 'lottery' : 'received', row, { site: siteOf(req) });
-    return json(res, 200, { ok: true, status: row.status, grade, character: row.character });
+    const row = await createEnrollment(b, { discord_id: me.id, discord_user: me.username, roblox_user: b.roblox_user, roblox_id: str(b.roblox_id, { max: 20 }), actor: me.username }, { site: siteOf(req) });
+    return json(res, 200, { ok: true, status: row.status, grade: row.grade, character: row.character });
   }
 
   if (a === 'apply') {

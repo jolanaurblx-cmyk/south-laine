@@ -148,6 +148,7 @@ In Supabase, open **SQL Editor → New query**, paste all of `supabase/meetings.
 The game and the SIS Portal talk through a private **game key**. With it connected:
 - **Classroom check-in:** students check in at their classroom door. Attendance is marked Present, or Tardy if they arrive more than 2 minutes after the period starts.
 - **My SIS panel** (button or **J**): each student's classes, grades, assignments, scores, feedback and advising meetings.
+- **Enrollment:** players who aren't students yet can fill out the enrollment form in the game. It follows the same caps, lottery and open/closed rules as the website, and players see their form's status in the panel. In-game applicants have no Discord account on file, so they get their updates in the game. Once they link the same Roblox account in the portal (**Overview → Link Roblox Account**), their record connects to their portal account.
 - **Advising kiosk:** students request an advising meeting in the game. When they join, they're reminded about scheduled meetings.
 - **Staff panel** (button or **K**): staff who linked their Roblox account in the portal can file warnings and detentions. Only the Principal can give suspensions.
 - **News board:** shows the latest announcements from the News page.
@@ -166,6 +167,7 @@ The game and the SIS Portal talk through a private **game key**. With it connect
 5. **Tag parts** with the Tag Editor (**View → Tag Editor**):
    - **Classroom doors:** tag a part `SISClassroom`. Then in Properties, add a string **attribute** named `Course` with the exact course name, for example `Pre-Algebra` or `English Language Arts (7th)`. Students get a **Check In** prompt there.
    - **Advising kiosk:** tag a part `SISAdvisingKiosk`.
+   - **Enrollment kiosk (optional):** tag a part `SISEnrollKiosk`. Players who aren't students can also enroll from the My SIS panel (J).
    - **News board:** tag a flat part `SISNewsBoard`. The news shows on its **Front** face.
 6. **Publish, then test in a live server or Team Test.** Roblox secrets don't work in a local Play test. To try check-ins outside class hours, turn on **Testing mode** in the portal under **Game Connection** (Owner). Turn it off before real classes start.
 
