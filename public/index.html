@@ -564,7 +564,7 @@ const SEED_HIST=()=>({
  maya_rides:[{term:'Transfer credit · Westbrook Academy (Roblox), 6th grade',transfer:true,courses:[{c:'Math 6',g:88},{c:'English 6',g:93},{c:'Science 6',g:91},{c:'Social Studies 6',g:85},{c:'Art',g:97}],att:{P:22,T:2,A:1}}],
  tr3vor_rbx:[{term:'Transfer credit · Ridgeview Middle (Roblox), 6th grade',transfer:true,courses:[{c:'Math 6',g:71},{c:'English 6',g:78},{c:'Science 6',g:74},{c:'Social Studies 6',g:80},{c:'PE',g:95}],att:{P:15,T:4,A:6}}]});
 /* ---- Reports ---- */
-const RTYPES=[['grades','Current Grade Report'],['attendance','Attendance Report'],['discipline','Discipline Report'],['history','Academic History'],['standing','Academic Standing (Honor Roll and At Risk)'],['operations','Operations Report'],['enrollment','Enrollment Report'],['support','Student Support Report'],['hiring','Hiring Report'],['staffing','Staffing Report'],['Warning','Warning Notice'],['Detention','Detention Notice'],['Suspension','Suspension Notice']];
+const RTYPES=[['grades','Current Grade Report'],['attendance','Attendance Report'],['discipline','Discipline Report'],['history','Academic History'],['standing','Academic Standing (Honor Roll and At Risk)'],['operations','Operations Report'],['enrollment','Enrollment Report'],['support','Student Support Report'],['hiring','Hiring Report'],['staffing','Staffing Report'],['banking','Banking Report'],['Warning','Warning Notice'],['Detention','Detention Notice'],['Suspension','Suspension Notice']];
 const SEED_REFS=()=>[
  {id:4,stu:'builderbro_09',by:'Coach Rivera',r:'Left class without permission during Period 5',a:'Detention',d:'Dec 17, 2026',src:'In-game'},
  {id:3,stu:'tr3vor_rbx',by:'Principal Ortega',r:'Repeated disruption after two warnings and a detention',a:'Suspension',d:'Dec 17, 2026',src:'Portal'},
@@ -575,8 +575,8 @@ const pad=(t,n)=>{t=String(t);return t.length>n?t.slice(0,n-1)+'…':t.padEnd(n)
 const scopeStu=sc=>sc==='6'?STU.filter((x,i)=>GL[i]===6):sc==='7'?STU.filter((x,i)=>GL[i]===7):sc==='all'?[...STU]:[S.rp.stu];
 const scopeName=sc=>sc==='6'?'6th grade':sc==='7'?'7th grade':sc==='all'?'Whole school':null;
 /* ---- More report types (attendance, standing, enrollment, hiring, staffing, operations, support) ---- */
-const RWIDE=['enrollment','hiring','staffing','operations','support'];
-const RGROUPS=[['Student Reports',['grades','attendance','discipline','history','standing']],['School Reports',['operations','enrollment','support']],['Staff Reports',['hiring','staffing']],['Notices',['Warning','Detention','Suspension']]];
+const RWIDE=['banking','enrollment','hiring','staffing','operations','support'];
+const RGROUPS=[['Student Reports',['grades','attendance','discipline','history','standing']],['School Reports',['operations','enrollment','support']],['Staff Reports',['hiring','staffing']],['Banking',['banking']],['Notices',['Warning','Detention','Suspension']]];
 const daysSince=iso=>iso?Math.max(0,Math.floor((Date.now()-Date.parse(iso))/864e5)):0;
 const isoDaysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};
 const recent=(iso,n=7)=>!!iso&&String(iso).slice(0,10)>=isoDaysAgo(n);
@@ -909,6 +909,7 @@ privacy:`<p class="lead">Last updated December 18, 2026 (Phase 3: the Roblox gam
 <p><b>Employment application:</b> your roleplay name, Roblox username and optional user ID, the Discord ID you type in, gender, whether you're 15 or older (yes or no only, not your birthday), time zone, start date, the position, and your answers to the application questions.</p>
 <p><b>Linking your Roblox account (optional, but may be required for staff):</b> when you sign in with Roblox, Roblox shares your Roblox user ID and username. We look up your rank in the South Laine MS Roblox group to check your portal position, and we show your Roblox avatar in the staff directory.</p>
 <p><b>School records</b> for enrolled students, all part of the roleplay: class schedule, grades, attendance, transcripts and past terms, referrals (warnings, detentions and suspensions), advisor and staff notes, schedule change requests, advising meeting requests, roleplay nurse's office visits, and assignments with your scores and teacher feedback.</p>
+<p><b>Payments:</b> if Laine ISD records a Robux payment for you (a group payout or roleplay pay), we store the amount, what it was for and who recorded it. We also send you a notice on Discord. You can see your own payments under My Payments, and leadership can see the payment ledger.</p>
 <p><b>In the Roblox game:</b> the South Laine game sends your Roblox user ID and username to the SIS Portal to find your record. It then shows you your own classes, grades, assignments, scores, feedback and advising meetings. When you check in at a classroom, your attendance is recorded. When you request advising at the kiosk, your request is saved like one from the website. Staff with a linked Roblox account can file referrals in the game, and these are saved to the student's record. Text typed in the game goes through Roblox's text filter first.</p>
 <p><b>Discord messages:</b> the Laine SIS bot sends you a direct message about your enrollment form (received, lottery, accepted, declined or waitlisted), and staff can send reports and notices (such as a grade report or a detention notice). We keep a record of what was sent, to whom and when.</p>
 <p><b>Staff profiles:</b> the directory name, Roblox user ID and bio that staff choose to add.</p>
@@ -1132,6 +1133,7 @@ const tl=t=>typeof t.n==='function'?t.n():t.n;
 const TABS=[
  {id:'overview',n:'Overview',g:'General',ok:()=>true},
  {id:'myapps',n:'My Applications',g:'General',ok:()=>!S.user.staff},
+ {id:'mypay',n:'My Payments',g:'General',ok:()=>!!S.mine?.payments?.length},
  {id:'profile',n:'Directory Profile',g:'General',ok:()=>S.user.staff},
  {id:'schedule',n:'My Schedule',g:'Student',ok:()=>!!S.mystu},
  {id:'grades',n:'My Grades',g:'Student',ok:()=>!!S.mystu},
@@ -1361,8 +1363,10 @@ files(){
   ${sect('Referrals',refs.map(r=>`<div class="note"><b>${esc(r.a)}</b>: ${esc(r.r)}<br><small class="demo">${esc(r.by)} · ${esc(r.d)} · ${esc(r.src)}</small></div>`).join('')||'<p class="demo">No referrals.</p>')}`},
 
 reports(){
+ if(S.rmode==='bank'&&may('banking'))return bankView();
  const r=S.rp??={type:'grades',scope:'one',stu:STU[0],ref:null,note:'',len:'',to:'student',custom:''};
  if(!STU.includes(r.stu))r.stu=STU[0];
+ if(!STU.length&&!RWIDE.includes(r.type))r.type='operations';
  const notice=['Warning','Detention','Suspension'].includes(r.type),scoped=['grades','discipline','attendance','standing'].includes(r.type),wide=RWIDE.includes(r.type);
  if(r.type==='standing'&&r.scope==='one')r.scope='all';
  const one=!wide&&(!scoped||r.scope==='one');
@@ -1372,9 +1376,9 @@ reports(){
  const recips=[...(one?[[`student`,`${r.stu} (student) · @${discOf(r.stu)}`]]:[]),...S.staff.map((p,i)=>[`staff:${i}`,`${p.n} · @${p.disc} · ${RANKS[p.rank].n}`])];
  if(!recips.some(([k])=>k===r.to))r.to=recips[0][0];
  const toName=r.to==='student'?discOf(r.stu):r.to==='custom'?r.custom.replace(/^@/,''):S.staff[+r.to.split(':')[1]]?.disc;
- return `<h2>Reports</h2><p>Build a report or notice, check how it will look in Discord, then send it as a direct message from the Laine SIS bot.</p>
+ return `<h2>Reports</h2>${modeSwitch()}<p>Build a report or notice, check how it will look in Discord, then send it as a direct message from the Laine SIS bot.</p>
  <div class="rgrid"><form class="card rform" onsubmit="return false">
-  <label>Report<select data-rp="type">${RGROUPS.map(([g,ks])=>`<optgroup label="${g}">${ks.map(k=>`<option value="${k}" ${r.type===k?'selected':''}>${RTYPES.find(x=>x[0]===k)[1]}</option>`).join('')}</optgroup>`).join('')}</select></label>
+  <label>Report<select data-rp="type">${RGROUPS.map(([g,ks])=>`<optgroup label="${g}">${ks.map(k=>`<option value="${k}" ${r.type===k?'selected':''} ${!STU.length&&!RWIDE.includes(k)?'disabled':''}>${RTYPES.find(x=>x[0]===k)[1]}${!STU.length&&!RWIDE.includes(k)?' (no students yet)':''}</option>`).join('')}</optgroup>`).join('')}</select></label>
   ${scoped?`<label>Who<select data-rp="scope">${[...(r.type==='standing'?[]:[['one','One student']]),['6','6th grade'],['7','7th grade'],['all','Whole school']].map(([k,n])=>`<option value="${k}" ${r.scope===k?'selected':''}>${n}</option>`).join('')}</select></label>`:''}
   ${one?`<label>Student<select data-rp="stu">${STU.map(x=>`<option ${x===r.stu?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`:''}
   ${notice?(refs.length?`<label>${r.type} on file<select data-rp="ref">${refs.map(x=>`<option value="${x.id}" ${x.id===r.ref?'selected':''}>${esc(x.d)} · ${esc(x.r.slice(0,50))}</option>`).join('')}</select></label>`:`<div class="lock" style="margin:0">No ${r.type.toLowerCase()} is on file for ${esc(r.stu)}. File one under Referrals first.</div>`):''}
@@ -1497,6 +1501,7 @@ function popSchool(d){
  S.healthSum=(d.healthSummary||[]).map(h=>({stu:nm(h.student_id),a:h.action,at:h.created_at})).filter(h=>h.stu);S.ops=d.ops||null;
  S.asg=(d.assignments||[]).map(a=>({id:a.id,course:a.course,title:a.title,category:a.category,desc:a.description||'',due:a.due_date?String(a.due_date).slice(0,10):'',points:a.points,by:a.created_by}));
  S.asc={};(d.ascores||[]).forEach(x=>{S.asc[`${x.assignment_id}|${x.student_id}`]={score:x.score==null?null:+x.score,status:x.status,feedback:x.feedback||''}});
+ S.payments=d.payments||null;S.payees=d.payees||[];S.bankSetup=d.bankingSetup||'';
  S.teachers=d.teachers||{};S.subs=d.subs||{};S.myCourses=d.myCourses||null;if(d.term)S.term=d.term;
 }
 async function loadSchool(){
@@ -1712,6 +1717,84 @@ gamelink(){const g=S.gameInfo||{},seen=g.lastSeen,ago=seen?Math.round((Date.now(
 });
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset?.gtest===undefined)return;e.stopImmediatePropagation();
  act('/api/staff?a=game.test',{on:t.checked},t.checked?'Testing mode on':'Testing mode off')},true);
+
+
+/* ---------- LIVE SITE: Banking (Robux payment notices) ---------- */
+const BK_CATS=['Paycheck','Bonus','Event Prize','Reimbursement','Other'];
+const rbx=n=>'R$ '+Number(n||0).toLocaleString('en-US');
+const bkDay=iso=>new Date(iso||Date.now()).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/Chicago'});
+const posName=r=>RANKS[r]?.n||r;
+function bkNotice(p){return `## Laine ISD · Payment Notice\nHi ${p.recipient_name}, a payment has been recorded for you.\n\n**Amount:** ${rbx(p.amount)}\n**For:** ${p.category}${p.memo?` · ${p.memo}`:''}\n${p.kind==='Group payout'?'**Type:** Group payout. The Robux is sent to you through the South Laine MS Roblox group. You can see it in your Roblox transactions.':'**Type:** Roleplay pay. This payment is part of the South Laine roleplay. No real Robux is sent.'}\n**Recorded by:** ${S.user?.name||'You'} · ${bkDay()}\n-# Laine ISD Banking · This is a notice from the Laine SIS, not a receipt from Roblox. Questions? Open a ticket in the Laine ISD Discord.`}
+const bkLive=()=>(S.payments||[]).filter(p=>p.status!=='Voided');
+const bkSum=(rows,k)=>rows.filter(p=>!k||p.kind===k).reduce((a,p)=>a+p.amount,0);
+function modeSwitch(){return may('banking')?`<div class="row" role="tablist" style="gap:6px;margin:0 0 16px">${[['reports','Reports'],['bank','Banking']].map(([k,n])=>`<button type="button" role="tab" aria-selected="${(S.rmode||'reports')===k}" class="${(S.rmode||'reports')===k?'':'ghost'}" data-rmode="${k}">${n}</button>`).join('')}</div>`:''}
+function bankView(){
+ const bk=S.bk??={sel:[],amount:'',category:'Paycheck',memo:'',kind:'Roleplay',q:''},payees=S.payees||[];
+ const q=bk.q.toLowerCase(),shown=payees.filter(p=>!q||p.name.toLowerCase().includes(q)||p.username.toLowerCase().includes(q)||posName(p.rank).toLowerCase().includes(q));
+ const staff=shown.filter(p=>p.rank!=='student'),studs=shown.filter(p=>p.rank==='student');
+ const live=bkLive(),d30=live.filter(p=>Date.now()-Date.parse(p.created_at)<30*864e5),first=payees.find(p=>p.id===bk.sel[0]);
+ const box=p=>`<label class="ck" style="margin:0"><input type="checkbox" data-bksel="${esc(p.id)}" ${bk.sel.includes(p.id)?'checked':''}>${esc(p.name)} <span class="demo">· ${esc(posName(p.rank))}</span></label>`;
+ const withPay=[...new Set((S.payments||[]).map(p=>p.recipient_id))].map(id=>payees.find(p=>p.id===id)).filter(Boolean);
+ return `<h2>Reports</h2>${modeSwitch()}
+ <p>Record Robux payments for staff and students, such as paychecks, bonuses and event prizes. Each person gets a payment notice from the Laine SIS bot on Discord. Notices say they come from Laine ISD and whether real Robux was sent, so they can't be mistaken for Roblox receipts.</p>
+ ${S.bankSetup?`<div class="lock">${esc(S.bankSetup)}</div>`:''}
+ <div class="kpis">${[['Total paid',rbx(bkSum(live))],['Last 30 days',rbx(bkSum(d30))],['Group payouts',rbx(bkSum(live,'Group payout'))],['Roleplay pay',rbx(bkSum(live,'Roleplay'))],['People paid',new Set(live.map(p=>p.recipient_id)).size]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('')}</div>
+ <div class="rgrid"><form id="bkform" class="card rform">
+  <h3 style="margin:0">Record a Payment</h3>
+  <label>Pay<input data-bk="q" value="${esc(bk.q)}" placeholder="Search by name or position"></label>
+  <div class="row" style="gap:6px"><button type="button" class="ghost sl-btn" data-bkall="staff">All staff</button><button type="button" class="ghost sl-btn" data-bkall="none">Clear</button><span class="demo">${bk.sel.length} selected</span></div>
+  <div style="max-height:220px;overflow:auto;display:grid;gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px">
+   ${staff.length?`<b class="demo">Staff</b>${staff.map(box).join('')}`:''}${studs.length?`<b class="demo">Students</b>${studs.map(box).join('')}`:''}${shown.length?'':'<span class="demo">No one found. People appear after they sign in to the portal.</span>'}</div>
+  <div class="row"><label style="flex:1 1 120px">Amount (Robux)<input type="number" data-bk="amount" min="1" max="10000000" step="1" value="${esc(bk.amount)}" placeholder="e.g. 250"></label>
+   <label style="flex:1 1 140px">For<select data-bk="category">${BK_CATS.map(c=>`<option ${c===bk.category?'selected':''}>${c}</option>`).join('')}</select></label></div>
+  <label>Memo (optional)<input data-bk="memo" maxlength="120" value="${esc(bk.memo)}" placeholder="e.g. Week of Dec 14"></label>
+  <fieldset style="border:0;padding:0;margin:0;display:grid;gap:6px"><legend class="demo" style="padding:0;margin-bottom:4px">Type</legend>
+   <label class="ck" style="margin:0"><input type="radio" name="bkkind" data-bkkind="Roleplay" ${bk.kind==='Roleplay'?'checked':''}>Roleplay pay (no real Robux is sent)</label>
+   <label class="ck" style="margin:0"><input type="radio" name="bkkind" data-bkkind="Group payout" ${bk.kind==='Group payout'?'checked':''}>Group payout (I've sent the Robux through the group in Roblox)</label></fieldset>
+  <button type="submit" class="${S.bkArm?'danger':''}" ${bk.sel.length&&+bk.amount>0?'':'disabled'}>${S.bkArm?`Confirm: notify ${bk.sel.length} ${bk.sel.length===1?'person':'people'}`:`Record and Notify${bk.sel.length?` (${bk.sel.length})`:''}`}</button>
+  ${bk.kind==='Group payout'?'<p class="demo" style="margin:0">Send the Robux in Roblox first (Creator Hub → your group → Revenue → Payouts). This only records it and notifies the person.</p>':''}
+ </form>
+ <div><h3 style="margin-top:0">Notice Preview${first?` · ${esc(first.name)}`:''}</h3><pre class="rpre" id="bkprev">${esc(first&&+bk.amount>0?bkNotice({recipient_name:first.name,amount:+bk.amount,category:bk.category,memo:bk.memo,kind:bk.kind}):'Pick a person and an amount to see the notice.')}</pre>
+  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Payment Statement</h3><p class="demo" style="margin-top:0">Send someone their full payment history as a Discord message.</p>
+   <div class="row" style="align-items:end"><label style="flex:1 1 220px">Person<select id="bkst">${withPay.length?withPay.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${esc(posName(p.rank))}</option>`).join(''):'<option value="">No payments yet</option>'}</select></label><button type="button" class="ghost" data-bkstsend="1" ${withPay.length?'':'disabled'}>Send Statement</button></div></div></div></div>
+ <h3 style="margin-top:26px">Payment Ledger</h3>
+ ${(S.payments||[]).length?`<div class="card" style="padding:0;overflow:auto"><table class="stack"><thead><tr><th>Date</th><th>Paid to</th><th>Amount</th><th>For</th><th>Type</th><th>Notice</th><th>By</th><th></th></tr></thead><tbody>
+ ${S.payments.map(p=>`<tr ${p.status==='Voided'?'style="opacity:.55"':''}><td>${esc(bkDay(p.created_at))}</td><td>${esc(p.recipient_name)}<br><span class="demo">${esc(posName(p.recipient_rank))}</span></td><td><b>${rbx(p.amount)}</b>${p.status==='Voided'?'<br><span class="tag closed">Voided</span>':''}</td><td>${esc(p.category)}${p.memo?`<br><span class="demo">${esc(p.memo)}</span>`:''}</td><td>${p.kind==='Group payout'?'Group payout':'Roleplay'}</td><td><span class="tag ${p.notice==='Delivered'?'open':'closed'}">${esc(p.notice||'Sending…')}</span></td><td>${esc(p.created_by||'')}</td>
+  <td>${p.status==='Voided'?`<span class="demo">by ${esc(p.voided_by||'')}</span>`:`<button class="${S.bkVoid===p.id?'danger':'ghost'} sl-btn" data-bkvoid="${p.id}">${S.bkVoid===p.id?'Confirm Void':'Void'}</button>`}</td></tr>`).join('')}
+ </tbody></table></div>`:'<p class="demo">No payments recorded yet.</p>'}`}
+Object.assign(V,{
+mypay(){const rows=S.mine?.payments||[],live=rows.filter(p=>p.status!=='Voided');
+ return `<h2>My Payments</h2><p>Robux payments recorded for you by Laine ISD. <b>Group payouts</b> are sent through the South Laine MS Roblox group. <b>Roleplay pay</b> is part of the roleplay, and no real Robux is sent.</p>
+ <div class="kpis">${[['Total',rbx(bkSum(live))],['Group payouts',rbx(bkSum(live,'Group payout'))],['Roleplay pay',rbx(bkSum(live,'Roleplay'))]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('')}</div>
+ ${rows.length?`<div class="card" style="padding:0;overflow:auto"><table class="stack"><thead><tr><th>Date</th><th>Amount</th><th>For</th><th>Type</th></tr></thead><tbody>${rows.map(p=>`<tr ${p.status==='Voided'?'style="opacity:.55"':''}><td>${esc(bkDay(p.created_at))}</td><td><b>${rbx(p.amount)}</b>${p.status==='Voided'?' <span class="tag closed">Voided</span>':''}</td><td>${esc(p.category)}${p.memo?` · ${esc(p.memo)}`:''}</td><td>${p.kind==='Group payout'?'Group payout':'Roleplay pay'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="demo">No payments yet.</p>'}`},
+});
+MORE.banking=({head,meta,note,foot})=>{
+ const live=bkLive(),d30=live.filter(p=>Date.now()-Date.parse(p.created_at)<30*864e5),by={},cat={};
+ live.forEach(p=>{(by[p.recipient_id]??={n:p.recipient_name,r:p.recipient_rank,t:0,c:0}).t+=p.amount;by[p.recipient_id].c++;cat[p.category]=(cat[p.category]||0)+p.amount});
+ const voided=(S.payments||[]).filter(p=>p.status==='Voided').length;
+ return head('Banking Report')+meta([['Total paid',`${rbx(bkSum(live))} in ${plural(live.length,'payment')}`],['Last 30 days',rbx(bkSum(d30))],['Group payouts (real Robux)',rbx(bkSum(live,'Group payout'))],['Roleplay pay (no Robux)',rbx(bkSum(live,'Roleplay'))],['Voided',String(voided)]])
+  +(Object.keys(by).length?'```\nPaid to                   Position                Payments      Total\n'+Object.values(by).sort((a,b)=>b.t-a.t).map(x=>`${pad(x.n,25)} ${pad(posName(x.r).replace('Executive Director / ',''),23)} ${String(x.c).padStart(8)} ${rbx(x.t).padStart(11)}`).join('\n')+'\n```\n':'No payments yet.\n')
+  +(Object.keys(cat).length?'**By category**\n'+Object.entries(cat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`- ${k}: ${rbx(v)}`).join('\n')+'\n':'')
+  +(live.length?'\n**Most recent**\n'+live.slice(0,8).map(p=>`- ${bkDay(p.created_at)} · ${p.recipient_name} · ${rbx(p.amount)} · ${p.category}${p.memo?` (${p.memo})`:''} · ${p.kind==='Group payout'?'group payout':'roleplay'}`).join('\n')+'\n':'')+note+foot};
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset?.bk;if(!k)return;S.bk[k]=t.value;S.bkArm=false;
+ if(k==='q'){rerender();const n=$('[data-bk="q"]');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}return}
+ const first=(S.payees||[]).find(p=>p.id===S.bk.sel[0]),pv=$('#bkprev');if(pv)pv.textContent=first&&+S.bk.amount>0?bkNotice({recipient_name:first.name,amount:+S.bk.amount,category:S.bk.category,memo:S.bk.memo,kind:S.bk.kind}):'Pick a person and an amount to see the notice.';
+ const sb=$('#bkform button[type=submit]');if(sb){sb.disabled=!(S.bk.sel.length&&+S.bk.amount>0);sb.className='';sb.textContent=`Record and Notify${S.bk.sel.length?` (${S.bk.sel.length})`:''}`}},true);
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};
+ if(d.bksel!==undefined){e.stopImmediatePropagation();const s=new Set(S.bk.sel);t.checked?s.add(d.bksel):s.delete(d.bksel);S.bk.sel=[...s];S.bkArm=false;rerender()}
+ else if(d.bkkind){e.stopImmediatePropagation();S.bk.kind=d.bkkind;S.bkArm=false;rerender()}
+ else if(d.bk==='category'){S.bk.category=t.value;rerender()}},true);
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;let h=null;
+ if(d.rmode)h=()=>{S.rmode=d.rmode;rerender()};
+ else if(d.bkall)h=()=>{S.bk.sel=d.bkall==='staff'?(S.payees||[]).filter(p=>p.rank!=='student').map(p=>p.id):[];S.bkArm=false;rerender()};
+ else if(d.bkvoid)h=async()=>{const id=+d.bkvoid;if(S.bkVoid!==id){S.bkVoid=id;rerender();return}S.bkVoid=null;b.disabled=true;try{const r=await api('/api/school?a=pay.void',{id});await reload();render();toast(r.notice||'Voided')}catch(x){toast(x.message);rerender()}};
+ else if(d.bkstsend)h=async()=>{const id=$('#bkst').value;if(!id)return;b.disabled=true;try{const r=await api('/api/school?a=pay.statement',{recipient_id:id});toast(r.notice||'Sent')}catch(x){toast(x.message)}b.disabled=false};
+ if(h){e.preventDefault();e.stopImmediatePropagation();h()}},true);
+document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='bkform')return;e.preventDefault();e.stopImmediatePropagation();
+ if(!S.bkArm){S.bkArm=true;rerender();return}
+ S.bkArm=false;const btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Sending…';
+ try{const r=await api('/api/school?a=pay.send',{recipients:S.bk.sel,amount:+S.bk.amount,category:S.bk.category,memo:S.bk.memo.trim(),kind:S.bk.kind});S.bk.sel=[];S.bk.amount='';S.bk.memo='';await reload();render();toast(r.notice||'Recorded')}
+ catch(x){toast(x.message);rerender()}},true);
 
 /* ---------- RENDER + EVENTS ---------- */
 function render(){

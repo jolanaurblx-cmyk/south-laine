@@ -17,6 +17,7 @@ The website for South Laine Middle School (Laine ISD): the public school site pl
 - **Files and reports:** student files, transcripts and closing a term. Reports are sent as Discord DMs: grade, attendance, discipline, academic history, academic standing (Honor Roll and At Risk), operations, enrollment, student support, hiring and staffing reports, plus warning, detention and suspension notices.
 - **Enrollment notifications:** applicants get a Discord DM from the Laine SIS bot when their form is received, enters the lottery, or is accepted, declined (with an optional reason) or waitlisted. Enrollment can be opened or closed, with an optional News post and a post in a Discord channel.
 - **Students and Terms** (Directional Team: Principal, Directors and Owners): edit a student's Roblox username, Roblox user ID, character name or grade; remove a student and all their records; rename the current or past terms; remove a closed term from transcripts.
+- **Banking** (Reports → Banking; Principal, Directors and Owners): record Robux payments (paychecks, bonuses, event prizes) for one person or many at once. Each person gets a Discord payment notice saying whether it was a real group payout or roleplay pay. Includes a payment ledger with voiding, statements, a Banking Report, and **My Payments** for each person. Setup: run `supabase/banking.sql`.
 - **Sample caseload:** an Owner can load 16 fictional students, with full records and sample applications, to try things out, then remove them in one click.
 - **Student portal:** each student's own schedule, grades, attendance and advising.
 - **Roblox verification:** optional Roblox account linking, with positions checked against the South Laine MS Roblox group.
@@ -132,6 +133,11 @@ In **Roles and Group** (Owner only), click **Load Sample Caseload**. It adds 16 
 
 ### 10. Assignments
 In Supabase, open **SQL Editor → New query**, paste all of `supabase/assignments.sql`, and click **Run**. Teachers then use the portal's **Assignments** tab, and students use **My Assignments**.
+
+### 10b. Banking
+In Supabase, open **SQL Editor → New query**, paste all of `supabase/banking.sql`, and click **Run**. Banking is under **Reports → Banking**.
+
+Recording a payment does **not** move any Robux. For a real payout, send it first in Creator Hub (your group → **Revenue → Payouts**). Then record it as a **Group payout**. Use **Roleplay pay** for pretend money in the roleplay. The notice tells the person which one it is.
 
 ### 11. Roblox game connection (Phase 3)
 The game and the SIS Portal talk through a private **game key**. With it connected:

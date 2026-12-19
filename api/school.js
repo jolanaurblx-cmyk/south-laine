@@ -15,10 +15,11 @@ import { CATEGORIES, STATUSES, recalc, forStudent } from '../lib/assignments.js'
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TERM_DEFAULT = 'Term 1 · Winter 2026–27';
 import { TOPICS, TIMES, PLACES } from '../lib/advising.js';
+import { CATEGORIES as PAY_CATS, KINDS as PAY_KINDS, paymentNotice, voidNotice, statement } from '../lib/bank.js';
 const NURSE_ACTIONS = ['First aid, returned to class', "Rested in nurse's office", 'Sent home (left session)', 'Referred to Student Support'];
 
 const nameOf = u => u.display_name || u.global_name || u.username;
-const ACADEMIC = ['attendance', 'gradebook', 'refs', 'records', 'review', 'health', 'files', 'meetings', 'reports', 'courses', 'manage'];
+const ACADEMIC = ['attendance', 'gradebook', 'refs', 'records', 'review', 'health', 'files', 'meetings', 'reports', 'courses', 'manage', 'banking'];
 function need(me, tool) { if (!may(me, tool)) throw new HttpError(403, 'Your position does not have access to this tool.'); }
 const isLeader = me => ['principal', 'owner'].includes(me.rank);
 
@@ -101,6 +102,11 @@ export default handler(async (req, res) => {
     if (tools.health) out.health = await list('health_visits', { order: 'created_at.desc' });
     if (tools.files || tools.reports || tools.records || tools.manage) out.history = await list('history');
     if (tools.reports) out.sent = await list('reports_sent', { order: 'created_at.desc', limit: 50 });
+    if (tools.banking) {
+      try { out.payments = await list('payments', { order: 'created_at.desc', limit: 1000 }); }
+      catch { out.payments = []; out.bankingSetup = 'Run supabase/banking.sql in the Supabase SQL Editor to turn on Banking.'; }
+      out.payees = (await list('users')).filter(u => u.rank && u.rank !== 'visitor').map(u => ({ id: u.id, name: nameOf(u), rank: u.rank, username: u.username }));
+    }
     if (tools.gradebook) {
       const asgs = await list('assignments', { where: { term }, order: 'created_at.desc' });
       out.assignments = mine ? asgs.filter(x => mine.includes(x.course)) : asgs;
@@ -458,6 +464,51 @@ export default handler(async (req, res) => {
       for (const h of rows) await remove('history', { id: h.id });
       await audit(who, `removed the past term ${name} from ${rows.length} transcripts`);
       return done();
+    }
+
+    /* ---- Banking: Robux payment notices ---- */
+    case 'pay.send': {
+      need(me, 'banking');
+      const ids = [...new Set(Array.isArray(b.recipients) ? b.recipients.map(String) : [])];
+      if (!ids.length) throw new HttpError(400, 'Pick at least one person to pay.');
+      if (ids.length > 50) throw new HttpError(400, 'You can pay up to 50 people at once.');
+      const amount = int(b.amount, { min: 1, max: 10000000, field: 'Amount' });
+      const category = oneOf(b.category, PAY_CATS, 'Category');
+      const kind = oneOf(b.kind, PAY_KINDS, 'Payment type');
+      const memo = str(b.memo || '', { max: 120, field: 'Memo' }) || null;
+      const users = await list('users');
+      const people = ids.map(id => users.find(u => u.id === id));
+      if (people.some(u => !u || u.rank === 'visitor')) throw new HttpError(400, 'Payments can only go to people who have signed in to the portal.');
+      let delivered = 0;
+      const sendOne = async u => {
+        const row = await insert('payments', { recipient_id: u.id, recipient_name: nameOf(u), recipient_rank: u.rank, amount, category, memo, kind, created_by: who });
+        const r = await sendDM(u.id, paymentNotice(row, who), 'payment.txt').catch(() => ({ ok: false, status: 'Not sent: could not reach Discord' }));
+        if (r.ok) delivered++;
+        await update('payments', { id: row.id }, { notice: r.status });
+      };
+      for (let i = 0; i < people.length; i += 4) await Promise.all(people.slice(i, i + 4).map(sendOne));
+      await audit(who, `recorded ${people.length === 1 ? 'a' : people.length} R$ ${amount.toLocaleString('en-US')} ${kind === 'Roleplay' ? 'roleplay ' : ''}${category.toLowerCase()} payment${people.length === 1 ? ` for ${nameOf(people[0])}` : 's'}`);
+      return done({ notice: `${people.length} payment${people.length === 1 ? '' : 's'} recorded · ${delivered} of ${people.length} Discord notices delivered` });
+    }
+    case 'pay.void': {
+      need(me, 'banking');
+      const p = await get('payments', { id: b.id });
+      if (!p) throw new HttpError(404, 'Payment not found.');
+      if (p.status === 'Voided') return done({ notice: 'Already voided.' });
+      await update('payments', { id: p.id }, { status: 'Voided', voided_by: who });
+      const r = await sendDM(p.recipient_id, voidNotice(p, who), 'payment.txt').catch(() => ({ ok: false, status: 'Not sent' }));
+      await audit(who, `voided a R$ ${p.amount.toLocaleString('en-US')} payment for ${p.recipient_name}`);
+      return done({ notice: `Payment voided · Discord: ${r.status}` });
+    }
+    case 'pay.statement': {
+      need(me, 'banking');
+      const u = await get('users', { id: String(b.recipient_id || '') });
+      if (!u) throw new HttpError(404, 'Person not found.');
+      const rows = await list('payments', { where: { recipient_id: u.id }, order: 'created_at.desc' });
+      const r = await sendDM(u.id, statement(nameOf(u), rows), 'statement.txt').catch(() => ({ ok: false, status: 'Not sent' }));
+      await insert('reports_sent', { title: `Payment Statement · ${nameOf(u)}`, recipient: `${nameOf(u)} (@${u.username})`, status: r.status, sent_by: who });
+      await audit(who, `sent a payment statement to ${nameOf(u)}`);
+      return done({ notice: `Statement · Discord: ${r.status}` });
     }
 
     /* ---- Reports sent as Discord messages ---- */

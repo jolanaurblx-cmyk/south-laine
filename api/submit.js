@@ -23,11 +23,15 @@ export default handler(async (req, res) => {
   const me = await requireUser(req);
 
   if (req.method === 'GET' && a === 'mine') {
+    let payments = [];
+    try { payments = await list('payments', { where: { recipient_id: me.id }, order: 'created_at.desc' }); } catch {} // banking.sql may not be run yet
+
     const [en, jobs] = await Promise.all([
       list('enroll_apps', { where: { discord_id: me.id }, order: 'created_at.desc' }),
       list('job_apps', { where: { discord_id: me.id }, order: 'created_at.desc' }),
     ]);
     return json(res, 200, {
+      payments: payments.map(p => ({ amount: p.amount, category: p.category, memo: p.memo, kind: p.kind, status: p.status, by: p.created_by, created_at: p.created_at })),
       enroll: en.map(x => ({ id: x.id, character: x.character, grade: x.grade, status: x.status, waitlist: x.waitlist, created_at: x.created_at })),
       jobs: jobs.map(x => ({ id: x.id, position: x.position, status: x.status, feedback: x.feedback, created_at: x.created_at })),
     });
