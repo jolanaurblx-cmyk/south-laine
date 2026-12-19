@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--navy:#0e1e3f;--navy2:#162b55;--silver:#c9ced8;--accent:#3d8bff;--bg:light-dark(#ffffff,#0a1428);--panel:light-dark(#f2f4f8,#12213f);--ink:light-dark(#0e1e3f,#e8ecf3);--mute:light-dark(#566079,#a3adc2);--line:light-dark(#dde2ea,#24365c);--good:#1f9d63;--bad:#d6334a;--warn:#c98a10}
+:root{color-scheme:light dark;--navy:#0e1e3f;--navy2:#162b55;--silver:#c9ced8;--accent:#3d8bff;--bg:light-dark(#ffffff,#0a1428);--panel:light-dark(#f2f4f8,#12213f);--ink:light-dark(#0e1e3f,#e8ecf3);--mute:light-dark(#566079,#a3adc2);--line:light-dark(#dde2ea,#24365c);--good:#1f9d63;--good-bg:#157a4d;--warn-bg:#8f5c00;--bad:#d6334a;--warn:#c98a10}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Google Sans',system-ui,sans-serif;overflow-x:clip}
@@ -60,7 +60,15 @@ header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5;border-
  .menu{position:static;display:block;box-shadow:none;border:0;background:transparent;color:#dfe5ef;padding:0 0 6px 16px;min-width:0}
  .menu a:hover{background:var(--navy2)}
 }
+/* Accessibility */
+.crumb a{display:inline-block;padding:4px 2px;min-height:24px}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-weight:700;border:2px solid #fff}
+.skip:focus{top:12px}
+.tscroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+.tscroll>table{min-width:100%}
+[tabindex="-1"]:focus{outline:none}
 </style>
+<button class="skip" type="button" onclick="const h=document.querySelector('#app h1,#app h2');(h||document.getElementById('app')).focus()">Skip to main content</button>
 <header id="hdr">
  <div class="util"><div class="wrap"><div class="nav" id="util"></div><a class="btn" href="#enroll">Enroll</a><a class="btn" href="#portal">SIS Portal</a></div></div>
  <div class="bar"><div class="wrap">
@@ -157,11 +165,11 @@ summary{font-weight:600;cursor:pointer;min-height:24px}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 th{font-size:13px;color:var(--mute);font-weight:600}
-.t-student{background:#5b6b8c}.t-owner{background:#d6334a}.t-dir{background:#0b7a8a}.t-coord{background:#a8730c}.t-acad{background:#1f9d63}.t-sup{background:#6f4fd8}
-.open{background:var(--good)}.closed{background:#6b7280}
+.t-student{background:#5b6b8c}.t-owner{background:#d6334a}.t-dir{background:#0b7a8a}.t-coord{background:#8f5c00}.t-acad{background:#157a4d}.t-sup{background:#6f4fd8}
+.open{background:var(--good-bg)}.closed{background:#6b7280}
 .pos{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:12px 0 28px}
 .pos .card ul{padding-left:18px;margin:8px 0 0;font-size:15px}
-.m-Requested{background:var(--warn)}.m-Scheduled{background:var(--accent)}.m-Completed{background:var(--good)}.m-Declined,.m-Cancelled{background:#6b7280}
+.m-Requested{background:var(--warn-bg)}.m-Scheduled{background:var(--accent)}.m-Completed{background:var(--good-bg)}.m-Declined,.m-Cancelled{background:#6b7280}
 .src{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid var(--line)}
 .pickbox{display:grid;gap:10px;margin-top:16px}
 .hs{border-radius:50%;display:inline-grid;place-items:center;overflow:hidden;font:700 17px Montserrat,sans-serif;color:#fff;flex:none;border:2px solid var(--silver)}
@@ -169,13 +177,13 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .who-cell{display:flex;align-items:center;gap:12px}.who-cell a{font-size:13px}
 .rid{max-width:150px}
 .dirs table{table-layout:fixed}.dirs th:first-child{width:40%}
-.st-Pending{background:var(--warn)}.st-Approved{background:var(--good)}.st-Denied{background:var(--bad)}
+.st-Pending{background:var(--warn-bg)}.st-Approved{background:var(--good-bg)}.st-Denied{background:var(--bad)}
 .rv{border-left:4px solid var(--warn)}.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:18px}
 .note{padding:12px 0;border-bottom:1px solid var(--line)}.note p{margin:4px 0}
 .tag{font-size:12px;font-weight:700;color:#fff;padding:2px 8px;border-radius:99px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{border-radius:0;background:transparent;color:var(--ink);min-height:36px;padding:0 10px;font-size:13px}
-.seg button.on.P{background:var(--good);color:#fff}.seg button.on.T{background:var(--warn);color:#fff}.seg button.on.A{background:var(--bad);color:#fff}
+.seg button.on.P{background:var(--good-bg);color:#fff}.seg button.on.T{background:var(--warn-bg);color:#fff}.seg button.on.A{background:var(--bad);color:#fff}
 .feed div{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 .feed small{color:var(--mute);display:block}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -262,7 +270,7 @@ legend{font-size:14px;font-weight:600;padding:0 6px}
 label.ck{display:flex;align-items:center;gap:8px;font-weight:400;font-size:15px;min-height:40px}
 label.ck input{width:20px;height:20px;accent-color:var(--sage-d)}
 .wrapseg{flex-wrap:wrap}
-.en-Pending{background:var(--warn)}.en-Lotterypool{background:#6b5fa8}.en-Waitlisted{background:#6b7280}.en-Accepted{background:var(--sage-d)}.en-Declined{background:#9ca3af}
+.en-Pending{background:var(--warn-bg)}.en-Lotterypool{background:#6b5fa8}.en-Waitlisted{background:#6b7280}.en-Accepted{background:var(--sage-d)}.en-Declined{background:#6b7280}
 button[disabled]{opacity:.45;cursor:not-allowed}
 /* staff cards */
 .team-h{margin-bottom:34px}.team-h h2{margin-bottom:8px}
@@ -430,7 +438,7 @@ button.danger{background:var(--bad)}
 .dm-body small{color:#949ba4;font-size:12px}.dm-body b{color:#f2f3f5}.dm-body .li{padding-left:6px}
 @media(max-width:600px){.dm-body{padding-left:0}}
 </style>
-<div id="toast" class="toast" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
 {
@@ -475,7 +483,7 @@ const ACC={
  staff:['dir-affairs','office-manager','principal'],
  game:[],log:['principal']};
 const may=k=>!!S.tools?.[k];
-const TCOL={student:'#5b6b8c',owner:'#d6334a',dir:'#0b7a8a',coord:'#c98a10',acad:'#1f9d63',sup:'#6f4fd8'};
+const TCOL={student:'#5b6b8c',owner:'#d6334a',dir:'#0b7a8a',coord:'#8f5c00',acad:'#157a4d',sup:'#6f4fd8'};
 const STAFF0=[['Principal Ortega','ortega_lisd','principal'],['Mr. Dunn','dunn_ops','dir-ops'],['Ms. Reyes','reyes.affairs','dir-affairs'],['Mr. Kim','kim_campuslife','dir-life'],['Ms. Allen','allen.enroll','coord-enroll'],['Mr. Price','price_events','coord-activities'],['Ms. Grant','grant.support','coord-support'],['Mr. Shaw','shaw_advising','senior-advisor'],['Ms. Patel','patel.advises','advisor'],['Mr. Hale','hale.teaches','instructor'],['Ms. Brooks','brooks_eng','instructor'],['Coach Rivera','rivera.pe','instructor'],['Mrs. Lowe','lowe_office','office-manager'],['Nurse Adams','adams.nurse','nurse'],['laine_dev','laine_dev','owner']];
 const ACCTS=[{id:'u0',name:'maya_rides',disc:'maya_rides',rank:'student'},...STAFF0.map(([n,d,r],i)=>({id:'u'+(i+1),name:n,disc:d,rank:r}))].map(a=>({...a,color:TCOL[RANKS[a.rank].t]}));
 /* Roblox avatar headshots. On the real site, point HS_API at your own server route that calls
@@ -827,7 +835,7 @@ function def(){
  }};
 let S;
 const save=()=>{};
-const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)};
+const toast=m=>{const t=$('#toast');t.hidden=false;t.textContent='';setTimeout(()=>t.textContent=m,30);clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)};
 const IS=(...r)=>!!S.user&&r.includes(S.user.rank);
 const can=min=>S.user&&RANKS[S.user.rank].lvl>=RANKS[min].lvl;
 const logIt=()=>{};
@@ -1797,15 +1805,28 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='bkform'
  catch(x){toast(x.message);rerender()}},true);
 
 /* ---------- RENDER + EVENTS ---------- */
+// After each render: fix skipped heading levels for screen readers, let wide tables
+// scroll inside their card, and make headings focusable for page changes.
+function a11yPass(){
+ const app=$('#app'),stack=[];
+ app.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(h=>{const n=+h.tagName[1];h.removeAttribute('aria-level');while(stack.length&&stack[stack.length-1].o>=n)stack.pop();const eff=Math.min(n,(stack.length?stack[stack.length-1].e:0)+1);if(eff!==n)h.setAttribute('aria-level',eff);stack.push({o:n,e:eff})});
+ app.querySelectorAll('table').forEach(t=>{const p=t.parentElement;if(p.classList.contains('tscroll')||getComputedStyle(p).overflowX!=='visible')return;const w=document.createElement('div');w.className='tscroll';p.insertBefore(w,t);w.appendChild(t)});
+ app.querySelectorAll('h1,h2').forEach(h=>h.tabIndex=-1);
+}
+function focusView(sel){requestAnimationFrame(()=>{const h=$(sel);if(h){h.focus({preventScroll:true})}})}
+let lastRoute=null;
 function render(){
  const id=location.hash.slice(1)||'home';
  $('#app').innerHTML=pageFor(id)+bioModal();
  const root=rootOf(id);
  document.querySelectorAll('[data-root]').forEach(a=>a.classList.toggle('on',a.dataset.root===root));
  $('#hdr').classList.remove('open');document.activeElement?.blur?.();
- hydrateHS();save();
+ hydrateHS();save();a11yPass();
+ const h1=$('#app h1');document.title=(h1&&id!=='home'?h1.textContent.trim()+' · ':'')+'South Laine Middle School · Laine ISD';
+ if(lastRoute!==null&&lastRoute!==id)focusView('#app h1');
+ lastRoute=id;
 }
-const rerender=()=>{$('#app').innerHTML=P.portal();hydrateHS();save()};
+const rerender=()=>{$('#app').innerHTML=P.portal();hydrateHS();save();a11yPass()};
 
 function decide(r,st,rc){
  r.st=st;r.rev=S.user.name;r.rc=rc;r.dd=today();
@@ -1850,7 +1871,7 @@ document.addEventListener('click',e=>{
  if(d.act==='dc'){$('#pick').hidden=false;return}
  if(d.act==='who'){S.user=ACCTS.find(a=>a.id===$('#who').value);S.tab='overview';rerender();toast(`Signed in as ${S.user.name}`);return}
  if(d.act==='logout'){S.user=null;rerender();return}
- if(d.tab){S.tab=d.tab;rerender();return}
+ if(d.tab){S.tab=d.tab;rerender();focusView('.pmain h2, #app h2');return}
  if(d.act==='sim'){const t=SIMS[Math.floor(Math.random()*SIMS.length)]();S.events.unshift({t,at:now()});rerender();toast('Game event received');return}
  if(d.act==='key'){logIt('rotated the game API key');rerender();toast('New API key issued (demo)');return}
  if(d.act==='allP'){const c=cur();roster(c).forEach(s=>S.att[s+'|'+c]='P');logIt(`marked all present in ${c}`);rerender();return}
