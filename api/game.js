@@ -16,7 +16,7 @@ import { list, get, insert, upsert, setting, setSetting, audit } from '../lib/db
 import { scheduleOf, COURSES } from '../lib/courses.js';
 import { forStudent } from '../lib/assignments.js';
 import { may, RANKS } from '../lib/ranks.js';
-import { periodNow, centralNow } from '../lib/bell.js';
+import { periodNow, centralNow, centralLabel } from '../lib/bell.js';
 import { TOPICS, TIMES, PLACES } from '../lib/advising.js';
 
 const TERM_DEFAULT = 'Term 1 · Winter 2026–27';
@@ -104,6 +104,16 @@ async function playerData(uid, uname) {
   const openMeetings = meetings.filter(m => ['Requested', 'Scheduled'].includes(m.status)).map(m => ({
     topic: m.topic, status: m.status, when: m.meet_at ? String(m.meet_at).replace('T', ' ') : '', where: m.meet_place || '', with: m.handled_by || '', message: m.reply || '',
   }));
+  // Meetings staff scheduled with this student (meetings.sql may not be run yet).
+  try {
+    const keys = [`s:${st.id}`, ...(st.discord_id ? [`u:${st.discord_id}`] : [])];
+    const rows = await list('appointment_people', { where: { person: keys } });
+    const appts = rows.length ? await list('appointments', { where: { id: rows.map(r => r.appointment_id) }, order: 'starts_at.asc' }) : [];
+    for (const m of appts) {
+      if (m.status === 'Cancelled' || Date.parse(m.starts_at) + m.minutes * 60000 < Date.now()) continue;
+      openMeetings.push({ topic: m.title, status: 'Scheduled', when: centralLabel(m.starts_at), where: m.place, with: m.organizer_name || '', message: m.notes || '' });
+    }
+  } catch {}
   return {
     ok: true, enrolled: true, term, staff,
     student: { username: st.roblox_user, character: st.character || '', grade: st.grade },

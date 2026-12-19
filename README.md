@@ -18,6 +18,8 @@ The website for South Laine Middle School (Laine ISD): the public school site pl
 - **Enrollment notifications:** applicants get a Discord DM from the Laine SIS bot when their form is received, enters the lottery, or is accepted, declined (with an optional reason) or waitlisted. Enrollment can be opened or closed, with an optional News post and a post in a Discord channel.
 - **Students and Terms** (Directional Team: Principal, Directors and Owners): edit a student's Roblox username, Roblox user ID, character name or grade; remove a student and all their records; rename the current or past terms; remove a closed term from transcripts.
 - **Banking** (Reports → Banking; Principal, Directors and Owners): record Robux payments (paychecks, bonuses, event prizes) for one person or many at once. Each person gets a Discord payment notice saying whether it was a real group payout or roleplay pay. Includes a payment ledger with voiding, statements, a Banking Report, and **My Payments** for each person. Setup: run `supabase/banking.sql`.
+- **Meetings:** staff schedule meetings with students or other staff (date, time in Central, length, place, notes). Invitations go out as Discord DMs. Invitees accept or decline in the portal, and rescheduling or cancelling notifies everyone. Meetings also show on the dashboard and in the in-game SIS panel. Setup: run `supabase/meetings.sql`.
+- **Simpler portal:** a slim header, a grouped sidebar that folds open and closed with icons and "needs attention" counts, a Sections menu on phones, an Overview dashboard, and **Jump to…** search (press `/`).
 - **Sample caseload:** an Owner can load 16 fictional students, with full records and sample applications, to try things out, then remove them in one click.
 - **Student portal:** each student's own schedule, grades, attendance and advising.
 - **Roblox verification:** optional Roblox account linking, with positions checked against the South Laine MS Roblox group.
@@ -138,6 +140,9 @@ In Supabase, open **SQL Editor → New query**, paste all of `supabase/assignmen
 In Supabase, open **SQL Editor → New query**, paste all of `supabase/banking.sql`, and click **Run**. Banking is under **Reports → Banking**.
 
 Recording a payment does **not** move any Robux. For a real payout, send it first in Creator Hub (your group → **Revenue → Payouts**). Then record it as a **Group payout**. Use **Roleplay pay** for pretend money in the roleplay. The notice tells the person which one it is.
+
+### 10c. Meetings
+In Supabase, open **SQL Editor → New query**, paste all of `supabase/meetings.sql`, and click **Run**. Meetings are in the portal under **General → Meetings**.
 
 ### 11. Roblox game connection (Phase 3)
 The game and the SIS Portal talk through a private **game key**. With it connected:
