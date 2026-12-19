@@ -6,7 +6,7 @@ import { list, get, insert, update, remove, setting, setSetting, audit } from '.
 import { requireUser } from '../lib/session.js';
 import { may, isStaffRank, POSITIONS, RANKS } from '../lib/ranks.js';
 import { caps, enrolledCounts, seatsOpen, raiseAlert, renumberWaitlist, enrollFromApp, shuffle } from '../lib/enroll.js';
-import { groupRoles, groupId } from '../lib/roblox.js';
+import { groupRoles, groupId, effectiveRank, ownerIds } from '../lib/roblox.js';
 import { loadSample, removeSample, sampleCount } from '../lib/sample.js';
 import { notifyApplicant, notifyMany, announceEnrollment, siteOf } from '../lib/notify.js';
 
@@ -37,9 +37,7 @@ export default handler(async (req, res) => {
     if (may(me, 'apps')) out.apps = await list('job_apps', { order: 'created_at.desc' });
     if (may(me, 'log')) out.log = await list('audit_log', { order: 'created_at.desc', limit: 200 });
     if (may(me, 'roles')) {
-      out.roleMap = await setting('role_map', {});
       out.groupMap = await setting('group_rank_map', {});
-      out.verifyMode = await setting('verify_mode', 'discord');
       out.groupId = groupId();
       out.robloxConfigured = !!process.env.ROBLOX_CLIENT_ID;
       try { out.groupRoles = await groupRoles(); } catch { out.groupRoles = null; }
@@ -243,23 +241,22 @@ export default handler(async (req, res) => {
     }
     case 'roles.set': {
       need(me, 'roles');
-      const map = {};
-      for (const [roleId, rank] of Object.entries(b.map || {})) {
-        if (!/^\d{15,20}$/.test(roleId)) throw new HttpError(400, `"${roleId}" is not a Discord role ID.`);
-        map[roleId] = oneOf(rank, Object.keys(RANKS).filter(r => r !== 'visitor'), 'Position');
+      const gm = {};
+      for (const [rk, pos] of Object.entries(b.groupMap || {})) {
+        const n = int(rk, { min: 1, max: 255, field: 'Group rank' });
+        gm[n] = oneOf(pos, Object.keys(RANKS).filter(r => r !== 'visitor'), 'Position');
       }
-      await setSetting('role_map', map);
-      if (b.groupMap) {
-        const gm = {};
-        for (const [rk, pos] of Object.entries(b.groupMap)) {
-          const n = int(rk, { min: 1, max: 255, field: 'Group rank' });
-          gm[n] = oneOf(pos, Object.keys(RANKS).filter(r => r !== 'visitor'), 'Position');
-        }
-        await setSetting('group_rank_map', gm);
+      await setSetting('group_rank_map', gm);
+      // Update everyone's position now, from the group rank saved at their last sign-in.
+      let changed = 0;
+      for (const u of await list('users')) {
+        if (String(u.id).startsWith('dev-')) continue;
+        const { rank } = await effectiveRank({ groupRank: u.roblox_user_id ? u.group_rank || 0 : 0, isOwner: ownerIds('OWNER_DISCORD_IDS').includes(String(u.id)), robloxId: u.roblox_user_id });
+        const next = rank === 'visitor' && u.rank === 'student' ? 'student' : rank;
+        if (next !== u.rank) { await update('users', { id: u.id }, { rank: next, roblox_rank: rank }); changed++; }
       }
-      if (b.mode) await setSetting('verify_mode', oneOf(b.mode, ['discord', 'roblox', 'both'], 'Verification'));
-      await audit(who, `updated position mapping (verification: ${b.mode || 'unchanged'})`);
-      return done();
+      await audit(who, `updated the Roblox group rank table (${changed} position${changed === 1 ? '' : 's'} changed)`);
+      return done({ message: `Saved. ${changed} position${changed === 1 ? '' : 's'} updated.` });
     }
   }
   throw new HttpError(404, 'Unknown action');

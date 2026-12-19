@@ -818,11 +818,31 @@ footer .bottom{border-top:1px solid var(--hair);color:var(--mute)}
 footer .btn{background:var(--navy);color:#fff}
 
 .login .btn.dc,.login .btn.rbx{border-radius:999px;min-height:48px}
-.login .btn.rbx{display:flex;justify-content:center;align-items:center;width:100%;background:#fff;color:var(--ink);border:1px solid var(--hair)}
-.login .btn.rbx:hover{background:var(--soft)}
+.login .btn.rbx,.login .btn.dc{display:flex;justify-content:center;align-items:center;width:100%}
+.login .btn.main{background:var(--navy);color:#fff;border:1px solid var(--navy)}
+.login .btn.main:hover{background:#1d3260}
+.login .btn.alt{background:#fff;color:var(--ink);border:1px solid var(--hair)}
+.login .btn.alt:hover{background:var(--soft)}
+.emb{position:relative;background:#2b2d31;border-left:4px solid #13233f;border-radius:4px;padding:10px 14px 12px 12px;margin-top:6px;max-width:520px;font-size:14px;line-height:1.4}
+.emb .eth{position:absolute;top:12px;right:14px;width:72px;height:72px;object-fit:contain}
+.emb .eau{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;color:#f2f3f5;margin:2px 90px 6px 0}
+.emb .eau img{width:24px;height:24px;border-radius:50%}
+.emb .eti{color:#00a8fc;font-weight:700;font-size:16px;margin:0 90px 6px 0}
+.emb .ede{margin-right:90px;color:#dbdee1}
+.emb .efs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;margin-top:10px}
+.emb .ef{grid-column:1/-1;min-width:0}.emb .ef.in{grid-column:auto}
+.emb .ef>b{display:block;color:#f2f3f5;font-size:14px;margin-bottom:2px}
+.emb .ef a,.emb .ede a{color:#00a8fc}
+.emb pre{margin:2px 0;font-size:12px}
+.emb .efo{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:#b5bac1}
+.emb .efo img{width:20px;height:20px;border-radius:50%}
+.efile{margin:8px 0 0;font-size:13px;color:#b5bac1}
+@media (max-width:560px){.emb .efs{grid-template-columns:1fr 1fr}.emb .eth{width:48px;height:48px}.emb .eau,.emb .eti,.emb .ede{margin-right:58px}}
+.mini{display:inline-block;font:600 12px/1.6 Inter,system-ui,sans-serif;color:#3c4656;background:#eef0f4;border-radius:999px;padding:1px 9px;margin-left:6px;vertical-align:middle}
 </style>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
+<script type="module">import * as E from '/embed.js';window.SLEmbed=E;dispatchEvent(new Event('slembed'))</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1095,8 +1115,19 @@ function mdHtml(t){let h=esc(t);
  h=h.replace(/```\n?([\s\S]*?)```/g,(m,c)=>`<pre>${c.replace(/\n$/,'')}</pre>`);
  h=h.split('\n').map(l=>l.startsWith('## ')?`<h4>${l.slice(3)}</h4>`:l.startsWith('-# ')?`<small>${l.slice(3)}</small>`:l.startsWith('- ')?`<div class="li">• ${l.slice(2)}</div>`:l).join('\n');
  h=h.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*([^*\n]+)\*/g,'<i>$1</i>');
+ h=h.replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
  h=h.replace(/<\/h4>\n/g,'</h4>').replace(/<\/pre>\n/g,'</pre>');
  return h.replace(/\n(?!<\/?pre)/g,'<br>')}
+/* Discord embed preview: the same converter the bot uses (embed.js) */
+function embedHtml(text){
+ if(!window.SLEmbed)return mdHtml(text);
+ const {embed:e,fits}=window.SLEmbed.toEmbed(text,{base:location.origin}),c='#'+e.color.toString(16).padStart(6,'0');
+ const t=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+ const md=t=>mdHtml(t).replace(/<\/div><br>/g,'</div>');
+ const fs=(e.fields||[]).map(f=>`<div class="ef${f.inline?' in':''}">${f.name==='\u200b'?'':`<b>${md(f.name)}</b>`}<div>${md(f.value)}</div></div>`).join('');
+ return `<div class="emb" style="border-left-color:${c}"><img class="eth" src="/emblem.png" alt=""><div class="eau"><img src="/emblem.png" alt="">${esc(e.author.name)}</div>
+  <div class="eti">${esc(e.title)}</div>${e.description?`<div class="ede">${md(e.description)}</div>`:''}${fs?`<div class="efs">${fs}</div>`:''}
+  <div class="efo"><img src="/emblem.png" alt="">${esc(e.footer.text)} • Today at ${t}</div></div>${fits?'':'<p class="efile">📎 Full report attached as a text file</p>'}`}
 const RID_HINT='Find it in the Roblox profile link: roblox.com/users/<b>ID</b>/profile';
 const tagR=r=>`<span class="tag t-${RANKS[r].t}">${esc(RANKS[r].n)}</span>`;
 /* Course Sequencing & Offerings. d = department, ty = Core/Elective, g = grades, h = honors, t = teacher, r = room */
@@ -1292,16 +1323,13 @@ privacy:`<p class="lead">Last updated December 19, 2026</p>
 <p>This policy explains what the South Laine Middle School website and the Laine SIS Portal ("the site") collect, why, and what you can do about it. The short version: we collect only what we need to run the roleplay school, we never sell it, and we don't use ads or tracking.</p>
 
 <h3>1. What we collect</h3>
-<p><b>When you sign in with Discord</b>, Discord shares:</p>
-<ul><li>your Discord user ID, username, display name or server nickname, and profile picture</li>
-<li>your roles in the Laine ISD Discord server, which we use only to work out your position (we store the position, not the role list)</li></ul>
-<p>We ask Discord for only two permissions: your basic profile (<code>identify</code>) and your membership in our server (<code>guilds.members.read</code>). We can't see your email, messages, other servers or friends.</p>
+<p><b>When you sign in with Roblox</b>, Roblox shares your Roblox user ID, username and display name. We look up your rank in the South Laine MS Roblox group to work out your portal position, and we show your Roblox avatar in the staff directory. We never see your Roblox password.</p>
+<p><b>Discord is optional.</b> If you sign in with Discord or connect it, Discord shares your Discord user ID, username, display name or server nickname, and profile picture, and confirms that you're in the Laine ISD Discord server. We use your Discord ID only to send you messages from the Laine SIS bot. We ask Discord for only two permissions: your basic profile (<code>identify</code>) and your membership in our server (<code>guilds.members.read</code>). We can't see your email, messages, other servers or friends.</p>
 <p><b>Enrollment form:</b> your Roblox username, an optional Roblox user ID, your character's name and background, grade, elective and club interests, which sessions you can attend, and how you heard about us.</p>
 <p><b>Employment application:</b> your roleplay name, Roblox username and optional user ID, the Discord ID you type in, gender, whether you're 15 or older (yes or no only, not your birthday), time zone, start date, the position, and your answers to the application questions.</p>
-<p><b>Linking your Roblox account (optional, but may be required for staff):</b> when you sign in with Roblox, Roblox shares your Roblox user ID and username. We look up your rank in the South Laine MS Roblox group to check your portal position, and we show your Roblox avatar in the staff directory.</p>
+
 <p><b>School records</b> for enrolled students, all part of the roleplay: class schedule, grades, attendance, transcripts and past terms, referrals (warnings, detentions and suspensions), advisor and staff notes, schedule change requests, advising meeting requests, roleplay nurse's office visits, and assignments with your scores and teacher feedback.</p>
 <p><b>Meetings:</b> when staff schedule a meeting with you, we store its title, time, place, notes, who is invited and each person's reply. We send you an invitation on Discord. Meetings you're invited to also appear in the South Laine game.</p>
-<p><b>Signing in with Roblox:</b> if you sign in with Roblox, Roblox tells us your Roblox user ID, username and display name. We use them to find your account, and to check your rank in the South Laine MS Roblox group if your school uses group ranks for positions. We never see your Roblox password.</p>
 <p><b>Payments:</b> if Laine ISD records a Robux payment for you (a group payout or roleplay pay), we store the amount, what it was for and who recorded it. We also send you a notice on Discord. You can see your own payments under My Payments, and leadership can see the payment ledger.</p>
 <p><b>In the Roblox game:</b> the South Laine game sends your Roblox user ID and username to the SIS Portal to find your record. It then shows you your own classes, grades, assignments, scores, feedback and advising meetings. When you check in at a classroom, your attendance is recorded. When you request advising at the kiosk, your request is saved like one from the website. Staff with a linked Roblox account can file referrals in the game, and these are saved to the student's record. Text typed in the game goes through Roblox's text filter first.</p>
 <p><b>Discord messages:</b> the Laine SIS bot sends you a direct message about your enrollment form (received, lottery, accepted, declined or waitlisted), and staff can send reports and notices (such as a grade report or a detention notice). We keep a record of what was sent, to whom and when.</p>
@@ -1353,7 +1381,7 @@ faq:faq([['Does it cost anything to attend?','No. Enrolling, attending classes a
 'more-info':cards([['Code of Conduct','Follow Roblox Community Standards and the Laine rules channel in Discord. Referrals are filed in the SIS Portal.'],['Privacy','The portal stores your Roblox and Discord Usernames, grades and attendance. Nothing else.'],['Appeals','Discipline decisions can be appealed to the school board through a Discord ticket.']]),
 'new-students':steps([['Fill out the enrollment form','Create your roleplay student and choose a grade on the <a href="#enroll">Enrollment Form</a>.'],['Join the Roblox group and Discord','Get the @Student role in the verify channel so the SIS Portal can find you.'],['Wait for your decision','The enrollment office reviews forms. If your grade is full, your form enters the enrollment lottery.'],['Come to orientation','Once accepted, sign in to the SIS Portal to see your schedule. Your first session starts with a campus tour.']]),
 transfer:`<p>Coming from another Roblox school? Welcome. Transfer Students enroll the same way as new students, then open a Discord ticket with:</p><ul><li>Your previous school and grade level</li><li>A screenshot of your old report card, if you have one</li><li>Any club or athletic roles you held</li></ul><p>An administrator places you in the right grade within a few days.</p>`,
-applyX:`<h3>Eligibility</h3><ul><li>A Roblox account in good standing</li><li>A Discord account (13 or older) to sign in to the SIS Portal</li><li>Able to attend at least two of the four weekly sessions (Monday–Thursday)</li></ul><h3>Seats and the enrollment lottery</h3><p>Each grade has a set number of seats so classes stay a good size. While seats are open, forms are reviewed in the order they arrive. Once a grade is full, new forms join that grade's lottery pool, and administrators draw names at random. Applicants who aren't drawn go on a numbered waitlist and are offered seats as they open.</p>%%SEATS%%<a class="btn" href="#enroll" style="margin-top:14px">Go to the Enrollment Form</a>`,
+applyX:`<h3>Eligibility</h3><ul><li>A Roblox account in good standing</li><li>Your Roblox account to sign in to the SIS Portal (a Discord account, 13 or older, is optional)</li><li>Able to attend at least two of the four weekly sessions (Monday–Thursday)</li></ul><h3>Seats and the enrollment lottery</h3><p>Each grade has a set number of seats so classes stay a good size. While seats are open, forms are reviewed in the order they arrive. Once a grade is full, new forms join that grade's lottery pool, and administrators draw names at random. Applicants who aren't drawn go on a numbered waitlist and are offered seats as they open.</p>%%SEATS%%<a class="btn" href="#enroll" style="margin-top:14px">Go to the Enrollment Form</a>`,
 'new-here':`<p class="lead">Your first session, step by step.</p>`+steps([['Spawn at the front office','Staff check you in and point you to homeroom.'],['Follow the bell','Each period lasts about 10 minutes. Walk to the next room when the bell rings.'],['Check in to each class','Touch the check-in pad in the classroom so attendance marks you present.'],['Check the portal afterwards','Your grades and attendance appear in the SIS Portal.']]),
 traditions:cards([['Mustang Stampede','The first session of every term: a whole-school race across campus.'],['Spirit Thursdays','Wear navy and silver on the Thursday before a game.'],['Homecoming week','Dress-up days, a pep rally and the homecoming game.'],['Graduation','Seniors walk the stage in the auditorium at the end of the year.']]),
 campus:cards([['Main hall','Front office, homerooms and the clock tower.'],['Science wing','Science labs A and B and the Build Lab.'],['Gym','Basketball court, locker rooms and PE.'],['Auditorium','Assemblies, drama shows and graduation.'],['Cafeteria','Lunch between periods 3 and 4.'],['Courtyard','Club meetups and Spirit Friday events.']]),
@@ -1521,9 +1549,10 @@ const mobileNavHTML=()=>`<div class="wrap">${[...MENU,...UTIL].map(s=>s.k?`<deta
 /* ---------- PORTAL ---------- */
 function login(){return `<section class="page-head"><div class="wrap">${crumb([['home','Home'],['portal','SIS Portal']])}<h1>SIS Portal</h1><p>Grades, schedules, attendance and staff tools for South Laine Middle School.</p></div></section><div class="login"><div class="card">
  <img src="emblem-sm.webp" width="110" height="106" alt="" style="display:block;margin:0 auto 12px">
- <h2 style="text-align:center">Laine SIS Portal</h2><p style="text-align:center;color:var(--mute)">Sign in with Discord${S.robloxLogin?' or Roblox':''}. Your position comes from your Laine ISD roles${S.robloxLogin?' and Roblox group rank':''}.</p>
- ${S.loaded?`<a class="btn dc" href="/api/auth?a=login" data-act="dc">Continue with Discord</a>${S.robloxLogin?`<a class="btn rbx" href="/api/auth?a=roblox-login" style="margin-top:10px">Continue with Roblox</a><p class="demo" style="text-align:center;margin-top:10px">Staff: sign in with Discord the first time and link your Roblox account under Overview. After that, Roblox sign-in works too.</p>`:''}`:'<p style="text-align:center">Loading…</p>'}
- <p class="demo" style="text-align:center;margin-top:14px">${S.robloxLogin?'To sign in with Discord, you need to be a member of the Laine ISD Discord server.':'You need to be a member of the Laine ISD Discord server.'} By signing in, you agree to the <a href="#terms">Terms of Service</a> and <a href="#privacy">Privacy Policy</a>.</p></div></div>`}
+ <h2 style="text-align:center">Laine SIS Portal</h2><p style="text-align:center;color:var(--mute)">Sign in with your Roblox account. Your position comes from your rank in the <a href="https://www.roblox.com/communities/599067331/South-Laine-MS">South Laine MS Roblox group</a>.</p>
+ ${S.loaded?`${S.robloxLogin?`<a class="btn rbx main" href="/api/auth?a=roblox-login">Continue with Roblox</a>`:''}<a class="btn dc alt" href="/api/auth?a=login" data-act="dc" style="margin-top:10px">Continue with Discord</a>
+ <p class="demo" style="text-align:center;margin-top:10px">Discord is optional. Connect it if you'd like reports, enrollment updates and meeting invitations as Discord messages.</p>`:'<p style="text-align:center">Loading…</p>'}
+ <p class="demo" style="text-align:center;margin-top:14px">By signing in, you agree to the <a href="#terms">Terms of Service</a> and <a href="#privacy">Privacy Policy</a>.</p></div></div>`}
 
 const tl=t=>typeof t.n==='function'?t.n():t.n;
 const TABS=[
@@ -1556,7 +1585,7 @@ const TABS=[
  {id:'reports',n:'Reports',g:'Leadership',ok:()=>may('reports')},
  {id:'announce',n:'Announcements',g:'Campus Life',ok:()=>may('announce')},
  {id:'events',n:'Calendar Events',g:'Campus Life',ok:()=>may('events')},
- {id:'roles',n:'Roles and Group',g:'Owner',ok:()=>may('roles')},
+ {id:'roles',n:'Roblox Group Ranks',g:'Owner',ok:()=>may('roles')},
  {id:'gamelink',n:'Game Connection',g:'Owner',ok:()=>S.user?.rank==='owner'}];
 
 
@@ -1776,11 +1805,11 @@ reports(){
   <label>Send to<select data-rp="to">${recips.map(([k,n])=>`<option value="${k}" ${r.to===k?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
   ${r.to==='custom'?`<label>Discord username<input data-rp="custom" value="${esc(r.custom)}" placeholder="username"></label>`:''}
   <div class="row"><button type="button" data-act="rsend" ${text&&toName?'':'disabled'} class="${S.rArm?'danger':''}">${S.rArm?`Confirm: send to @${esc(toName)}`:'Send on Discord'}</button><button type="button" class="ghost" data-act="rcopy" ${text?'':'disabled'}>Copy for Discord</button></div>
-  ${n>2000?`<p class="demo" style="margin:0">This report is ${n} characters, over Discord's 2,000 limit for one message. It will be sent as a .txt file attached to a short message.</p>`:''}
+  ${text&&window.SLEmbed&&!window.SLEmbed.toEmbed(text).fits?`<p class="demo" style="margin:0">This report is too long for one Discord embed. It will be sent as a short embed with the full report attached as a .txt file.</p>`:''}
  </form>
  <div><div class="dmprev"><div class="dm-head"><span class="hs" style="width:40px;height:40px;font-size:15px;background:var(--sage-d);border:0">SIS</span><div><b>Laine SIS</b> <span class="bot">APP</span><small>Today</small></div></div>
-  <div class="dm-body" id="rtext">${text?mdHtml(text):'<i>Choose a referral to build this notice.</i>'}</div></div>
-  <p class="demo" style="margin:8px 2px">${n} characters · Discord preview</p></div></div>
+  <div class="dm-body" id="rtext">${text?embedHtml(text):'<i>Choose a referral to build this notice.</i>'}</div></div>
+  <p class="demo" style="margin:8px 2px">Discord preview · sent as an embed from the Laine SIS bot</p></div></div>
  <h3 style="margin-top:26px">Sent Reports</h3>
  ${S.rsent.length?`<table class="stack"><thead><tr><th>Sent</th><th>Report</th><th>To</th><th>By</th><th>Status</th></tr></thead><tbody>${S.rsent.map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(x.t)}</td><td>@${esc(x.to)}</td><td>${esc(x.by)}</td><td><span class="tag open">${esc(x.st)}</span></td></tr>`).join('')}</tbody></table>`:'<p class="demo">No reports sent yet.</p>'}`},
 
@@ -1832,12 +1861,12 @@ overview(){
  if(may('enroll'))kp.push(['Enrollment forms to review',S.en.filter(a=>a.st==='Pending').length],['In the lottery pool',S.en.filter(a=>a.st==='Lottery pool').length]);
  if(may('apps'))kp.push(['Job applications to review',S.apps.filter(a=>a.st==='Pending').length]);
  kp.push(['Open positions',POS.filter(p=>S.open[p.id]).length]);
- return `<h2>Welcome, ${esc(u.name)}</h2><p class="demo">Signed in with Discord as @${esc(u.disc)} · ${tagR(u.rank)}</p>
+ return `<h2>Welcome, ${esc(u.name)}</h2><p class="demo">${u.discord_linked?`Signed in as @${esc(u.disc)}${u.roblox_linked?` · Roblox: ${esc(u.roblox_username)}`:''}`:`Signed in with Roblox as ${esc(u.roblox_username||u.name)}`} · ${tagR(u.rank)}</p>
  ${may('enroll')?openAlerts().map(a=>`<div class="alert"><b>Enrollment cap reached</b><p>${alertText(a)}</p><button data-tab="enroll">Go to Enrollment</button></div>`).join(''):''}
  ${u.staff?`<div class="kpis">${kp.map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('')}</div>`:''}
  <div class="grid">
- ${u.rank==='visitor'?`<div class="card"><h3>Welcome to South Laine</h3><p>You're signed in, but you don't have a school role in the Discord server yet.</p><div class="row"><a class="btn" href="#enroll">Enroll as a Student</a><a class="btn ghost" href="#careers">Apply for a Staff Position</a></div></div>`:''}
- ${S.mystu?`<div class="card"><h3>${esc(S.chars[S.mystu]||S.mystu)} · ${GL[0]}th grade</h3><p>Average <b>${avg(S.mystu)}%</b> · ${esc(S.term)}</p><div class="row"><button data-tab="schedule">My Schedule</button><button class="ghost" data-tab="grades">My Grades</button><button class="ghost" data-tab="advising">Request Advising</button></div></div>`:(u.rank==='student'?`<div class="card"><h3>Your student record</h3><p>We couldn't find an enrollment record for your Discord account. If you enrolled with a different Discord account, ask the enrollment office.</p></div>`:'')}
+ ${u.rank==='visitor'?`<div class="card"><h3>Welcome to South Laine</h3><p>You're signed in, but you don't have a school role in the South Laine MS Roblox group yet.</p><div class="row"><a class="btn" href="#enroll">Enroll as a Student</a><a class="btn ghost" href="#careers">Apply for a Staff Position</a></div></div>`:''}
+ ${S.mystu?`<div class="card"><h3>${esc(S.chars[S.mystu]||S.mystu)} · ${GL[0]}th grade</h3><p>Average <b>${avg(S.mystu)}%</b> · ${esc(S.term)}</p><div class="row"><button data-tab="schedule">My Schedule</button><button class="ghost" data-tab="grades">My Grades</button><button class="ghost" data-tab="advising">Request Advising</button></div></div>`:(u.rank==='student'?`<div class="card"><h3>Your student record</h3><p>We couldn't find an enrollment record for this account. If you enrolled with a different Roblox or Discord account, ask the enrollment office.</p></div>`:'')}
  ${robloxCard()}
  ${pos.d?`<div class="card"><h3>Your Position</h3><p><b>${esc(pos.n)}</b> · ${TEAMS[pos.t]}</p><ul>${pos.d.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
  <div class="card"><h3>Latest News</h3>${S.news.slice(0,3).map(n=>`<div class="note"><b>${esc(n.t)}</b><br><small class="demo">${esc(n.d)}</small></div>`).join('')||'<p class="demo">No announcements yet.</p>'}</div>
@@ -1856,7 +1885,7 @@ profile(){
   <label>Bio<textarea id="p-bio" rows="5" maxlength="${BIOMAX}">${esc(S.user.bio)}</textarea></label>
   <div class="row"><button type="submit">Save Profile</button><a href="#directory">View the Staff Directory</a></div></form>`},
 staff(){
- return `<h2>Staff and Positions</h2><p>Positions come from Discord roles. To change someone's position, change their role in the Discord server. It updates the next time they sign in.</p>
+ return `<h2>Staff and Positions</h2><p>Positions come from Roblox group ranks. To change someone's position, change their rank in the South Laine MS Roblox group. It updates the next time they sign in.</p>
  ${TEAM_ORDER.map(t=>{const list=S.staff.filter(p=>RANKS[p.rank]?.t===t).sort((a,b)=>RANKS[b.rank].lvl-RANKS[a.rank].lvl);return `<h3 style="margin-top:20px">${TEAMS[t]}</h3>${list.length?`<table class="stack"><thead><tr><th>Name</th><th>Discord</th><th>Position</th><th>Roblox ID</th></tr></thead><tbody>${list.map(p=>`<tr><td>${person(p)}</td><td>@${esc(p.disc)}</td><td>${tagR(p.rank)}</td><td>${esc(p.rid||'—')}</td></tr>`).join('')}</tbody></table>`:'<p class="demo">No one in this team has signed in yet.</p>'}`}).join('')}`},
 roles(){
  const rows=Object.entries(S.roleMap||{});
@@ -1917,20 +1946,18 @@ courses(){
  ${Object.keys(CATALOG).map(c=>`<tr><td>${cName(c)}</td><td>${CATALOG[c].g.map(g=>g+'th').join(', ')}</td><td><select data-course="${esc(c)}" aria-label="Teacher for ${esc(c)}"><option value="">Not assigned</option>${opts(S.teachers?.[c])}</select></td><td><select data-csub="${esc(c)}" aria-label="Substitute for ${esc(c)}"><option value="">None</option>${opts(S.subs?.[c])}</select></td></tr>`).join('')}
  </tbody></table><div style="padding:16px"><button type="submit">Save Assignments</button></div></form>`},
 roles(){
- const rows=Object.entries(S.roleMap||{}),grows=Object.entries(S.groupMap||{}),gr=S.groupRoles||[];
+ const gr=S.groupRoles||[],gm=S.groupMap||{},norm=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,'');
+ const guess=name=>{const n=norm(name);if(/^(student|students|member|members)$/.test(n))return'student';const p=POS.find(p=>norm(p.n)===n||norm(p.n).includes(n)&&n.length>5||n.includes(norm(p.n)));return p?p.id:/owner|developer|founder/.test(n)?'owner':''};
  const posOpts=k=>['student',...POS.map(p=>p.id),'owner'].map(x=>`<option value="${x}" ${x===k?'selected':''}>${esc(RANKS[x].n)}</option>`).join('');
- return `<h2>Discord Roles and Roblox Group</h2>
+ const rowsHtml=gr.filter(r=>r.rank>0).map(r=>{const saved=gm[r.rank],g=saved?'':(r.rank===255?'owner':guess(r.name)),v=saved||g;
+  return `<tr><td>${esc(r.name)}</td><td>${r.rank}</td><td><select data-grank="${r.rank}" aria-label="Position for ${esc(r.name)}"><option value="">No position</option>${posOpts(v)}</select>${g&&!saved?' <span class="mini">Suggested</span>':''}</td></tr>`}).join('');
+ return `<h2>Roblox Group Ranks</h2>
  <form id="rolesform" style="display:grid;gap:18px;max-width:820px">
- <div class="card"><h3 style="margin-top:0">How positions are verified</h3>
-  ${[['discord','Discord roles only'],['roblox','Roblox group rank only'],['both','Both must agree (the lower position wins)']].map(([k,n])=>`<label class="ck"><input type="radio" name="vmode" value="${k}" ${S.verifyMode===k?'checked':''}>${n}</label>`).join('')}
-  <p class="demo" style="margin:8px 0 0">With "Roblox group" or "Both", staff must link their Roblox account in the portal (Overview → Link Roblox Account). Changes apply the next time each person signs in.${S.robloxConfigured?'':' <b>Roblox sign-in isn\'t set up yet:</b> add ROBLOX_CLIENT_ID and ROBLOX_CLIENT_SECRET in Vercel (see README).'}</p></div>
- <div class="card"><h3 style="margin-top:0">Discord roles → positions</h3><p class="demo">Copy a role ID with Developer Mode on: Server Settings → Roles → right-click a role → Copy Role ID.</p>
-  <div id="rolerows">${(rows.length?rows:[['','student']]).map(([id,r])=>roleRow(id,r)).join('')}</div>
-  <button type="button" class="ghost" data-roleadd="1" style="margin-top:8px">Add Role</button></div>
- <div class="card"><h3 style="margin-top:0">Roblox group ranks → positions</h3><p class="demo">Group: <a href="https://www.roblox.com/communities/${esc(S.groupId||'')}">${esc(S.groupId||'')}</a>. Match each group role to a portal position.</p>
-  ${gr&&gr.length?`<table><thead><tr><th>Group role</th><th>Rank</th><th>Portal position</th></tr></thead><tbody>${gr.filter(r=>r.rank>0).map(r=>`<tr><td>${esc(r.name)}</td><td>${r.rank}</td><td><select data-grank="${r.rank}" aria-label="Position for ${esc(r.name)}"><option value="">No position</option>${posOpts(S.groupMap?.[r.rank])}</select></td></tr>`).join('')}</tbody></table>`:'<p class="demo">Couldn\'t load the group\'s roles from Roblox right now. Refresh to try again.</p>'}
+ <div class="card"><p style="margin-top:0">Positions in the portal come from ranks in the <a href="https://www.roblox.com/communities/${esc(S.groupId||'')}">South Laine MS Roblox group</a>. Match each group rank to a portal position, then save. Everyone's position updates right away, and again each time they sign in.</p>
+  <p class="demo" style="margin:0">Rank 255 (the group owner) is the Owner unless you choose something else. Enrolled students are Students even without a group rank. Discord is optional: people can connect it for Discord messages, but it doesn't change their position.${S.robloxConfigured?'':' <b>Roblox sign-in isn\'t set up yet:</b> add ROBLOX_CLIENT_ID and ROBLOX_CLIENT_SECRET in Vercel (see README).'}</p>
+  ${gr&&gr.length?`<table style="margin-top:14px"><thead><tr><th>Group role</th><th>Rank</th><th>Portal position</th></tr></thead><tbody>${rowsHtml}</tbody></table>${rowsHtml.includes('Suggested')?'<p class="demo">Suggested matches come from the role names. Check them, then save.</p>':''}`:'<p class="demo">Couldn\'t load the group\'s roles from Roblox right now. Refresh to try again.</p>'}
  </div>
- <div><button type="submit">Save</button></div></form>
+ <div><button type="submit">Save Group Ranks</button></div></form>
  <div class="card" style="max-width:820px;margin-top:18px"><h3 style="margin-top:0">Sample Caseload</h3>
   <p>Load 16 fictional students (8 in each grade) with schedules, assignments, grades, attendance, referrals, advising meetings, nurse visits and a transfer transcript, plus sample job and enrollment applications. Use it to try out the portal and reports, then remove it before real students enroll.</p>
   <p class="demo">Every sample username starts with "sample_". While loaded, sample students count toward enrollment caps. Removing only deletes sample records.</p>
@@ -1938,9 +1965,10 @@ roles(){
   <div class="row"><button type="button" data-sample="load" ${S.sampleCount?'class="ghost"':''}>Load Sample Caseload</button>${S.sampleCount?`<button type="button" data-sample="clear" class="${S.sampleArm?'danger':'ghost'}">${S.sampleArm?'Confirm: remove all sample data':'Remove Sample Data'}</button>`:''}</div></div>`},
 });
 const robloxCard=()=>{const u=S.user;if(!u)return'';
- const need=S.verifyModePublic&&S.verifyModePublic!=='discord';
- return u.roblox_linked?`<div class="card"><h3>Roblox Account</h3><p>Linked to <b>${esc(u.roblox_username||u.roblox_id)}</b>${u.group_rank?` · group rank ${u.group_rank}`:' · not in the South Laine MS group'}.</p><a class="btn ghost" href="/api/auth?a=roblox">Re-check or Change</a></div>`
- :`<div class="card"${need?' style="border-color:var(--warn)"':''}><h3>Link Your Roblox Account</h3><p>${need?'<b>Required:</b> your position is checked against your rank in the South Laine MS Roblox group.':'Linking adds your Roblox avatar to the directory and lets us check your group rank.'}</p><a class="btn" href="/api/auth?a=roblox">Link Roblox Account</a></div>`};
+ const rb=u.roblox_linked?`<div class="card"><h3>Roblox Account</h3><p>Linked to <b>${esc(u.roblox_username||u.roblox_id)}</b>${u.group_rank?` · group rank ${u.group_rank}`:' · not in the South Laine MS group'}. Your position comes from your group rank.</p>${u.discord_linked?'<a class="btn ghost" href="/api/auth?a=roblox">Re-check or Change</a>':'<a class="btn ghost" href="/api/auth?a=roblox-login">Re-check Group Rank</a>'}</div>`
+ :`<div class="card" style="border-color:var(--warn)"><h3>Link Your Roblox Account</h3><p><b>Required for staff:</b> your position comes from your rank in the South Laine MS Roblox group.</p><a class="btn" href="/api/auth?a=roblox">Link Roblox Account</a></div>`;
+ const dc=u.discord_linked?'':`<div class="card"><h3>Connect Discord <span class="mini">Optional</span></h3><p>Connect Discord to get reports, enrollment updates, meeting invitations and payment notices as direct messages from the Laine SIS bot. You need to be in the Laine ISD Discord server.</p><a class="btn ghost" href="/api/auth?a=discord-link">Connect Discord</a></div>`;
+ return rb+dc};
 
 
 /* ---------- LIVE SITE: Assignments ---------- */
@@ -2333,7 +2361,7 @@ V.overview=function(){
  ${cards.length?`<p class="dsec">Needs your attention</p><div class="dgrid">${cards.sort((a,b)=>(b.hot-a.hot)).map(dc).join('')}</div>`:''}
  ${student}
  <div class="grid">
- ${u.rank==='visitor'?`<div class="card"><h3>Welcome to South Laine</h3><p>You're signed in, but you don't have a school role in the Discord server yet.</p><div class="row"><a class="btn" href="#enroll">Enroll as a Student</a><a class="btn ghost" href="#careers">Join Our Staff</a></div></div>`:''}
+ ${u.rank==='visitor'?`<div class="card"><h3>Welcome to South Laine</h3><p>You're signed in, but you don't have a school role in the South Laine MS Roblox group yet.</p><div class="row"><a class="btn" href="#enroll">Enroll as a Student</a><a class="btn ghost" href="#careers">Join Our Staff</a></div></div>`:''}
  ${robloxCard()}
  ${pos.d?`<details class="card"><summary style="cursor:pointer"><b>Your position:</b> ${esc(pos.n)} · ${TEAMS[pos.t]}</summary><ul>${pos.d.map(x=>`<li>${x}</li>`).join('')}</ul></details>`:''}
  <div class="card"><h3>Latest News</h3>${S.news.slice(0,3).map(n=>`<div class="note"><b>${esc(n.t)}</b><br><small class="demo">${esc(n.d)}</small></div>`).join('')||'<p class="demo">No announcements yet.</p>'}</div>
@@ -2479,6 +2507,7 @@ function render(){
  lastRoute=id;
 }
 const rerender=()=>{$('#app').innerHTML=P.portal();hydrateHS();save();a11yPass()};
+addEventListener('slembed',()=>{if(document.getElementById('rtext'))rerender()});
 
 function decide(r,st,rc){
  r.st=st;r.rev=S.user.name;r.rc=rc;r.dd=today();
@@ -2641,12 +2670,12 @@ async function reload(){
 async function act(path,body,msg){
  try{await api(path,body);await reload();render();if(msg)toast(msg);return true}
  catch(e){toast(e.message);return false}}
-const signInBox=what=>`<div class="notice" style="margin:14px 0"><b>Sign in with Discord to ${what}.</b> We use your Discord account so the school can contact you about your form. See our <a href="#privacy">Privacy Policy</a>.<div style="margin-top:10px"><a class="btn" href="/api/auth?a=login" data-login="1">Sign in with Discord</a></div></div>`;
+const signInBox=what=>`<div class="notice" style="margin:14px 0"><b>Sign in to ${what}.</b> Use your Roblox account. Discord works too, and lets the school message you about your form on Discord. See our <a href="#privacy">Privacy Policy</a>.<div class="row" style="margin-top:10px">${S.robloxLogin?'<a class="btn" href="/api/auth?a=roblox-login" data-login="1">Sign in with Roblox</a><a class="btn ghost" href="/api/auth?a=login" data-login="1">Sign in with Discord</a>':'<a class="btn" href="/api/auth?a=login" data-login="1">Sign in with Discord</a>'}</div></div>`;
 
 /* Clicks that talk to the server run first and stop the prototype's local handlers. */
 document.addEventListener('click',e=>{
  const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;let h=null;
- if(d.login!==undefined)h=()=>{try{sessionStorage.setItem('sl_return',location.hash)}catch(x){}location.href='/api/auth?a=login'};
+ if(d.login!==undefined)h=()=>{try{sessionStorage.setItem('sl_return',location.hash)}catch(x){}location.href=b.getAttribute('href')||'/api/auth?a=login'};
  else if(d.act==='dc')h=()=>{location.href='/api/auth?a=login'};
  else if(d.act==='logout')h=()=>{location.href='/api/auth?a=logout'};
  else if(d.sample==='load')h=async()=>{b.disabled=true;b.textContent='Loading…';try{const x=await api('/api/staff?a=sample.load',{});await reload();render();toast(x.message)}catch(x){toast(x.message);b.disabled=false}};
@@ -2677,7 +2706,7 @@ document.addEventListener('submit',async e=>{
  else if(f.dataset.capform)await act('/api/staff?a=cap.set',{grade:+f.dataset.capform,cap:+f.querySelector('input').value},'Enrollment cap saved');
  else if(f.dataset.lotform){try{const r=await api('/api/staff?a=lottery.run',{grade:+f.dataset.lotform,seats:+f.querySelector('input').value});await reload();render();toast('Lottery complete · '+(r.notice||''))}catch(x){toast(x.message)}}
  else if(f.id==='profform'){if(await act('/api/submit?a=profile',{display_name:v('p-name'),roblox_id:v('p-rid'),bio:v('p-bio')},'Profile saved'))HS_CLEAR()}
- else if(f.id==='rolesform'){const m={};f.querySelectorAll('.rrow').forEach(r=>{const id=r.querySelector('input').value.trim();if(id)m[id]=r.querySelector('select').value});const gm={};f.querySelectorAll('select[data-grank]').forEach(x=>{if(x.value)gm[x.dataset.grank]=x.value});await act('/api/staff?a=roles.set',{map:m,groupMap:gm,mode:f.querySelector('input[name=vmode]:checked')?.value||'discord'},'Saved. Positions update the next time each person signs in.')}
+ else if(f.id==='rolesform'){const gm={};f.querySelectorAll('select[data-grank]').forEach(x=>{if(x.value)gm[x.dataset.grank]=x.value});await act('/api/staff?a=roles.set',{groupMap:gm},'Saved. Positions are updated.')}
  else if(f.id==='enform'){
   const g=+v('en-grade'),sessions=DAYS.filter(x=>$('#en-s-'+x).checked);
   if(sessions.length<2){toast('Pick at least two sessions');return}
@@ -2742,7 +2771,7 @@ async function boot(){
  S=baseState();render();
  try{await reload()}catch(e){toast('Could not load the latest school data. Please refresh.')}
  const q=new URLSearchParams(location.search).get('login');
- if(q){history.replaceState(null,'',location.pathname+location.hash);toast({notmember:'Join the Laine ISD Discord server first, then sign in again.',robloxlinked:'Roblox account linked.',robloxtaken:'That Roblox account is already linked to someone else.',robloxfailed:'Roblox sign-in did not finish. Please try again.',robloxnotlinked:'That Roblox account is not linked yet. Sign in with Discord once, then use Link Roblox Account on the Overview page. After that, you can sign in with Roblox.',noroblox:'Roblox sign-in is not set up yet. Ask the Owner.'}[q]||'Discord sign-in did not finish. Please try again.')}
+ if(q){history.replaceState(null,'',location.pathname+location.hash);toast({notmember:'Join the Laine ISD Discord server first, then sign in again.',robloxlinked:'Roblox account linked.',robloxtaken:'That Roblox account is already linked to someone else.',robloxfailed:'Roblox sign-in did not finish. Please try again.',discordlinked:'Discord connected. You\'ll now get reports and notices as Discord messages.',discordtaken:'That Discord account is already connected to a different Roblox account.',nodiscord:'Discord sign-in isn\'t set up on this site.',noroblox:'Roblox sign-in is not set up yet. Ask the Owner.'}[q]||'Discord sign-in did not finish. Please try again.')}
  let ret=null;try{ret=sessionStorage.getItem('sl_return');sessionStorage.removeItem('sl_return')}catch(x){}
  if(ret&&S.user&&ret!==location.hash){location.hash=ret;return}
  render();

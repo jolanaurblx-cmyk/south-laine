@@ -83,23 +83,25 @@ You'll copy a few values into Vercel as you go. Keep them in a private note. **N
 
 4. Click **Deploy**. When it finishes, Vercel shows your address, such as `south-laine.vercel.app`. Put the real address in `DISCORD_REDIRECT_URI` (Vercel → Settings → Environment Variables) and in the Discord **Redirects** list. Then go to **Deployments → ⋯ → Redeploy**.
 
-### 4. Connect Discord roles to positions
+### 4. Positions come from the Roblox group
 
-1. Open your site, go to **SIS Portal**, and click **Continue with Discord**. You'll sign in as **Owner / Developer**.
-2. Open the **Discord Roles** tab. For each Discord role, paste its role ID and pick the matching position. Copy a role ID by right-clicking the role in **Server Settings → Roles → Copy Role ID**.
-3. Click **Save Roles**. Everyone gets their position the next time they sign in. Anyone without a mapped role is a **Visitor**, who can still fill out the enrollment form or apply for a job.
+Portal positions come from ranks in the **South Laine MS Roblox group** (599067331). Set up Roblox sign-in (step 8) first, then:
 
-**Changing someone's position:** change their role in Discord. It updates the next time they sign in.
+1. Open your site, go to **SIS Portal**, and click **Continue with Roblox**. As the group owner (rank 255), you sign in as **Owner / Developer**.
+2. Open **Roblox Group Ranks** (under Owner tools). The portal loads your group's roles and suggests a position for each one by its name. Check the suggestions, change any that are wrong, and click **Save Group Ranks**. Everyone's position updates right away.
+3. To change someone's position later, change their rank in the Roblox group. The portal re-checks it every time they sign in.
 
----
+- Anyone whose group rank has no position is a **Visitor**. Visitors can still fill out the enrollment form or apply for a job.
+- Enrolled students are **Students** even without a group rank.
+- **Owners:** group rank 255, plus anyone listed in `OWNER_DISCORD_IDS` or `OWNER_ROBLOX_IDS` (Roblox user IDs, separated by commas).
 
-## Phase 2 setup
+**Discord is optional.** People can sign in with Discord or connect it from **Overview → Connect Discord**. That lets the Laine SIS bot send them reports, enrollment updates, meeting invitations and payment notices. Discord roles don't change anyone's position. Someone who signs in with Discord needs to link their Roblox account to get a position.
 
 ### 5. Add the Phase 2 tables
 In Supabase, open **SQL Editor → New query**, paste everything from `supabase/phase2.sql`, and click **Run**. It's safe to run more than once.
 
 ### 6. Assign teachers
-In the portal, open **Courses and Teachers** (Principal or Director of Campus Operations) and pick a teacher for each course, and a substitute if you want one. Anyone on staff can be picked: Instructors, Substitutes or other faculty. Teachers and substitutes only see the classes assigned to them. Staff appear in the list after they sign in once. If you use Discord roles for positions, add a Substitute role in **Roles and Group**.
+In the portal, open **Courses and Teachers** (Principal or Director of Campus Operations) and pick a teacher for each course, and a substitute if you want one. Anyone on staff can be picked: Instructors, Substitutes or other faculty. Teachers and substitutes only see the classes assigned to them. Staff appear in the list after they sign in once. To give someone the Substitute position, add a Substitute rank to the Roblox group and match it to **Substitute** on the **Roblox Group Ranks** page.
 
 ### 7. Discord bot, for sending reports and notices as DMs
 1. In the Discord Developer Portal, open **Laine SIS → Bot**. Click **Reset Token** and copy it into Vercel as `DISCORD_BOT_TOKEN`.
@@ -121,23 +123,16 @@ Discord only delivers a DM if the person shares your server with the bot and all
    - `ROBLOX_REDIRECT_URI` (the same address as above)
    - `ROBLOX_GROUP_ID` (optional; it defaults to 599067331, South Laine MS)
 3. Redeploy.
-4. In the portal, open **Roles and Group** and match each group role to a position. Then choose how positions are verified:
-   - **Discord roles only** (the default)
-   - **Roblox group only**
-   - **Both must agree:** when someone's Discord role and group rank point to different positions, the lower one wins.
-5. Everyone links their Roblox account from the portal's **Overview → Link Roblox Account**. Group ranks are re-checked every time they sign in.
+4. Group ranks → positions are set on the **Roblox Group Ranks** page (see step 4).
 
-**Before you switch to "Roblox group only" or "Both":** make sure your staff have linked their Roblox accounts. Otherwise they'll be Visitors until they do. Owners listed in `OWNER_DISCORD_IDS` always keep full access.
+**Sign in with Roblox** is the main way to sign in:
+- **Anyone** can sign in with Roblox. Their position comes from their group rank.
+- **Students who enrolled in the game** sign in with the same Roblox account and see their classes.
+- **Discord:** someone who signs in with Discord links their Roblox account under **Overview → Link Roblox Account**. Someone who signs in with Roblox can connect Discord under **Overview → Connect Discord**. Either way, the two become one account. Everything they had (student record, payments, meetings, courses they teach) moves with it.
+- **Roblox-only accounts** don't get Discord messages until they connect Discord. They still see everything in the portal.
 
-
-**Sign in with Roblox:** once the Roblox OAuth app is set up, the sign-in page also shows **Continue with Roblox**. It uses the same app and redirect URL, so there's nothing extra to set up.
-- **Staff who linked their Roblox account** under **Overview → Link Roblox Account** can sign in with Roblox from then on. Their position is checked the same way as with Discord.
-- **Students who enrolled in the game** can sign in with the same Roblox account, without Discord.
-- **People who haven't linked:** with **Roblox group only**, they can sign in, and their position comes from their group rank. With **Discord roles only** or **Both must agree**, they're asked to sign in with Discord once and link Roblox first.
-- **Roblox-only accounts** can't receive Discord messages, such as reports, enrollment updates or meeting invitations. If they later sign in with Discord and link the same Roblox account, the two accounts merge.
-- **Owners** are always set by Discord ID (`OWNER_DISCORD_IDS`).
 ### 9. Sample caseload (optional)
-In **Roles and Group** (Owner only), click **Load Sample Caseload**. It adds 16 fictional students with schedules, grades, attendance, referrals, advising meetings, nurse visits and a transfer transcript, plus sample job and enrollment applications. Every sample username starts with `sample_`. While they're loaded, sample students count toward enrollment caps. Click **Remove Sample Data** before real students enroll. It deletes only sample records.
+On the **Roblox Group Ranks** page (Owner only), click **Load Sample Caseload**. It adds 16 fictional students with schedules, grades, attendance, referrals, advising meetings, nurse visits and a transfer transcript, plus sample job and enrollment applications. Every sample username starts with `sample_`. While they're loaded, sample students count toward enrollment caps. Click **Remove Sample Data** before real students enroll. It deletes only sample records.
 
 
 ### 10. Assignments
