@@ -816,6 +816,10 @@ footer a{color:var(--ink2)}footer a:hover{color:var(--ink)}
 footer p{color:var(--mute)}
 footer .bottom{border-top:1px solid var(--hair);color:var(--mute)}
 footer .btn{background:var(--navy);color:#fff}
+
+.login .btn.dc,.login .btn.rbx{border-radius:999px;min-height:48px}
+.login .btn.rbx{display:flex;justify-content:center;align-items:center;width:100%;background:#fff;color:var(--ink);border:1px solid var(--hair)}
+.login .btn.rbx:hover{background:var(--soft)}
 </style>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
@@ -1297,6 +1301,7 @@ privacy:`<p class="lead">Last updated December 18, 2026 (Phase 3: the Roblox gam
 <p><b>Linking your Roblox account (optional, but may be required for staff):</b> when you sign in with Roblox, Roblox shares your Roblox user ID and username. We look up your rank in the South Laine MS Roblox group to check your portal position, and we show your Roblox avatar in the staff directory.</p>
 <p><b>School records</b> for enrolled students, all part of the roleplay: class schedule, grades, attendance, transcripts and past terms, referrals (warnings, detentions and suspensions), advisor and staff notes, schedule change requests, advising meeting requests, roleplay nurse's office visits, and assignments with your scores and teacher feedback.</p>
 <p><b>Meetings:</b> when staff schedule a meeting with you, we store its title, time, place, notes, who is invited and each person's reply. We send you an invitation on Discord. Meetings you're invited to also appear in the South Laine game.</p>
+<p><b>Signing in with Roblox:</b> if you sign in with Roblox, Roblox tells us your Roblox user ID, username and display name. We use them to find your account, and to check your rank in the South Laine MS Roblox group if your school uses group ranks for positions. We never see your Roblox password.</p>
 <p><b>Payments:</b> if Laine ISD records a Robux payment for you (a group payout or roleplay pay), we store the amount, what it was for and who recorded it. We also send you a notice on Discord. You can see your own payments under My Payments, and leadership can see the payment ledger.</p>
 <p><b>In the Roblox game:</b> the South Laine game sends your Roblox user ID and username to the SIS Portal to find your record. It then shows you your own classes, grades, assignments, scores, feedback and advising meetings. When you check in at a classroom, your attendance is recorded. When you request advising at the kiosk, your request is saved like one from the website. Staff with a linked Roblox account can file referrals in the game, and these are saved to the student's record. Text typed in the game goes through Roblox's text filter first.</p>
 <p><b>Discord messages:</b> the Laine SIS bot sends you a direct message about your enrollment form (received, lottery, accepted, declined or waitlisted), and staff can send reports and notices (such as a grade report or a detention notice). We keep a record of what was sent, to whom and when.</p>
@@ -1516,9 +1521,9 @@ const mobileNavHTML=()=>`<div class="wrap">${[...MENU,...UTIL].map(s=>s.k?`<deta
 /* ---------- PORTAL ---------- */
 function login(){return `<section class="page-head"><div class="wrap">${crumb([['home','Home'],['portal','SIS Portal']])}<h1>SIS Portal</h1><p>Grades, schedules, attendance and staff tools for South Laine Middle School.</p></div></section><div class="login"><div class="card">
  <img src="emblem-sm.webp" width="110" height="106" alt="" style="display:block;margin:0 auto 12px">
- <h2 style="text-align:center">Laine SIS Portal</h2><p style="text-align:center;color:var(--mute)">Sign in with your Discord account. Your position comes from your roles in the Laine ISD Discord server.</p>
- ${S.loaded?`<a class="btn dc" href="/api/auth?a=login" data-act="dc">Continue with Discord</a>`:'<p style="text-align:center">Loading…</p>'}
- <p class="demo" style="text-align:center;margin-top:14px">You need to be a member of the Laine ISD Discord server. By signing in, you agree to the <a href="#terms">Terms of Service</a> and <a href="#privacy">Privacy Policy</a>.</p></div></div>`}
+ <h2 style="text-align:center">Laine SIS Portal</h2><p style="text-align:center;color:var(--mute)">Sign in with Discord${S.robloxLogin?' or Roblox':''}. Your position comes from your Laine ISD roles${S.robloxLogin?' and Roblox group rank':''}.</p>
+ ${S.loaded?`<a class="btn dc" href="/api/auth?a=login" data-act="dc">Continue with Discord</a>${S.robloxLogin?`<a class="btn rbx" href="/api/auth?a=roblox-login" style="margin-top:10px">Continue with Roblox</a><p class="demo" style="text-align:center;margin-top:10px">Staff: sign in with Discord the first time and link your Roblox account under Overview. After that, Roblox sign-in works too.</p>`:''}`:'<p style="text-align:center">Loading…</p>'}
+ <p class="demo" style="text-align:center;margin-top:14px">${S.robloxLogin?'To sign in with Discord, you need to be a member of the Laine ISD Discord server.':'You need to be a member of the Laine ISD Discord server.'} By signing in, you agree to the <a href="#terms">Terms of Service</a> and <a href="#privacy">Privacy Policy</a>.</p></div></div>`}
 
 const tl=t=>typeof t.n==='function'?t.n():t.n;
 const TABS=[
@@ -2617,7 +2622,7 @@ async function reload(){
  S.news=p.news.map(n=>({id:n.id,t:n.title,b:n.body,d:fmtTS(n.created_at)}));
  S.cal=p.events.map(e=>({id:e.id,d:e.start_date,e:e.end_date||'',t:e.title,cat:e.category,time:e.time||'',where:e.place||'',desc:e.description||''}));
  S.staff=p.staff.map(x=>({id:x.id,n:x.name,disc:x.disc,rank:x.rank,bio:x.bio,rid:x.rid}));
- Object.assign(S,{open:p.open,cap:p.caps,enrolled:p.enrolled,pool:p.pool,term:p.term,enrollOpen:p.enrollOpen!==false,loaded:true});
+ Object.assign(S,{open:p.open,cap:p.caps,enrolled:p.enrolled,pool:p.pool,term:p.term,enrollOpen:p.enrollOpen!==false,robloxLogin:!!p.robloxLogin,loaded:true});
  if(S.user?.staff){
   const b=await api('/api/staff?a=bootstrap');S.tools=b.tools;
   S.en=(b.enroll||[]).map(x=>({id:x.id,user:x.roblox_user,disc:x.discord_user,rid:x.roblox_id,cname:x.character,grade:x.grade,elective:x.elective,clubs:x.clubs||[],bg:x.background,sessions:x.sessions||[],heard:x.heard,st:x.status,wl:x.waitlist,lot:x.via_lottery,d:fmtTS(x.created_at)}));
@@ -2737,7 +2742,7 @@ async function boot(){
  S=baseState();render();
  try{await reload()}catch(e){toast('Could not load the latest school data. Please refresh.')}
  const q=new URLSearchParams(location.search).get('login');
- if(q){history.replaceState(null,'',location.pathname+location.hash);toast({notmember:'Join the Laine ISD Discord server first, then sign in again.',robloxlinked:'Roblox account linked.',robloxtaken:'That Roblox account is already linked to someone else.',robloxfailed:'Roblox sign-in did not finish. Please try again.',noroblox:'Roblox sign-in is not set up yet. Ask the Owner.'}[q]||'Discord sign-in did not finish. Please try again.')}
+ if(q){history.replaceState(null,'',location.pathname+location.hash);toast({notmember:'Join the Laine ISD Discord server first, then sign in again.',robloxlinked:'Roblox account linked.',robloxtaken:'That Roblox account is already linked to someone else.',robloxfailed:'Roblox sign-in did not finish. Please try again.',robloxnotlinked:'That Roblox account is not linked yet. Sign in with Discord once, then use Link Roblox Account on the Overview page. After that, you can sign in with Roblox.',noroblox:'Roblox sign-in is not set up yet. Ask the Owner.'}[q]||'Discord sign-in did not finish. Please try again.')}
  let ret=null;try{ret=sessionStorage.getItem('sl_return');sessionStorage.removeItem('sl_return')}catch(x){}
  if(ret&&S.user&&ret!==location.hash){location.hash=ret;return}
  render();

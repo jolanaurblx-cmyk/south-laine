@@ -38,7 +38,7 @@ export default handler(async (req, res) => {
       id: u.id, name: u.display_name || u.global_name || u.username, disc: u.username,
       rank: u.rank, bio: u.bio || '', rid: u.roblox_id || '',
     })),
-    open, caps: c, enrolled: e, term, verifyMode, enrollOpen,
+    open, caps: c, enrolled: e, term, verifyMode, enrollOpen, robloxLogin: !!process.env.ROBLOX_CLIENT_ID,
     pool: { 6: pool.filter(x => x.grade === 6).length, 7: pool.filter(x => x.grade === 7).length },
   });
 });

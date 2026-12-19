@@ -3,7 +3,7 @@
 
 import { json, redirect, query, handler, HttpError } from '../lib/http.js';
 import { startSession, endSession, currentUser, oauthState, checkState } from '../lib/session.js';
-import { upsert, get, list, update, setting, audit } from '../lib/db.js';
+import { upsert, get, list, update, remove, setting, audit } from '../lib/db.js';
 import { rankFromRoles, RANKS, isStaffRank } from '../lib/ranks.js';
 import { groupRankOf, effectiveRank } from '../lib/roblox.js';
 
@@ -25,6 +25,22 @@ export function publicUser(u) {
     discord_rank: u.discord_rank || null, roblox_rank: u.roblox_rank || null,
     avatar: u.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=128` : '',
   };
+}
+
+// Exchange a Roblox OAuth code for the Roblox user's profile (sub = user ID).
+async function robloxUser(code) {
+  const tok = await fetch('https://apis.roblox.com/oauth/v1/token', {
+    method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_id: process.env.ROBLOX_CLIENT_ID, client_secret: process.env.ROBLOX_CLIENT_SECRET, grant_type: 'authorization_code', code }),
+  }).then(r => r.json()).catch(() => ({}));
+  if (!tok.access_token) return null;
+  const info = await fetch('https://apis.roblox.com/oauth/v1/userinfo', { headers: { authorization: `Bearer ${tok.access_token}` } }).then(r => r.json()).catch(() => ({}));
+  return info.sub ? info : null;
+}
+// Is there a student record for this portal account or this Roblox account?
+async function isStudent(userId, robloxId) {
+  if (await get('students', { discord_id: userId })) return true;
+  return !!(await get('students', { roblox_id: String(robloxId) }));
 }
 
 export default handler(async (req, res) => {
@@ -51,19 +67,70 @@ export default handler(async (req, res) => {
     return redirect(res, `https://apis.roblox.com/oauth/v1/authorize?${params}`);
   }
 
+  // Sign in with Roblox (no Discord session needed)
+  if (a === 'roblox-login') {
+    if (!process.env.ROBLOX_CLIENT_ID) return redirect(res, '/?login=noroblox#portal');
+    const params = new URLSearchParams({
+      client_id: process.env.ROBLOX_CLIENT_ID, redirect_uri: process.env.ROBLOX_REDIRECT_URI || redirectUri,
+      scope: 'openid profile', response_type: 'code', state: oauthState(res, 'rl.'),
+    });
+    return redirect(res, `https://apis.roblox.com/oauth/v1/authorize?${params}`);
+  }
+
+  // Roblox sends people back to /api/auth?code=...&state=rl.… after "Sign in with Roblox"
+  if (code && String(state || '').startsWith('rl.')) {
+    if (!checkState(req, state)) return redirect(res, '/#portal');
+    const info = await robloxUser(code);
+    if (!info) return redirect(res, '/?login=robloxfailed#portal');
+    const sub = String(info.sub), rname = info.preferred_username || info.name || sub;
+    const owners = (process.env.OWNER_DISCORD_IDS || '').split(',').map(x => x.trim()).filter(Boolean);
+    const groupRank = await groupRankOf(sub);
+
+    // 1. A portal account that already linked this Roblox account: sign in as that account.
+    const linked = await get('users', { roblox_user_id: sub });
+    if (linked) {
+      const g = groupRank ?? linked.group_rank ?? 0;
+      const { rank, robloxRank } = await effectiveRank({ discordRank: linked.discord_rank || linked.rank, groupRank: g, isOwner: owners.includes(linked.id) });
+      const finalRank = rank === 'visitor' && (await isStudent(linked.id, sub)) ? 'student' : rank;
+      await update('users', { id: linked.id }, { rank: finalRank, group_rank: g, roblox_rank: robloxRank, roblox_username: rname, last_login: new Date().toISOString() });
+      if (linked.rank !== finalRank) await audit('System', `${linked.username}'s position changed to ${RANKS[finalRank].n}`);
+      startSession(res, linked.id);
+      return redirect(res, '/#portal');
+    }
+
+    // 2. Not linked yet. Positions can only come from Roblox when the verification mode is "Roblox group only".
+    const mode = await setting('verify_mode', 'discord');
+    const id = `rbx:${sub}`;
+    const { robloxRank } = await effectiveRank({ discordRank: 'visitor', groupRank: groupRank ?? 0, isOwner: false });
+    let rank = mode === 'roblox' ? robloxRank : 'visitor';
+    if (rank === 'visitor' && (await isStudent(id, sub))) rank = 'student';
+    if (rank === 'visitor' && mode !== 'roblox') return redirect(res, '/?login=robloxnotlinked#portal');
+    const existing = await get('users', { id });
+    await upsert('users', {
+      id, username: rname, global_name: info.nickname || info.name || rname, avatar: null, rank,
+      discord_rank: existing?.discord_rank || 'visitor', group_rank: groupRank ?? 0, roblox_rank: robloxRank,
+      roblox_user_id: sub, roblox_username: rname, roblox_id: existing?.roblox_id || sub, last_login: new Date().toISOString(),
+    });
+    if (!existing) await audit(rname, `signed in with Roblox for the first time as ${RANKS[rank].n}`);
+    else if (existing.rank !== rank) await audit('System', `${rname}'s position changed to ${RANKS[rank].n}`);
+    startSession(res, id);
+    return redirect(res, '/#portal');
+  }
+
   // Roblox sends people back to /api/auth?code=...&state=r.…
   if (code && String(state || '').startsWith('r.')) {
     const u = await currentUser(req);
     if (!u || !checkState(req, state)) return redirect(res, '/#portal');
-    const tok = await fetch('https://apis.roblox.com/oauth/v1/token', {
-      method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ client_id: process.env.ROBLOX_CLIENT_ID, client_secret: process.env.ROBLOX_CLIENT_SECRET, grant_type: 'authorization_code', code }),
-    }).then(r => r.json()).catch(() => ({}));
-    if (!tok.access_token) return redirect(res, '/?login=robloxfailed#portal');
-    const info = await fetch('https://apis.roblox.com/oauth/v1/userinfo', { headers: { authorization: `Bearer ${tok.access_token}` } }).then(r => r.json()).catch(() => ({}));
-    if (!info.sub) return redirect(res, '/?login=robloxfailed#portal');
+    const info = await robloxUser(code);
+    if (!info) return redirect(res, '/?login=robloxfailed#portal');
     const taken = (await list('users', { where: { roblox_user_id: String(info.sub) } })).find(x => x.id !== u.id);
-    if (taken) return redirect(res, '/?login=robloxtaken#portal');
+    if (taken && !String(taken.id).startsWith('rbx:')) return redirect(res, '/?login=robloxtaken#portal');
+    if (taken) {
+      // A Roblox-only account for the same person: move it onto this Discord account.
+      for (const st of await list('students', { where: { discord_id: taken.id } })) await update('students', { id: st.id }, { discord_id: u.id, discord_user: u.username });
+      await remove('users', { id: taken.id });
+      await audit(u.username, `merged their Roblox sign-in account (${taken.roblox_username || taken.id}) into this account`);
+    }
     const groupRank = await groupRankOf(info.sub);
     const owners = (process.env.OWNER_DISCORD_IDS || '').split(',').map(s => s.trim()).filter(Boolean);
     const { rank, robloxRank } = await effectiveRank({ discordRank: u.discord_rank || u.rank, groupRank: groupRank ?? u.group_rank, isOwner: owners.includes(u.id) });

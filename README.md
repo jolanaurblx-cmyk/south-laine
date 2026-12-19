@@ -129,6 +129,13 @@ Discord only delivers a DM if the person shares your server with the bot and all
 
 **Before you switch to "Roblox group only" or "Both":** make sure your staff have linked their Roblox accounts. Otherwise they'll be Visitors until they do. Owners listed in `OWNER_DISCORD_IDS` always keep full access.
 
+
+**Sign in with Roblox:** once the Roblox OAuth app is set up, the sign-in page also shows **Continue with Roblox**. It uses the same app and redirect URL, so there's nothing extra to set up.
+- **Staff who linked their Roblox account** under **Overview → Link Roblox Account** can sign in with Roblox from then on. Their position is checked the same way as with Discord.
+- **Students who enrolled in the game** can sign in with the same Roblox account, without Discord.
+- **People who haven't linked:** with **Roblox group only**, they can sign in, and their position comes from their group rank. With **Discord roles only** or **Both must agree**, they're asked to sign in with Discord once and link Roblox first.
+- **Roblox-only accounts** can't receive Discord messages, such as reports, enrollment updates or meeting invitations. If they later sign in with Discord and link the same Roblox account, the two accounts merge.
+- **Owners** are always set by Discord ID (`OWNER_DISCORD_IDS`).
 ### 9. Sample caseload (optional)
 In **Roles and Group** (Owner only), click **Load Sample Caseload**. It adds 16 fictional students with schedules, grades, attendance, referrals, advising meetings, nurse visits and a transfer transcript, plus sample job and enrollment applications. Every sample username starts with `sample_`. While they're loaded, sample students count toward enrollment caps. Click **Remove Sample Data** before real students enroll. It deletes only sample records.
 
