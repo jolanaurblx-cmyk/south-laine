@@ -69,13 +69,14 @@ header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5;border-
 [tabindex="-1"]:focus{outline:none}
 </style>
 <button class="skip" type="button" onclick="const h=document.querySelector('#app h1,#app h2');(h||document.getElementById('app')).focus()">Skip to main content</button>
-<header id="hdr">
- <div class="util"><div class="wrap"><div class="nav" id="util"></div><a class="btn" href="#enroll">Enroll</a><a class="btn" href="#portal">SIS Portal</a></div></div>
- <div class="bar"><div class="wrap">
-  <a class="brand" href="#home"><img src="emblem-sm.webp" width="50" height="48" alt="Laine Mustangs emblem"><span>Laine ISD<small>South Laine Middle School</small></span></a>
-  <button class="menu-btn" data-act="menu" aria-expanded="false">Menu</button>
-  <nav class="nav" id="nav" aria-label="Main"></nav>
+<header id="hdr" class="hdr2">
+ <div class="bar"><div class="wrap hbar">
+  <a class="brand" href="#home"><img src="emblem-sm.webp" width="44" height="42" alt="Laine Mustangs emblem"><span>Laine ISD<small>South Laine Middle School</small></span></a>
+  <nav class="nav mainnav" id="nav" aria-label="Main"></nav>
+  <div class="hacts"><a class="hlink" href="#portal">SIS Portal</a><a class="btn hbtn" href="#enroll">Enroll</a>
+   <button class="menu-btn" data-act="menu" aria-expanded="false" aria-controls="mnav">Menu</button></div>
  </div></div>
+ <nav class="mpanel" id="mnav" aria-label="Site menu"></nav>
 </header>
 
 <main id="app"></main>
@@ -614,6 +615,122 @@ html.motion .reveal.in{opacity:1;transform:none}
 .tiles{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 @media(max-width:640px){.hero.h2x .crest img{width:min(70vw,300px)}.hero.h2x .eyebrow{letter-spacing:.08em}}
 @media(max-width:560px){.chipme .nm small{display:none}.chipme .nm b{font-size:14px}.pbar .term{display:none}}
+</style>
+<style>
+/* =====================================================================
+   Clean and airy: single white header, calm menus, spacious SIS Portal
+   ===================================================================== */
+:root{--hair:#e7e9ee;--soft:#f5f6f8;--ink2:#3c4656}
+/* Header */
+header.hdr2{position:sticky;top:0!important;z-index:50;background:transparent;border:0;color:var(--ink)}
+.hdr2 .bar{background:rgb(255 255 255/.86);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border-bottom:1px solid var(--hair)}
+.hdr2 .hbar{display:flex;align-items:center;gap:28px;min-height:68px;padding-block:0;flex-wrap:nowrap}
+.hdr2 .brand{font:700 18px Montserrat,sans-serif;color:var(--ink);gap:10px;flex:none}
+.hdr2 .brand small{color:var(--mute);font-size:12px;font-weight:500}
+.hdr2 .mainnav{margin:0 auto;gap:4px;flex-wrap:nowrap}
+.hdr2 .dd>a{color:var(--ink2);padding:8px 14px;border-radius:999px;font-weight:500;font-size:15px;box-shadow:none;background:transparent}
+.hdr2 .dd>a.on,.hdr2 .dd:hover>a,.hdr2 .dd:focus-within>a{background:var(--soft);color:var(--ink);box-shadow:none}
+.hdr2 .menu{top:calc(100% + 10px);left:50%;transform:translateX(-50%);min-width:280px;padding:10px;border:1px solid var(--hair);border-radius:16px;background:#fff;box-shadow:0 24px 48px -20px rgb(19 35 63/.25),0 2px 6px rgb(19 35 63/.04)}
+.hdr2 .bar .dd:nth-last-child(-n+2)>.menu:not(.mega){left:auto;right:0;transform:none}
+.hdr2 .menu::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px}
+.hdr2 .menu a{padding:9px 12px;border-radius:10px;color:var(--ink);font-size:15px}
+.hdr2 .menu a:hover{background:var(--soft)}
+.hdr2 .menu .mdesc{margin:4px 12px 8px;font-size:13px;line-height:1.45;color:var(--mute)}
+.hdr2 .mega{display:none;grid-template-columns:repeat(4,minmax(150px,1fr));gap:6px 18px;min-width:680px;left:auto;right:0;transform:none;padding:18px}
+.hdr2 .dd:hover>.mega,.hdr2 .dd:focus-within>.mega{display:grid}
+.hdr2 .mega a{padding:6px 8px;font-size:14px}
+.hdr2 .mega a.mh{font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding-top:2px}
+.hdr2 .hacts{display:flex;align-items:center;gap:10px;flex:none}
+.hdr2 .hlink{color:var(--ink);font-weight:600;font-size:15px;text-decoration:none;padding:8px 14px;border-radius:999px}
+.hdr2 .hlink:hover{background:var(--soft)}
+.hdr2 .hbtn{min-height:40px;border-radius:999px;padding:0 20px;background:var(--navy);border-color:var(--navy);color:#fff;font-size:15px}
+.hdr2 .menu-btn{display:none;min-height:40px;border-radius:999px;border:1px solid var(--hair);background:#fff;color:var(--ink);padding:0 16px}
+.hdr2 .mpanel{display:none}
+#hdr.scrolled .bar{box-shadow:0 10px 30px -22px rgb(19 35 63/.45)}
+#hdr.scrolled .hbar{padding-block:0}
+@media(max-width:1080px){.hdr2 .mainnav{display:none}.hdr2 .menu-btn{display:inline-flex}.hdr2 .hbar{justify-content:space-between}}
+@media(max-width:520px){.hdr2 .hlink,.hdr2 .hbtn{display:none}}
+.hdr2.open .mpanel{display:block;position:fixed;inset:68px 0 0 0;background:#fff;overflow:auto;padding:12px 0 40px;border-top:1px solid var(--hair)}
+.mpanel details{border-bottom:1px solid var(--hair)}
+.mpanel summary{list-style:none;cursor:pointer;padding:16px 4px;font:600 18px Montserrat,sans-serif;display:flex;justify-content:space-between}
+.mpanel summary::after{content:"+";color:var(--mute);font-weight:400}
+.mpanel details[open] summary::after{content:"–"}
+.mpanel details a{display:block;padding:10px 12px;color:var(--ink2);text-decoration:none;border-radius:10px}
+.mpanel details a:hover{background:var(--soft)}
+.mpanel details[open]{padding-bottom:10px}
+.mpanel .mtop{display:block;padding:16px 4px;font:600 18px Montserrat,sans-serif;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--hair)}
+.mpanel .mcta{display:grid;gap:10px;margin-top:22px}.mpanel .mcta .btn{border-radius:999px;min-height:50px}
+body.noscroll{overflow:hidden}
+
+/* SIS Portal */
+.pbar{background:#fff;border-bottom:1px solid var(--hair)}
+.pbar .wrap{padding-block:16px}
+.pbar h1{font-weight:600;font-size:1.15rem;color:var(--ink)}
+.pbar h1 .ic{display:none}
+.chipme .hs{box-shadow:none;border:0}
+.chipme button{border-radius:999px;min-height:38px;border:1px solid var(--hair);background:#fff;color:var(--ink)}
+.pband{background:#fff;padding:44px 0 96px}
+.shell{grid-template-columns:220px minmax(0,1fr);gap:64px}
+.side{border:0;box-shadow:none;background:transparent;padding:0;top:92px;max-height:calc(100vh - 110px)}
+.side-search{margin:0 0 10px}
+.side-search input{background:var(--soft);border:1px solid transparent;border-radius:999px;min-height:38px}
+.side-search input:focus{background:#fff;border-color:var(--hair)}
+.side .grp{padding:20px 12px 6px;font-size:11px;color:#667085}
+.side .items{gap:1px}
+.side .items button{min-height:36px;padding:7px 12px;border-radius:999px;font-size:14.5px;color:var(--ink2)}
+.side .items button .ic{width:18px;height:18px;color:#9aa3b2}
+.side .items button:hover{background:var(--soft)}
+.side .items button.on{background:var(--soft);color:var(--ink);font-weight:600;box-shadow:none}
+.side .items button.on .ic{color:var(--ink)}
+.nb{background:var(--ink);font-size:11px;height:20px;line-height:20px;min-width:20px}
+.secbtn{border-radius:999px;box-shadow:none;border-color:var(--hair)}
+.content>h2:first-child,.dash-h h2{font-size:clamp(1.9rem,1.4rem + 1.4vw,2.6rem);font-weight:600;letter-spacing:-.03em;margin-bottom:6px}
+.content>h2:first-child+p{font-size:16px;margin-bottom:28px}
+.content h3{font-weight:600}
+.pband .card{box-shadow:none;border:1px solid var(--hair);border-radius:18px;padding:24px}
+.pband .note{border-color:var(--hair)}
+.pband button:not(.dcard):not(.grp):not([data-tab].on),.pband .btn{border-radius:999px}
+.pband button:not(.ghost):not(.danger):not(.dcard):not(.grp):not(.secbtn):not([data-tab]),.pband .btn:not(.ghost){background:var(--navy);border-color:var(--navy);color:#fff}
+.pband button.ghost,.pband .btn.ghost{background:#fff;border:1px solid var(--hair);color:var(--ink)}
+.pband button.ghost:hover,.pband .btn.ghost:hover{background:var(--soft)}
+.pband input:not([type=checkbox]):not([type=radio]),.pband select,.pband textarea{background:#fff;border:1px solid #dde1e7;border-radius:12px}
+.pband input:focus,.pband select:focus,.pband textarea:focus{border-color:var(--sage-d);box-shadow:0 0 0 4px rgb(79 111 84/.12);outline:none}
+.content table{border:0;border-radius:0;background:transparent}
+.content th{background:transparent;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:#667085;border-bottom:1px solid var(--hair);padding:10px 12px}
+.content td{border-bottom:1px solid #f0f2f5;padding:14px 12px}
+.content tr:last-child td{border-bottom:0}
+.pband .kpis{gap:0 40px}
+.pband .kpis>div{background:transparent;border:0;border-top:1px solid var(--hair);border-radius:0;box-shadow:none;padding:16px 0 0}
+.pband .kpis b{font-weight:600}
+/* Dashboard */
+.today{background:transparent;border:0;padding:0;font-size:15px;color:var(--mute)}
+.today .ic{color:var(--mute)}
+.jump{margin:26px 0 36px}
+.jump input{background:var(--soft);border:1px solid transparent;border-radius:999px;box-shadow:none}
+.jump input:focus{background:#fff;border-color:var(--hair);box-shadow:0 0 0 4px rgb(79 111 84/.1)}
+.jump kbd{background:#fff}
+.dsec{color:#667085;margin:0 0 4px}
+.dgrid{gap:8px 40px;margin-bottom:44px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.dcard{background:transparent;border:0;border-top:1px solid var(--hair);border-radius:0;box-shadow:none;padding:18px 0 6px}
+.dcard:hover{transform:none;box-shadow:none;border-color:var(--ink)}
+.dcard .top{font-weight:500}
+.dcard .top .ic{color:#9aa3b2}
+.dcard b{font-weight:600;font-size:40px;letter-spacing:-.02em}
+.dcard.hot{background:transparent;border-top:2px solid var(--warn-bg)}
+.dcard.hot b{color:var(--ink)}
+.dcard.hot .top::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--warn-bg);margin-right:8px;flex:none}
+.dcard.hot .top{justify-content:flex-start}.dcard.hot .top .ic{margin-left:auto}
+.crow{background:transparent;border-bottom:1px solid var(--hair);border-radius:0;padding:12px 0}
+.empty{border-color:var(--hair);border-radius:16px}
+
+.pband .side-search input:not([type=checkbox]):not([type=radio]),.pband .jump input:not([type=checkbox]):not([type=radio]){background:var(--soft);border:1px solid transparent;border-radius:999px}
+.pband .side-search input:focus,.pband .jump input:focus{background:#fff;border-color:var(--hair)}
+.side{padding:3px 2px 0}
+.mpanel details{border:0;border-bottom:1px solid var(--hair);border-radius:0;background:transparent;padding:0;margin:0;box-shadow:none}
+.mpanel details[open]{padding-bottom:10px}
+@media(max-width:1080px){header.hdr2.open .mainnav,header.hdr2 .mainnav{display:none!important}header.hdr2{display:block}}
+@media(max-width:860px){.shell{grid-template-columns:1fr;gap:20px}.pband{padding:20px 0 64px}.content>h2:first-child,.dash-h h2{font-size:1.9rem}.dgrid{grid-template-columns:1fr 1fr;gap:4px 24px}.dcard b{font-size:32px}}
+@media(max-width:420px){.dgrid{grid-template-columns:1fr}}
 </style>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
@@ -1306,7 +1423,10 @@ function pageFor(id){
  return sub(id);
 }
 const rootOf=id=>{const it=IDX[id];return it?(it.sec?it.sec.id:it.p?it.p.id:id):'home'};
-const navHTML=list=>list.map(s=>`<div class="dd"><a href="#${s.id}" data-root="${s.id}">${s.n}</a>${s.k?`<div class="menu">${s.k.map(([k,n])=>`<a href="#${k}">${n}</a>`).join('')}</div>`:''}</div>`).join('');
+const navHTML=list=>list.map(s=>`<div class="dd"><a href="#${s.id}" data-root="${s.id}">${s.n}</a>${s.k?`<div class="menu">${s.i?`<p class="mdesc">${s.i}</p>`:''}${s.k.map(([k,n])=>`<a href="#${k}">${n}</a>`).join('')}</div>`:''}</div>`).join('');
+// "More" holds the old top-strip links (Calendar, Students, Staff, Alumni, Contact) in one clean panel.
+const moreHTML=()=>`<div class="dd more"><a href="#calendar" data-root="more" aria-haspopup="true">More</a><div class="menu mega">${UTIL.map(s=>`<div><a class="mh" href="#${s.id}">${s.n}</a>${(s.k||[]).filter(([k])=>k!=='portal'&&k!=='calendar').map(([k,n])=>`<a href="#${k}">${n}</a>`).join('')}</div>`).join('')}</div></div>`;
+const mobileNavHTML=()=>`<div class="wrap">${[...MENU,...UTIL].map(s=>s.k?`<details><summary>${s.n}</summary><a href="#${s.id}">${s.n} overview</a>${s.k.map(([k,n])=>`<a href="#${k}">${n}</a>`).join('')}</details>`:`<a class="mtop" href="#${s.id}">${s.n}</a>`).join('')}<div class="mcta"><a class="btn" href="#enroll">Enroll</a><a class="btn ghost" href="#portal">SIS Portal</a></div></div>`;
 
 /* ---------- PORTAL ---------- */
 function login(){return `<section class="page-head"><div class="wrap">${crumb([['home','Home'],['portal','SIS Portal']])}<h1>SIS Portal</h1><p>Grades, schedules, attendance and staff tools for South Laine Middle School.</p></div></section><div class="login"><div class="card">
@@ -2262,7 +2382,7 @@ function render(){
  $('#app').innerHTML=pageFor(id)+bioModal();
  const root=rootOf(id);
  document.querySelectorAll('[data-root]').forEach(a=>a.classList.toggle('on',a.dataset.root===root));
- $('#hdr').classList.remove('open');document.activeElement?.blur?.();
+ $('#hdr').classList.remove('open');document.body.classList.remove('noscroll');{const mb=$('.menu-btn');if(mb){mb.setAttribute('aria-expanded','false');mb.textContent='Menu'}}document.activeElement?.blur?.();
  hydrateHS();save();a11yPass();revealPass();
  const h1=$('#app h1');document.title=(h1&&id!=='home'?h1.textContent.trim()+' · ':'')+'South Laine Middle School · Laine ISD';
  if(lastRoute!==null&&lastRoute!==id)focusView('#app h1');
@@ -2309,7 +2429,7 @@ document.addEventListener('click',e=>{
  if(d.bioclose){S.bioOpen=null;render();return}
  if(d.biosave){const p=S.staff[+d.biosave];p.bio=$('#mybio').value.trim().slice(0,BIOMAX);logIt('updated their directory bio');rerender();toast('Profile saved');return}
  if(d.evclose){S.cv.open=null;render();return}
- if(d.act==='menu'){const o=$('#hdr').classList.toggle('open');b.setAttribute('aria-expanded',o);return}
+ if(d.act==='menu'){const o=$('#hdr').classList.toggle('open');b.setAttribute('aria-expanded',o);b.textContent=o?'Close':'Menu';document.body.classList.toggle('noscroll',o);return}
  if(d.act==='dc'){$('#pick').hidden=false;return}
  if(d.act==='who'){S.user=ACCTS.find(a=>a.id===$('#who').value);S.tab='overview';rerender();toast(`Signed in as ${S.user.name}`);return}
  if(d.act==='logout'){S.user=null;rerender();return}
@@ -2528,7 +2648,7 @@ document.addEventListener('submit',async e=>{
 },true);
 
 async function boot(){
- $('#nav').innerHTML=navHTML(MENU);$('#util').innerHTML=navHTML(UTIL);
+ $('#nav').innerHTML=navHTML(MENU)+moreHTML();$('#mnav').innerHTML=mobileNavHTML();
  S=baseState();render();
  try{await reload()}catch(e){toast('Could not load the latest school data. Please refresh.')}
  const q=new URLSearchParams(location.search).get('login');
