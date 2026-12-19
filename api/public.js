@@ -36,6 +36,7 @@ export default handler(async (req, res) => {
     staff: users.filter(u => POSITIONS[u.rank] || u.rank === 'owner').map(u => ({
       id: u.id, name: u.display_name || u.global_name || u.username, disc: u.username,
       rank: u.rank, bio: u.bio || '', rid: u.roblox_id || '',
+      ...(staffViewer ? { dc: !String(u.id).startsWith('rbx:'), seen: !!u.last_login } : {}),
     })),
     open, caps: c, enrolled: e, term, enrollOpen, robloxLogin: !!process.env.ROBLOX_CLIENT_ID,
     pool: { 6: pool.filter(x => x.grade === 6).length, 7: pool.filter(x => x.grade === 7).length },

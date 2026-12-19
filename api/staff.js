@@ -2,11 +2,12 @@
 // POST /api/staff?a=<action> performs one action after checking the member's position.
 
 import { json, query, readBody, handler, checkOrigin, HttpError, str, oneOf, int } from '../lib/http.js';
-import { list, get, insert, update, remove, setting, setSetting, audit } from '../lib/db.js';
+import { list, get, insert, update, upsert, remove, setting, setSetting, audit } from '../lib/db.js';
 import { requireUser } from '../lib/session.js';
 import { may, isStaffRank, POSITIONS, RANKS } from '../lib/ranks.js';
 import { caps, enrolledCounts, seatsOpen, raiseAlert, renumberWaitlist, enrollFromApp, shuffle } from '../lib/enroll.js';
-import { groupRoles, groupId, effectiveRank, ownerIds } from '../lib/roblox.js';
+import { groupRoles, groupId, groupRankOf, effectiveRank, ownerIds, robloxUserLookup } from '../lib/roblox.js';
+import { sendDM } from '../lib/discord.js';
 import { loadSample, removeSample, sampleCount } from '../lib/sample.js';
 import { notifyApplicant, notifyMany, announceEnrollment, siteOf } from '../lib/notify.js';
 
@@ -24,7 +25,7 @@ export default handler(async (req, res) => {
   const who = me.display_name || me.global_name || me.username;
 
   if (req.method === 'GET' && a === 'bootstrap') {
-    const out = { tools: Object.fromEntries(['announce', 'events', 'positions', 'enroll', 'apps', 'staff', 'log', 'roles'].map(t => [t, may(me, t)])) };
+    const out = { tools: Object.fromEntries(['announce', 'events', 'positions', 'enroll', 'apps', 'staff', 'faculty', 'log', 'roles'].map(t => [t, may(me, t)])) };
     if (may(me, 'enroll')) {
       [out.enroll, out.lotteries, out.alerts, out.students] = await Promise.all([
         list('enroll_apps', { order: 'created_at.desc' }), list('lotteries', { order: 'created_at.desc' }),
@@ -34,6 +35,7 @@ export default handler(async (req, res) => {
       out.enrollChannel = await setting('enroll_channel', '');
       out.enrollNotes = (await list('reports_sent', { order: 'created_at.desc', limit: 300 })).filter(x => String(x.title).startsWith('Enrollment')).slice(0, 60);
     }
+    if (may(me, 'staff') || may(me, 'faculty')) out.faculty = await setting('faculty', {});
     if (may(me, 'apps')) out.apps = await list('job_apps', { order: 'created_at.desc' });
     if (may(me, 'log')) out.log = await list('audit_log', { order: 'created_at.desc', limit: 200 });
     if (may(me, 'roles')) {
@@ -95,6 +97,55 @@ export default handler(async (req, res) => {
       await remove('events', { id: b.id });
       await audit(who, `removed "${ev?.title || b.id}" from the calendar`);
       return done();
+    }
+
+    /* ---- Faculty added by the Executive Director ---- */
+    case 'faculty.add': {
+      need(me, 'faculty');
+      const allowed = Object.keys(POSITIONS).filter(p => me.rank === 'owner' || p !== 'principal');
+      const position = oneOf(b.position, allowed, 'Position');
+      const rb = await robloxUserLookup(str(b.user, { min: 1, max: 40, field: 'Roblox username' }));
+      if (!rb) throw new HttpError(404, 'No Roblox account with that username was found. Check the spelling and try again.');
+      // Owners can't be changed here, and only an Owner can change an Executive Director.
+      const acct0 = await get('users', { roblox_user_id: rb.id });
+      const now = await effectiveRank({ groupRank: (await groupRankOf(rb.id)) ?? acct0?.group_rank ?? 0, isOwner: ownerIds('OWNER_DISCORD_IDS').includes(String(acct0?.id)), robloxId: rb.id });
+      if (now.rank === 'owner' || acct0?.rank === 'owner') throw new HttpError(400, `${rb.name} is an Owner, so their position can't be changed here.`);
+      if ((now.rank === 'principal' || acct0?.rank === 'principal') && me.rank !== 'owner') throw new HttpError(403, `${rb.name} is an Executive Director. Only an Owner can change their position.`);
+      const faculty = await setting('faculty', {});
+      faculty[rb.id] = { position, name: rb.name, added_by: who, at: new Date().toISOString() };
+      await setSetting('faculty', faculty);
+      // Their portal account: the one that already has this Roblox account, or a new one ready for their first Roblox sign-in.
+      const acct = await get('users', { roblox_user_id: rb.id });
+      if (acct) await update('users', { id: acct.id }, { rank: position, roblox_rank: 'faculty' });
+      else await upsert('users', { id: `rbx:${rb.id}`, username: rb.name, global_name: rb.displayName, avatar: null, rank: position, group_rank: 0, roblox_rank: 'faculty', roblox_user_id: rb.id, roblox_username: rb.name, roblox_id: rb.id });
+      const id = acct?.id || `rbx:${rb.id}`;
+      await audit(who, `added ${rb.name} to the faculty as ${POSITIONS[position].n}`);
+      let dm = '';
+      if (/^\d{15,20}$/.test(id)) {
+        const r = await sendDM(id, `## South Laine Middle School · Welcome to the Faculty\nHi ${rb.displayName}! ${who} added you to the South Laine faculty.\n\n**Position:** ${POSITIONS[position].n}\n**Sign in:** [SIS Portal](${siteOf(req)}/#portal) with your Roblox account\n-# Laine ISD · Inspiring Tomorrow's Leaders`, 'welcome.txt').catch(() => ({ status: 'Not sent' }));
+        dm = ` Discord: ${r.status}.`;
+      }
+      return done({ message: `${rb.name} is now ${POSITIONS[position].n}.${acct ? '' : ' They get it when they sign in with Roblox.'}${dm}` });
+    }
+    case 'faculty.remove': {
+      need(me, 'faculty');
+      const rid = String(b.id || '');
+      const faculty = await setting('faculty', {});
+      const f = faculty[rid];
+      if (!f) throw new HttpError(404, 'That person is not on the added faculty list.');
+      if (f.position === 'principal' && me.rank !== 'owner') throw new HttpError(403, 'Only an Owner can remove an Executive Director.');
+      delete faculty[rid];
+      await setSetting('faculty', faculty);
+      const acct = await get('users', { roblox_user_id: rid });
+      if (acct) {
+        if (String(acct.id).startsWith('rbx:') && !acct.last_login) await remove('users', { id: acct.id });
+        else {
+          const { rank, robloxRank } = await effectiveRank({ groupRank: acct.group_rank || 0, isOwner: ownerIds('OWNER_DISCORD_IDS').includes(String(acct.id)), robloxId: rid });
+          await update('users', { id: acct.id }, { rank: rank === 'visitor' && (await get('students', { discord_id: acct.id })) ? 'student' : rank, roblox_rank: robloxRank });
+        }
+      }
+      await audit(who, `removed ${f.name}'s added faculty position (${POSITIONS[f.position]?.n || f.position})`);
+      return done({ message: `Removed. ${f.name}'s position now comes from their group rank.` });
     }
 
     /* ---- Open positions ---- */
