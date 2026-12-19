@@ -85,8 +85,20 @@ local function request(method, action, query, body)
 		})
 	end)
 	if not okReq then
-		warn("[SIS] Request failed: " .. tostring(res))
-		return { ok = false, message = "Couldn't reach the SIS Portal. Try again in a minute." }
+		local why = tostring(res)
+		warn("[SIS] Request failed: " .. why)
+		local low = string.lower(why)
+		local msg = "Couldn't reach the SIS Portal. Try again in a minute."
+		if string.find(API_URL, "YOUR-SITE", 1, true) then
+			msg = "API_URL at the top of SISServer still says YOUR-SITE. Change it to your website's address."
+		elseif string.find(low, "not enabled", 1, true) then
+			msg = "Turn on Allow HTTP Requests in File > Experience Settings > Security."
+		elseif string.find(low, "secret", 1, true) or string.find(low, "domain", 1, true) then
+			msg = "The SIS_GAME_KEY secret's Domain doesn't match API_URL. Set the Domain to your site, for example south-laine.vercel.app."
+		elseif string.find(low, "dns", 1, true) or string.find(low, "resolve", 1, true) or string.find(low, "connect", 1, true) then
+			msg = "Couldn't find the website at API_URL. Check the address at the top of SISServer."
+		end
+		return { ok = false, message = msg .. " (" .. string.sub(why, 1, 120) .. ")" }
 	end
 	local decoded
 	pcall(function()
