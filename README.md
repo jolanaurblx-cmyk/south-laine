@@ -94,7 +94,8 @@ Portal positions come from ranks in the **South Laine MS Roblox group** (5990673
 - Anyone whose group rank has no position is a **Visitor**. Visitors can still fill out the enrollment form or apply for a job.
 - Enrolled students are **Students** even without a group rank.
 - **Owners:** the group's owner, plus anyone listed in `OWNER_DISCORD_IDS` or `OWNER_ROBLOX_IDS` (Roblox user IDs, separated by commas). Other rank-255 members are Executive Directors.
-- **Added faculty:** the Executive Director can give someone a staff position by Roblox username under **Staff and Positions → Add Faculty**. It works even before they have a group rank, takes priority over their group rank, and can be removed there. The Executive Director can't add another Executive Director or change an Owner's position; an Owner can.
+- **The Executive Director has the same access as an Owner** (every tool, Roblox Group Ranks, Game Connection, sample data) but keeps the Executive Director title. Only an Owner can make someone else an Owner.
+- **Added faculty:** the Executive Director can give someone a staff position by Roblox username under **Staff and Positions → Add Faculty**. It works even before they have a group rank, takes priority over their group rank, and can be removed there. Nobody can change an Owner's position this way.
 
 **Discord is optional.** People can sign in with Discord or connect it from **Overview → Connect Discord**. That lets the Laine SIS bot send them reports, enrollment updates, meeting invitations and payment notices. Discord roles don't change anyone's position. Someone who signs in with Discord needs to link their Roblox account to get a position.
 

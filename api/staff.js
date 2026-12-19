@@ -4,7 +4,7 @@
 import { json, query, readBody, handler, checkOrigin, HttpError, str, oneOf, int } from '../lib/http.js';
 import { list, get, insert, update, upsert, remove, setting, setSetting, audit } from '../lib/db.js';
 import { requireUser } from '../lib/session.js';
-import { may, isStaffRank, POSITIONS, RANKS } from '../lib/ranks.js';
+import { may, isStaffRank, hasFullAccess, POSITIONS, RANKS } from '../lib/ranks.js';
 import { caps, enrolledCounts, seatsOpen, raiseAlert, renumberWaitlist, enrollFromApp, shuffle } from '../lib/enroll.js';
 import { groupRoles, groupId, groupRankOf, effectiveRank, ownerIds, robloxUserLookup, recomputeAll, groupMapNow, syncGroupRanks } from '../lib/roblox.js';
 import { sendDM } from '../lib/discord.js';
@@ -103,7 +103,7 @@ export default handler(async (req, res) => {
     /* ---- Faculty added by the Executive Director ---- */
     case 'faculty.add': {
       need(me, 'faculty');
-      const allowed = Object.keys(POSITIONS).filter(p => me.rank === 'owner' || p !== 'principal');
+      const allowed = Object.keys(POSITIONS);
       const position = oneOf(b.position, allowed, 'Position');
       const rb = await robloxUserLookup(str(b.user, { min: 1, max: 40, field: 'Roblox username' }));
       if (!rb) throw new HttpError(404, 'No Roblox account with that username was found. Check the spelling and try again.');
@@ -111,7 +111,6 @@ export default handler(async (req, res) => {
       const acct0 = await get('users', { roblox_user_id: rb.id });
       const now = await effectiveRank({ groupRank: (await groupRankOf(rb.id)) ?? acct0?.group_rank ?? 0, isOwner: ownerIds('OWNER_DISCORD_IDS').includes(String(acct0?.id)), robloxId: rb.id });
       if (now.rank === 'owner' || acct0?.rank === 'owner') throw new HttpError(400, `${rb.name} is an Owner, so their position can't be changed here.`);
-      if ((now.rank === 'principal' || acct0?.rank === 'principal') && me.rank !== 'owner') throw new HttpError(403, `${rb.name} is an Executive Director. Only an Owner can change their position.`);
       const faculty = await setting('faculty', {});
       faculty[rb.id] = { position, name: rb.name, added_by: who, at: new Date().toISOString() };
       await setSetting('faculty', faculty);
@@ -134,7 +133,6 @@ export default handler(async (req, res) => {
       const faculty = await setting('faculty', {});
       const f = faculty[rid];
       if (!f) throw new HttpError(404, 'That person is not on the added faculty list.');
-      if (f.position === 'principal' && me.rank !== 'owner') throw new HttpError(403, 'Only an Owner can remove an Executive Director.');
       delete faculty[rid];
       await setSetting('faculty', faculty);
       const acct = await get('users', { roblox_user_id: rid });
@@ -272,21 +270,21 @@ export default handler(async (req, res) => {
     /* ---- Owner: Discord role → position map ---- */
     /* ---- Game connection (Owner only) ---- */
     case 'game.test': {
-      if (me.rank !== 'owner') throw new HttpError(403, 'Only an Owner can change the game connection.');
+      if (!hasFullAccess(me.rank)) throw new HttpError(403, 'Only an Owner or the Executive Director can change the game connection.');
       await setSetting('game_test_mode', !!b.on);
       await audit(who, `${b.on ? 'turned on' : 'turned off'} game testing mode (check-ins outside class periods)`);
       return done();
     }
     /* ---- Sample caseload (Owner only) ---- */
     case 'sample.load': {
-      if (me.rank !== 'owner') throw new HttpError(403, 'Only an Owner can load sample data.');
+      if (!hasFullAccess(me.rank)) throw new HttpError(403, 'Only an Owner or the Executive Director can load sample data.');
       const r = await loadSample();
       if (!r.added) return done({ message: 'The sample students are already loaded.' });
       await audit(who, `loaded the sample caseload (${r.added} fictional students)`);
       return done({ message: `Loaded ${r.added} fictional students.` });
     }
     case 'sample.clear': {
-      if (me.rank !== 'owner') throw new HttpError(403, 'Only an Owner can remove sample data.');
+      if (!hasFullAccess(me.rank)) throw new HttpError(403, 'Only an Owner or the Executive Director can remove sample data.');
       const r = await removeSample();
       await audit(who, `removed the sample caseload (${r.removed} students)`);
       return done({ message: r.removed ? `Removed ${r.removed} sample students and their records.` : 'Removed the sample applications.' });
@@ -302,7 +300,7 @@ export default handler(async (req, res) => {
       const gm = {};
       for (const [rk, pos] of Object.entries(b.groupMap || {})) {
         const n = int(rk, { min: 1, max: 255, field: 'Group rank' });
-        gm[n] = oneOf(pos, Object.keys(RANKS).filter(r => r !== 'visitor'), 'Position');
+        gm[n] = oneOf(pos, Object.keys(RANKS).filter(r => r !== 'visitor' && r !== 'nurse' && (r !== 'owner' || me.rank === 'owner')), 'Position');
       }
       await setSetting('group_rank_map', gm);
       // Update everyone's position now, from the group rank saved at their last sign-in.
