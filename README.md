@@ -15,6 +15,7 @@ The website for South Laine Middle School (Laine ISD): the public school site pl
 - **Discipline and records:** referrals (warnings, detentions and suspensions), plus notes and schedule changes that go to the Principal for review.
 - **Student support:** advising meeting requests and the nurse's office log.
 - **Files and reports:** student files, transcripts and closing a term. Reports are sent as Discord DMs: grade, attendance, discipline, academic history, academic standing (Honor Roll and At Risk), operations, enrollment, student support, hiring and staffing reports, plus warning, detention and suspension notices.
+- **Enrollment notifications:** applicants get a Discord DM from the Laine SIS bot when their form is received, enters the lottery, or is accepted, declined (with an optional reason) or waitlisted. Enrollment can be opened or closed, with an optional News post and a post in a Discord channel.
 - **Students and Terms** (Directional Team: Principal, Directors and Owners): edit a student's Roblox username, Roblox user ID, character name or grade; remove a student and all their records; rename the current or past terms; remove a closed term from transcripts.
 - **Sample caseload:** an Owner can load 16 fictional students, with full records and sample applications, to try things out, then remove them in one click.
 - **Student portal:** each student's own schedule, grades, attendance and advising.
@@ -103,6 +104,8 @@ In the portal, open **Courses and Teachers** (Principal or Director of Campus Op
 3. Redeploy in Vercel.
 
 Discord only delivers a DM if the person shares your server with the bot and allows messages from server members. When a message can't be delivered, the Reports tab tells you.
+
+**Enrollment announcements (optional):** to have the bot post "Enrollment is Open/Closed" in a channel, open that channel's settings in Discord. Under **Permissions**, add the Laine SIS bot with **View Channel** and **Send Messages**. Then copy the channel ID (Developer Mode → right-click the channel → Copy Channel ID) and save it in the portal under **Enrollment**.
 
 ### 8. Roblox group verification (optional)
 1. Go to the **Roblox Creator Dashboard → Credentials → OAuth 2.0 Apps** and create an app called "Laine SIS".

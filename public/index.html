@@ -910,7 +910,7 @@ privacy:`<p class="lead">Last updated December 18, 2026 (assignments and the Rob
 <p><b>Linking your Roblox account (optional, but may be required for staff):</b> when you sign in with Roblox, Roblox shares your Roblox user ID and username. We look up your rank in the South Laine MS Roblox group to check your portal position, and we show your Roblox avatar in the staff directory.</p>
 <p><b>School records</b> for enrolled students, all part of the roleplay: class schedule, grades, attendance, transcripts and past terms, referrals (warnings, detentions and suspensions), advisor and staff notes, schedule change requests, advising meeting requests, roleplay nurse's office visits, and assignments with your scores and teacher feedback.</p>
 <p><b>In the Roblox game:</b> when you open your assignments in the South Laine game, the game sends your Roblox user ID and username to the SIS Portal to find your student record. It then shows you your classes, grades, assignments, scores and feedback. Only you see them in the game, and the game can't change anything in the portal.</p>
-<p><b>Discord messages:</b> staff can send reports and notices (such as a grade report or a detention notice) to you as a direct message from the Laine SIS bot. We keep a record of what was sent, to whom and when.</p>
+<p><b>Discord messages:</b> the Laine SIS bot sends you a direct message about your enrollment form (received, lottery, accepted, declined or waitlisted), and staff can send reports and notices (such as a grade report or a detention notice). We keep a record of what was sent, to whom and when.</p>
 <p><b>Staff profiles:</b> the directory name, Roblox user ID and bio that staff choose to add.</p>
 <p><b>Activity records:</b> an audit log of portal actions (for example "accepted an enrollment form"), with who did it and when.</p>
 
@@ -1001,7 +1001,8 @@ enroll:()=>{const sent=S.enSent;return `<p class="lead">Create your student and 
  <h3>Seats this term</h3>${seatInfo()}
  ${sent?`<div class="notice" id="ensent" style="margin-top:18px">${sent.st==='Lottery pool'?`<b>${esc(sent.name)}'s form is in the ${sent.g}th grade lottery pool.</b> That grade is full, so the enrollment office will draw names at random. You'll hear back in the SIS Portal and Discord.`:`<b>${esc(sent.name)}'s form was received.</b> The enrollment office will review it. You'll hear back in the SIS Portal and Discord, usually within 48 hours.`}</div>`:''}
  <h2 style="margin-top:30px">Enrollment Form</h2>
- ${S.user?'':signInBox('fill out the enrollment form')}<form id="enform" class="card apply" ${S.user?'':'hidden'}>
+ ${S.enrollOpen===false?'<div class="notice"><b>Enrollment is closed right now.</b> Watch the News page and the Laine ISD Discord for the next enrollment period.</div>':''}
+ ${S.enrollOpen===false||S.user?'':signInBox('fill out the enrollment form')}<form id="enform" class="card apply" ${S.user&&S.enrollOpen!==false?'':'hidden'}>
   <h3 class="full" style="margin:0">Your account</h3>
   <label>Roblox Username<input id="en-user" required maxlength="20"></label>
   <label>Discord Username<input id="en-disc" readonly value="${esc(S.user?.disc||'')}" title="From your Discord sign-in"></label>
@@ -1268,7 +1269,8 @@ events(){return `<h2>Calendar Events</h2><p>Events you add show up on the public
  ${[...S.cal].sort((a,b)=>a.d.localeCompare(b.d)).map(e=>`<tr><td>${fmtD(e.d)}${e.e?` – ${fmtD(e.e)}`:''}</td><td>${esc(e.t)}</td><td>${e.cat==='note'?'Day note':`<span class="chip static"><i style="background:${catColor(e.cat)}"></i>${esc(e.cat)}</span>`}</td><td><button class="ghost" data-delev="${e.id}">Remove</button></td></tr>`).join('')}</tbody></table>`},
 
 enroll(){const f=S.enf||'Pending',list=S.en.filter(a=>f==='All'||a.st===f);
- return `<h2>Enrollment</h2><p>Forms from the public Enrollment Form land here. When a grade reaches its cap, new forms go to that grade's lottery pool and the enrollment team is notified.</p>
+ return `<h2>Enrollment</h2><p>Forms from the public Enrollment Form land here. When a grade reaches its cap, new forms go to that grade's lottery pool and the enrollment team is notified. Applicants get a Discord message from the Laine SIS bot when their form is received, enters the lottery, is accepted, declined or waitlisted.</p>
+ ${enrollStatusCard()}
  ${openAlerts().map(a=>`<div class="alert"><b>Lottery needed</b><p>${alertText(a)}</p><div class="row"><a class="btn" href="#portal" data-jump="lot-${a.g}">Create Lottery</a><button class="ghost" data-alertx="${a.id}">Dismiss</button></div></div>`).join('')}
  <div class="split" style="margin-top:0">${[6,7].map(g=>{const o=seatsOpen(g),pct=Math.min(100,Math.round(enrolledIn(g)/Math.max(1,capOf(g))*100)),pool=poolOf(g).length;return `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${g}th Grade</h3><span class="tag ${o?'open':'closed'}">${o?`${o} open`:'Full'}</span></div>
   <div class="meter" style="margin:12px 0 6px"><i style="width:${pct}%"></i></div><p class="demo" style="margin:0 0 12px">${enrolledIn(g)} enrolled of ${capOf(g)} seats · ${S.en.filter(a=>a.grade===g&&a.st==='Pending').length} pending · ${pool} in lottery pool · ${S.en.filter(a=>a.grade===g&&a.st==='Waitlisted').length} waitlisted</p>
@@ -1279,8 +1281,9 @@ enroll(){const f=S.enf||'Pending',list=S.en.filter(a=>f==='All'||a.st===f);
  ${list.sort((a,b)=>(a.wl||0)-(b.wl||0)).map(a=>`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(a.cname)} <span class="demo" style="font:400 15px 'Google Sans',sans-serif">· ${esc(a.user)} · ${a.grade}th grade</span></h3><span class="tag en-${a.st.replace(' ','')}">${a.st==='Waitlisted'?`Waitlist #${a.wl}`:esc(a.st)}${a.lot&&a.st==='Accepted'?' (lottery)':''}</span></div>
   <p style="margin:8px 0">${esc(a.bg)}</p>
   <p class="demo" style="margin:0 0 10px">Discord @${esc(a.disc)} · Elective: ${esc(a.elective)} · Clubs: ${a.clubs.length?a.clubs.map(esc).join(', '):'none'} · Sessions: ${a.sessions.map(esc).join(', ')} · Heard from: ${esc(a.heard)} · ${esc(a.d)}</p>
-  ${['Pending','Waitlisted'].includes(a.st)?`<div class="row"><button data-enacc="${a.id}" ${seatsOpen(a.grade)?'':'disabled'}>${a.st==='Waitlisted'?'Offer Seat':'Accept'}</button><button class="ghost" data-endec="${a.id}">Decline</button>${seatsOpen(a.grade)?'':'<span class="demo">Grade is full: raise the cap or use the lottery.</span>'}</div>`:a.st==='Lottery pool'?'<p class="demo" style="margin:0">Waiting for the lottery.</p>':''}
+  ${['Pending','Waitlisted'].includes(a.st)?`<div class="row"><button data-enacc="${a.id}" ${seatsOpen(a.grade)?'':'disabled'}>${a.st==='Waitlisted'?'Offer Seat':'Accept'}</button><button class="ghost" data-endec="${a.id}">Decline</button>${seatsOpen(a.grade)?'':'<span class="demo">Grade is full: raise the cap or use the lottery.</span>'}</div>${S.decId===a.id?`<form class="row" data-decform="${a.id}" style="align-items:end;margin-top:10px"><label style="flex:1 1 280px">Reason (optional, included in their Discord message)<input maxlength="400" placeholder="For example: we are looking for applicants who can attend more sessions"></label><button type="submit" class="danger">Confirm Decline</button><button type="button" class="ghost" data-deccancel="1">Cancel</button></form>`:''}`:a.st==='Lottery pool'?'<p class="demo" style="margin:0">Waiting for the lottery.</p>':''}
  </div>`).join('')||'<div class="lock">Nothing here.</div>'}
+ ${S.enrollNotes?.length?`<details style="margin-top:26px"><summary style="cursor:pointer"><b>Discord Messages Sent (${S.enrollNotes.length})</b></summary><table class="stack" style="margin-top:10px"><thead><tr><th>Sent</th><th>Message</th><th>To</th><th>Status</th></tr></thead><tbody>${S.enrollNotes.map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(x.t.replace(/^Enrollment · /,''))}</td><td>${esc(x.to)}</td><td><span class="tag ${/^(Delivered|Posted)$/.test(x.st)?'open':'closed'}">${esc(x.st)}</span></td></tr>`).join('')}</tbody></table></details>`:''}
  ${S.lots.length?`<h3 style="margin-top:26px">Lottery History</h3>${S.lots.map(l=>`<div class="note"><b>${l.g}th grade · ${l.n} seat${l.n>1?'s':''} awarded from ${l.order.length} entrant${l.order.length>1?'s':''}</b><p>Drawn order: ${l.order.map((n,i)=>i<l.n?`<b>${i+1}. ${esc(n)} (accepted)</b>`:`${i+1}. ${esc(n)}`).join(', ')}</p><small class="demo">Run by ${esc(l.by)} · ${esc(l.d)}</small></div>`).join('')}`:''}`},
 
 advising(){const s=MYSTU(),mine=S.mtg.filter(m=>m.stu===s),open=mine.find(openM);
@@ -1665,6 +1668,32 @@ document.addEventListener('submit',async e=>{
  else{const from=S.tedit;if(await act('/api/school?a=term.rename',{from,to:v('to')},'Term renamed')){S.tedit=null;render()}}
 },true);
 
+
+/* ---------- LIVE SITE: Enrollment open/closed + notifications ---------- */
+function enrollStatusCard(){const o=S.enrollOpen!==false,arm=S.enTog;
+ return `<div class="card" style="margin-bottom:18px;${o?'':'border-color:var(--warn)'}"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Enrollment is ${o?'Open':'Closed'}</h3><span class="tag ${o?'open':'closed'}">${o?'Accepting forms':'Not accepting forms'}</span></div>
+  ${arm?`<form id="entogform" style="display:grid;gap:10px;margin-top:12px">
+   <p style="margin:0"><b>${o?'Close':'Open'} enrollment?</b> ${o?'The public form will stop accepting new forms. Forms already submitted are still reviewed.':'The public form will start accepting new forms.'}</p>
+   <label class="ck"><input type="checkbox" id="et-news" checked>Post an announcement on the News page</label>
+   <label class="ck"><input type="checkbox" id="et-disc" ${S.enrollChannel?'checked':'disabled'}>Post in the Discord enrollment channel${S.enrollChannel?'':' (save a channel ID below first)'}</label>
+   <label>Message (optional; a standard message is used if blank)<textarea id="et-msg" rows="2" maxlength="1500"></textarea></label>
+   <div class="row"><button type="submit">${o?'Close Enrollment':'Open Enrollment'}</button><button type="button" class="ghost" data-entogx="1">Cancel</button></div></form>`
+  :`<div class="row" style="margin-top:12px"><button type="button" class="${o?'ghost':''}" data-entog="1">${o?'Close Enrollment':'Open Enrollment'}</button></div>`}
+  <form id="enchform" class="row" style="align-items:end;margin-top:14px"><label style="flex:1 1 260px">Discord enrollment channel ID<input id="ench" inputmode="numeric" maxlength="20" value="${esc(S.enrollChannel||'')}" placeholder="Right-click the channel → Copy Channel ID"></label><button type="submit" class="ghost">Save Channel</button></form>
+  <p class="demo" style="margin:6px 0 0">The Laine SIS bot posts open and closed announcements here. Give the bot permission to view and send messages in that channel.</p></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.entog){e.preventDefault();e.stopImmediatePropagation();S.enTog=true;rerender()}
+ else if(d.entogx){e.preventDefault();e.stopImmediatePropagation();S.enTog=false;rerender()}},true);
+document.addEventListener('submit',async e=>{const f=e.target;
+ if(f.id!=='entogform'&&f.id!=='enchform'&&!f.dataset.decform)return;
+ e.preventDefault();e.stopImmediatePropagation();const btn=f.querySelector('button[type=submit]');if(btn)btn.disabled=true;
+ try{
+  if(f.id==='entogform'){const r=await api('/api/staff?a=enroll.toggle',{open:S.enrollOpen===false,news:$('#et-news').checked,discord:$('#et-disc').checked,message:$('#et-msg').value.trim()});S.enTog=false;await reload();render();toast(r.notice||'Saved')}
+  else if(f.id==='enchform'){await api('/api/staff?a=enroll.channel',{channel:$('#ench').value.trim()});await reload();render();toast('Channel saved')}
+  else{const r=await api('/api/staff?a=enroll.decide',{id:+f.dataset.decform,decision:'Declined',note:f.querySelector('input').value.trim()});S.decId=null;await reload();render();toast('Form declined · Discord: '+(r.notice||''))}
+ }catch(x){toast(x.message);if(btn)btn.disabled=false}
+},true);
+
 /* ---------- RENDER + EVENTS ---------- */
 function render(){
  const id=location.hash.slice(1)||'home';
@@ -1818,10 +1847,11 @@ async function reload(){
  S.news=p.news.map(n=>({id:n.id,t:n.title,b:n.body,d:fmtTS(n.created_at)}));
  S.cal=p.events.map(e=>({id:e.id,d:e.start_date,e:e.end_date||'',t:e.title,cat:e.category,time:e.time||'',where:e.place||'',desc:e.description||''}));
  S.staff=p.staff.map(x=>({id:x.id,n:x.name,disc:x.disc,rank:x.rank,bio:x.bio,rid:x.rid}));
- Object.assign(S,{open:p.open,cap:p.caps,enrolled:p.enrolled,pool:p.pool,term:p.term,loaded:true});
+ Object.assign(S,{open:p.open,cap:p.caps,enrolled:p.enrolled,pool:p.pool,term:p.term,enrollOpen:p.enrollOpen!==false,loaded:true});
  if(S.user?.staff){
   const b=await api('/api/staff?a=bootstrap');S.tools=b.tools;
   S.en=(b.enroll||[]).map(x=>({id:x.id,user:x.roblox_user,disc:x.discord_user,rid:x.roblox_id,cname:x.character,grade:x.grade,elective:x.elective,clubs:x.clubs||[],bg:x.background,sessions:x.sessions||[],heard:x.heard,st:x.status,wl:x.waitlist,lot:x.via_lottery,d:fmtTS(x.created_at)}));
+  S.enrollChannel=b.enrollChannel||'';S.enrollNotes=(b.enrollNotes||[]).map(x=>({t:x.title,to:x.recipient,st:x.status,d:fmtTS(x.created_at)}));
   S.lots=(b.lotteries||[]).map(l=>({id:l.id,g:l.grade,n:l.seats,order:l.drawn,by:l.run_by,d:fmtTS(l.created_at)}));
   S.alerts=(b.alerts||[]).map(a=>({id:a.id,g:a.grade,d:fmtTS(a.created_at),done:a.done}));
   S.apps=(b.apps||[]).map(a=>({id:a.id,rp:a.rp_name,name:a.roblox_user,rid:a.roblox_id,disc:a.discord_user,did:a.discord_given_id,gender:a.gender,age15:a.age15,tz:a.timezone,start:a.start_date,role:a.position,exp:a.experience,apart:a.apart,avail:a.availability,ded:a.dedication,sw:a.strengths,inq:a.hr_questions,st:a.status,fb:a.feedback,by:a.decided_by,d:fmtTS(a.created_at)}));
@@ -1849,8 +1879,9 @@ document.addEventListener('click',e=>{
  else if(d.allpos)h=()=>act('/api/staff?a=pos.set',{id:'*',open:d.allpos==='1'},'Saved');
  else if(d.delev)h=()=>act('/api/staff?a=event.del',{id:+d.delev},'Event removed');
  else if(d.delnews)h=()=>act('/api/staff?a=news.del',{id:+d.delnews},'Announcement deleted');
- else if(d.enacc)h=()=>act('/api/staff?a=enroll.decide',{id:+d.enacc,decision:'Accepted'},'Student enrolled');
- else if(d.endec)h=()=>act('/api/staff?a=enroll.decide',{id:+d.endec,decision:'Declined'},'Form declined');
+ else if(d.enacc)h=async()=>{b.disabled=true;try{const r=await api('/api/staff?a=enroll.decide',{id:+d.enacc,decision:'Accepted'});await reload();render();toast('Student enrolled · Discord: '+(r.notice||''))}catch(x){toast(x.message);b.disabled=false}};
+ else if(d.endec)h=()=>{S.decId=+d.endec;rerender();$(`[data-decform="${d.endec}"] input`)?.focus()};
+ else if(d.deccancel)h=()=>{S.decId=null;rerender()};
  else if(d.alertx)h=()=>act('/api/staff?a=alert.dismiss',{id:+d.alertx});
  else if(d.app)h=()=>act('/api/staff?a=job.decide',{id:+d.app,decision:d.st,feedback:($('#fb-'+d.app)?.value||'').trim()},`Application ${d.st.toLowerCase()}`);
  else if(d.roleadd)h=()=>$('#rolerows').insertAdjacentHTML('beforeend',roleRow('','student'));
@@ -1868,7 +1899,7 @@ document.addEventListener('submit',async e=>{
  if(f.id==='newsform')await act('/api/staff?a=news.add',{title:v('n-t'),body:v('n-b')},'Published to News');
  else if(f.id==='evform')await act('/api/staff?a=event.add',{title:v('e-t'),category:v('e-cat'),start_date:v('e-d'),end_date:v('e-e'),time:v('e-time'),place:v('e-where'),description:v('e-desc')},'Added to the calendar');
  else if(f.dataset.capform)await act('/api/staff?a=cap.set',{grade:+f.dataset.capform,cap:+f.querySelector('input').value},'Enrollment cap saved');
- else if(f.dataset.lotform)await act('/api/staff?a=lottery.run',{grade:+f.dataset.lotform,seats:+f.querySelector('input').value},'Lottery complete');
+ else if(f.dataset.lotform){try{const r=await api('/api/staff?a=lottery.run',{grade:+f.dataset.lotform,seats:+f.querySelector('input').value});await reload();render();toast('Lottery complete · '+(r.notice||''))}catch(x){toast(x.message)}}
  else if(f.id==='profform'){if(await act('/api/submit?a=profile',{display_name:v('p-name'),roblox_id:v('p-rid'),bio:v('p-bio')},'Profile saved'))HS_CLEAR()}
  else if(f.id==='rolesform'){const m={};f.querySelectorAll('.rrow').forEach(r=>{const id=r.querySelector('input').value.trim();if(id)m[id]=r.querySelector('select').value});const gm={};f.querySelectorAll('select[data-grank]').forEach(x=>{if(x.value)gm[x.dataset.grank]=x.value});await act('/api/staff?a=roles.set',{map:m,groupMap:gm,mode:f.querySelector('input[name=vmode]:checked')?.value||'discord'},'Saved. Positions update the next time each person signs in.')}
  else if(f.id==='enform'){

@@ -19,7 +19,7 @@ export default handler(async (req, res) => {
   }
   const me = await currentUser(req);
   const staffViewer = me && isStaffRank(me.rank);
-  const [news, events, users, open, c, e, term, verifyMode, pool] = await Promise.all([
+  const [news, events, users, open, c, e, term, verifyMode, enrollOpen, pool] = await Promise.all([
     list('announcements', { order: 'created_at.desc', limit: 30 }),
     list('events', { order: 'start_date.asc' }),
     list('users'),
@@ -27,6 +27,7 @@ export default handler(async (req, res) => {
     caps(), enrolledCounts(),
     setting('term', 'Term 1 · Winter 2026–27'),
     setting('verify_mode', 'discord'),
+    setting('enroll_open', true),
     list('enroll_apps', { where: { status: 'Lottery pool' } }),
   ]);
   json(res, 200, {
@@ -37,7 +38,7 @@ export default handler(async (req, res) => {
       id: u.id, name: u.display_name || u.global_name || u.username, disc: u.username,
       rank: u.rank, bio: u.bio || '', rid: u.roblox_id || '',
     })),
-    open, caps: c, enrolled: e, term, verifyMode,
+    open, caps: c, enrolled: e, term, verifyMode, enrollOpen,
     pool: { 6: pool.filter(x => x.grade === 6).length, 7: pool.filter(x => x.grade === 7).length },
   });
 });

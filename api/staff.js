@@ -8,6 +8,7 @@ import { may, isStaffRank, POSITIONS, RANKS } from '../lib/ranks.js';
 import { caps, enrolledCounts, seatsOpen, raiseAlert, renumberWaitlist, enrollFromApp, shuffle } from '../lib/enroll.js';
 import { groupRoles, groupId } from '../lib/roblox.js';
 import { loadSample, removeSample, sampleCount } from '../lib/sample.js';
+import { notifyApplicant, notifyMany, announceEnrollment, siteOf } from '../lib/notify.js';
 
 const CATS = ['School Events', 'Athletics', 'Administrative', 'Terms & Grading', 'Holidays & Breaks', 'District', 'Staff Schedule', 'note'];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -29,6 +30,9 @@ export default handler(async (req, res) => {
         list('enroll_apps', { order: 'created_at.desc' }), list('lotteries', { order: 'created_at.desc' }),
         list('alerts', { where: { done: false } }), list('students', { order: 'enrolled_at.desc' }),
       ]);
+      out.enrollOpen = await setting('enroll_open', true);
+      out.enrollChannel = await setting('enroll_channel', '');
+      out.enrollNotes = (await list('reports_sent', { order: 'created_at.desc', limit: 300 })).filter(x => String(x.title).startsWith('Enrollment')).slice(0, 60);
     }
     if (may(me, 'apps')) out.apps = await list('job_apps', { order: 'created_at.desc' });
     if (may(me, 'log')) out.log = await list('audit_log', { order: 'created_at.desc', limit: 200 });
@@ -122,13 +126,15 @@ export default handler(async (req, res) => {
         await enrollFromApp(app);
         await update('enroll_apps', { id: app.id }, { status: 'Accepted', waitlist: null, decided_by: who });
         await audit(who, `accepted ${app.roblox_user} (${app.character}) into ${app.grade}th grade`);
+        b.sent = await notifyApplicant(app.status === 'Waitlisted' ? 'accepted-waitlist' : 'accepted', app, { note: str(b.note || '', { max: 400, field: 'Note' }), site: siteOf(req), by: who });
         if ((await seatsOpen(app.grade)) === 0 && (await list('enroll_apps', { where: { grade: app.grade, status: 'Lottery pool' } })).length) await raiseAlert(app.grade);
       } else {
         await update('enroll_apps', { id: app.id }, { status: 'Declined', waitlist: null, decided_by: who });
         await audit(who, `declined ${app.roblox_user}'s enrollment form`);
+        b.sent = await notifyApplicant('declined', app, { note: str(b.note || '', { max: 400, field: 'Note' }), site: siteOf(req), by: who });
       }
       await renumberWaitlist(app.grade);
-      return done();
+      return done({ notice: b.sent?.status });
     }
     case 'lottery.run': {
       need(me, 'enroll');
@@ -144,18 +150,50 @@ export default handler(async (req, res) => {
       const order = shuffle(pool);
       const prevWL = await list('enroll_apps', { where: { grade, status: 'Waitlisted' }, order: 'waitlist.asc' });
       let wl = prevWL.length;
+      const notices = [];
       for (let i = 0; i < order.length; i++) {
         const app = order[i];
         if (i < n) {
           if (!(await get('students', { roblox_user: app.roblox_user }))) await enrollFromApp(app);
           await update('enroll_apps', { id: app.id }, { status: 'Accepted', via_lottery: true, decided_by: `${who} (lottery)` });
+          notices.push(['accepted-lottery', app]);
         } else {
           await update('enroll_apps', { id: app.id }, { status: 'Waitlisted', waitlist: ++wl });
+          notices.push(['waitlisted', { ...app, waitlist: wl }]);
         }
       }
+      const sent = await notifyMany(notices, { site: siteOf(req), by: who });
+      b.delivered = sent.filter(x => x.ok).length; b.total = sent.length;
       await insert('lotteries', { grade, seats: n, drawn: order.map(x => `${x.character} (${x.roblox_user})`), run_by: who });
       await update('alerts', { grade, done: false }, { done: true });
       await audit(who, `ran the ${grade}th grade enrollment lottery: ${n} accepted, ${order.length - n} waitlisted${n > open ? ' (cap raised to fit)' : ''}`);
+      return done({ notice: `${b.delivered} of ${b.total} Discord messages delivered` });
+    }
+    case 'enroll.toggle': {
+      need(me, 'enroll');
+      const open = !!b.open;
+      if (open === (await setting('enroll_open', true))) return done({ notice: `Enrollment is already ${open ? 'open' : 'closed'}.` });
+      await setSetting('enroll_open', open);
+      await audit(who, `${open ? 'opened' : 'closed'} enrollment`);
+      const message = str(b.message || '', { max: 1500, field: 'Message' });
+      const notes = [];
+      if (b.news) {
+        await insert('announcements', { title: `Enrollment is ${open ? 'Open' : 'Closed'}`, body: message || (open ? 'Enrollment for 6th and 7th grade is now open. Fill out the enrollment form under Admissions. If a grade is full, new forms enter a random lottery.' : 'Enrollment is now closed. Thank you to everyone who applied! Forms already submitted will still be reviewed.'), author: who });
+        notes.push('posted on the News page');
+      }
+      if (b.discord) {
+        const r = await announceEnrollment(open, { channel: await setting('enroll_channel', ''), message, site: siteOf(req) });
+        notes.push(r.ok ? 'posted in Discord' : r.status);
+        await insert('reports_sent', { title: `Enrollment · ${open ? 'Opened' : 'Closed'} announcement`, recipient: 'Discord channel', status: r.status, sent_by: who });
+      }
+      return done({ notice: `Enrollment ${open ? 'opened' : 'closed'}${notes.length ? ' · ' + notes.join(' · ') : ''}` });
+    }
+    case 'enroll.channel': {
+      need(me, 'enroll');
+      const ch = str(b.channel || '', { max: 20, field: 'Channel ID' });
+      if (ch && !/^\d{15,20}$/.test(ch)) throw new HttpError(400, 'A Discord channel ID is 15 to 20 digits. In Discord, turn on Developer Mode, then right-click the channel and choose Copy Channel ID.');
+      await setSetting('enroll_channel', ch);
+      await audit(who, ch ? 'set the enrollment announcement channel' : 'removed the enrollment announcement channel');
       return done();
     }
     case 'alert.dismiss': {

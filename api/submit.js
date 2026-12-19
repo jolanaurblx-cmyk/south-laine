@@ -9,6 +9,7 @@ import { list, insert, update, setting, audit } from '../lib/db.js';
 import { requireUser } from '../lib/session.js';
 import { isStaffRank, POSITIONS } from '../lib/ranks.js';
 import { seatsOpen, raiseAlert } from '../lib/enroll.js';
+import { notifyApplicant, siteOf } from '../lib/notify.js';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday'];
 const CLUBS = ['Student Council', 'Student Leaders', 'Languages Club', "Men's Basketball", "Women's Basketball", 'Soccer', 'Cheerleading', 'Dance', 'Theater Club'];
@@ -37,6 +38,7 @@ export default handler(async (req, res) => {
   const b = await readBody(req);
 
   if (a === 'enroll') {
+    if (!(await setting('enroll_open', true))) throw new HttpError(403, 'Enrollment is closed right now. Watch the News page and the Laine ISD Discord for the next enrollment period.');
     const grade = int(b.grade, { min: 6, max: 7, field: 'Grade' });
     const elective = oneOf(b.elective, Object.keys(ELECTIVES), 'Elective');
     if (!ELECTIVES[elective].includes(grade)) throw new HttpError(400, `${elective} is for 7th grade only.`);
@@ -60,6 +62,7 @@ export default handler(async (req, res) => {
     });
     if (full) await raiseAlert(grade);
     await audit(me.username, `submitted an enrollment form for ${grade}th grade (${row.status})`);
+    await notifyApplicant(full ? 'lottery' : 'received', row, { site: siteOf(req) });
     return json(res, 200, { ok: true, status: row.status, grade, character: row.character });
   }
 
