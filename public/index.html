@@ -839,6 +839,26 @@ footer .btn{background:var(--navy);color:#fff}
 .efile{margin:8px 0 0;font-size:13px;color:#b5bac1}
 @media (max-width:560px){.emb .efs{grid-template-columns:1fr 1fr}.emb .eth{width:48px;height:48px}.emb .eau,.emb .eti,.emb .ede{margin-right:58px}}
 .mini{display:inline-block;font:600 12px/1.6 Inter,system-ui,sans-serif;color:#3c4656;background:#eef0f4;border-radius:999px;padding:1px 9px;margin-left:6px;vertical-align:middle}
+/* Phone: Sections is a full-screen panel above everything, with its own title bar */
+@media(max-width:860px){
+ #pside{display:none;position:fixed;inset:0;top:0;z-index:1000;width:auto;height:100vh;height:100dvh;max-height:none;margin:0;padding:0 16px 32px;background:#fff;border:0;border-radius:0;box-shadow:none;overflow-y:auto;overscroll-behavior:contain}
+ #pside.open{display:block}
+ #pside .closer{display:flex!important;position:sticky;top:0;z-index:2;align-items:center;justify-content:space-between;margin:0 -16px 12px;padding:10px 12px 10px 16px;background:#fff;border-bottom:1px solid var(--hair)}
+ #pside .closer b{font:700 18px/1.2 Montserrat,sans-serif;color:var(--ink)}
+ #pside .closer button{min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:999px}
+ #pside .grp{min-height:44px;padding:14px 8px 6px}
+ #pside .items button{min-height:46px;font-size:16px;padding:10px 14px}
+ #pside .side-search input{min-height:46px;font-size:16px}
+ body.sheet-open{overflow:hidden}
+ .pbar .wrap{gap:10px;padding-block:12px}
+ .pbar h1{width:100%}
+ .chipme{width:100%;display:flex;align-items:center;gap:10px;min-width:0}
+ .chipme .nm{flex:1 1 auto;min-width:0}
+ .chipme .nm b,.chipme .nm small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .chipme button{flex:none;white-space:nowrap;min-height:44px}
+ .secbtn{min-height:48px}
+}
+input[type=checkbox],input[type=radio]{flex:none;width:20px;height:20px;min-width:20px}
 </style>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
@@ -2331,7 +2351,7 @@ function portal(){
  return `<section class="pbar"><div class="wrap"><h1>${ic('school')}SIS Portal <span class="term">· ${esc(S.term||'')}</span></h1>
   <div class="chipme">${hs(me,40)}<div class="nm"><b>${esc(u.name)}</b><small>${esc(RANKS[u.rank]?.n||'Visitor')}</small></div><button class="ghost" data-act="logout">Sign Out</button></div></div></section>
   <section class="pband"><div class="wrap shell">
-  <button type="button" class="secbtn" data-secopen="1" aria-haspopup="true" aria-controls="pside"><span class="cur">${ic(TAB_IC[cur?.id]||'list')}${cur?tl(cur):'Overview'}</span><span>${ic('menu')} Sections</span></button>
+  <button type="button" class="secbtn" data-secopen="1" aria-haspopup="dialog" aria-expanded="false" aria-controls="pside"><span class="cur">${ic(TAB_IC[cur?.id]||'list')}${cur?tl(cur):'Overview'}</span><span>${ic('menu')} Sections</span></button>
   <nav class="side" id="pside" aria-label="Portal sections"><div class="closer"><b>Sections</b><button type="button" class="ghost" data-secclose="1" aria-label="Close sections">${ic('x')}</button></div>
    <div class="side-search">${ic('search')}<input type="search" data-sidefilter placeholder="Find a section" aria-label="Find a section" value="${esc(S.sideQ||'')}"></div>${side}</nav>
   <div class="content">${V[S.tab]()}</div></div></section>`}
@@ -2399,7 +2419,9 @@ document.addEventListener('input',e=>{if(e.target.id==='jump'){jSel=0;jumpRender
 document.addEventListener('keydown',e=>{
  const t=e.target;
  if(t.id==='jump'){if(e.key==='ArrowDown'){e.preventDefault();jSel=Math.min(jSel+1,jItems.length-1);jumpRender()}else if(e.key==='ArrowUp'){e.preventDefault();jSel=Math.max(jSel-1,0);jumpRender()}else if(e.key==='Enter'){e.preventDefault();jumpGo(jItems[jSel])}else if(e.key==='Escape'){t.value='';jumpRender()}return}
- if(e.key==='Escape'&&$('#pside.open')){$('#pside').classList.remove('open');$('[data-secopen]')?.focus();return}
+ if(e.key==='Escape'&&$('#pside.open')){secSheet(false);return}
+ if(e.key==='Escape'&&$('#hdr.open')){setMenu(false,true);return}
+ if(e.key==='Tab'&&$('#pside.open')){const f=[...$('#pside').querySelectorAll('button:not([hidden]),input,a[href]')].filter(x=>x.offsetParent!==null&&!x.closest('[hidden]'));if(f.length){const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}}
  const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable;
  if(!typing&&(e.key==='/'||(e.key.toLowerCase()==='k'&&(e.ctrlKey||e.metaKey)))&&location.hash==='#portal'){
   let j=$('#jump');if(!j){S.tab='overview';rerender();j=$('#jump')}if(j){e.preventDefault();j.focus()}}
@@ -2408,9 +2430,9 @@ document.addEventListener('mousedown',e=>{const li=e.target.closest('[data-jo]')
 document.addEventListener('focusout',e=>{if(e.target.id==='jump')setTimeout(()=>{const l=$('#jlist');if(l&&document.activeElement?.id!=='jump'){l.hidden=true;e.target.setAttribute('aria-expanded','false')}},120)});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.grp!==undefined){e.preventDefault();e.stopImmediatePropagation();const open=b.getAttribute('aria-expanded')!=='true';S.gOpen??={};S.gOpen[d.grp]=open;b.setAttribute('aria-expanded',String(open));b.nextElementSibling.hidden=!open;b.querySelector('.gb')?.remove();return}
- if(d.secopen){e.preventDefault();e.stopImmediatePropagation();$('#pside').classList.add('open');$('#pside [data-secclose]').focus();return}
- if(d.secclose){e.preventDefault();e.stopImmediatePropagation();$('#pside').classList.remove('open');$('[data-secopen]')?.focus();return}
- if(d.tab&&b.closest('#pside'))$('#pside')?.classList.remove('open');
+ if(d.secopen){e.preventDefault();e.stopImmediatePropagation();secSheet(true);return}
+ if(d.secclose){e.preventDefault();e.stopImmediatePropagation();secSheet(false);return}
+ if(d.tab&&b.closest('#pside'))secSheet(false,true);
 },true);
 
 /* ---------- Motion: shrinking header, reveal on scroll, page transitions ---------- */
@@ -2496,7 +2518,21 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='meetform')return;
 /* ---------- RENDER + EVENTS ---------- */
 // After each render: fix skipped heading levels for screen readers, let wide tables
 // scroll inside their card, and make headings focusable for page changes.
+// While a full-screen panel is open, everything behind it is unreachable by keyboard and screen readers.
+function inertBehind(sel,on){document.querySelectorAll(sel).forEach(e=>{if(on)e.setAttribute('inert','');else e.removeAttribute('inert')})}
+const BEHIND_SHEET='#hdr,.pbar,.secbtn,.pband .content,footer,.skip';
+const BEHIND_MENU='#app,footer,.skip';
+function setMenu(open,focusBtn){const mb=$('.menu-btn');$('#hdr').classList.toggle('open',open);document.body.classList.toggle('noscroll',open);
+ if(mb){mb.setAttribute('aria-expanded',open?'true':'false');mb.textContent=open?'Close':'Menu'}inertBehind(BEHIND_MENU,open);
+ if(open)$('#mnav a,#mnav summary,#mnav button')?.focus();else if(focusBtn)mb?.focus()}
+document.addEventListener('click',e=>{if(e.target.closest('#mnav a')&&document.querySelector('#hdr.open'))setMenu(false)},true);
+// Phone "Sections" panel: a modal dialog while open
+function secSheet(open,keepFocus){const s=$('#pside'),b=$('[data-secopen]');if(!s)return;
+ s.classList.toggle('open',open);document.body.classList.toggle('sheet-open',open);inertBehind(BEHIND_SHEET,open);b?.setAttribute('aria-expanded',open?'true':'false');
+ if(open){s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');s.setAttribute('aria-label','Portal sections');$('#pside [data-secclose]')?.focus()}
+ else{s.removeAttribute('role');s.removeAttribute('aria-modal');if(!keepFocus)b?.focus()}}
 function a11yPass(){
+ if(!document.querySelector('#pside.open')){document.body.classList.remove('sheet-open');inertBehind(BEHIND_SHEET,false)}
  const app=$('#app'),stack=[];
  app.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(h=>{const n=+h.tagName[1];h.removeAttribute('aria-level');while(stack.length&&stack[stack.length-1].o>=n)stack.pop();const eff=Math.min(n,(stack.length?stack[stack.length-1].e:0)+1);if(eff!==n)h.setAttribute('aria-level',eff);stack.push({o:n,e:eff})});
  app.querySelectorAll('table').forEach(t=>{const p=t.parentElement;if(p.classList.contains('tscroll')||getComputedStyle(p).overflowX!=='visible')return;const w=document.createElement('div');w.className='tscroll';p.insertBefore(w,t);w.appendChild(t)});
@@ -2509,7 +2545,7 @@ function render(){
  $('#app').innerHTML=pageFor(id)+bioModal();
  const root=rootOf(id);
  document.querySelectorAll('[data-root]').forEach(a=>a.classList.toggle('on',a.dataset.root===root));
- $('#hdr').classList.remove('open');document.body.classList.remove('noscroll');{const mb=$('.menu-btn');if(mb){mb.setAttribute('aria-expanded','false');mb.textContent='Menu'}}document.activeElement?.blur?.();
+ setMenu(false);document.activeElement?.blur?.();
  hydrateHS();save();a11yPass();revealPass();
  const h1=$('#app h1');document.title=(h1&&id!=='home'?h1.textContent.trim()+' · ':'')+'South Laine Middle School · Laine ISD';
  if(lastRoute!==null&&lastRoute!==id)focusView('#app h1');
@@ -2557,7 +2593,7 @@ document.addEventListener('click',e=>{
  if(d.bioclose){S.bioOpen=null;render();return}
  if(d.biosave){const p=S.staff[+d.biosave];p.bio=$('#mybio').value.trim().slice(0,BIOMAX);logIt('updated their directory bio');rerender();toast('Profile saved');return}
  if(d.evclose){S.cv.open=null;render();return}
- if(d.act==='menu'){const o=$('#hdr').classList.toggle('open');b.setAttribute('aria-expanded',o);b.textContent=o?'Close':'Menu';document.body.classList.toggle('noscroll',o);return}
+ if(d.act==='menu'){setMenu(!$('#hdr').classList.contains('open'),true);return}
  if(d.act==='dc'){$('#pick').hidden=false;return}
  if(d.act==='who'){S.user=ACCTS.find(a=>a.id===$('#who').value);S.tab='overview';rerender();toast(`Signed in as ${S.user.name}`);return}
  if(d.act==='logout'){S.user=null;rerender();return}
