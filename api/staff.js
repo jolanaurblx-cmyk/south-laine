@@ -6,7 +6,7 @@ import { list, get, insert, update, upsert, remove, setting, setSetting, audit }
 import { requireUser } from '../lib/session.js';
 import { may, isStaffRank, POSITIONS, RANKS } from '../lib/ranks.js';
 import { caps, enrolledCounts, seatsOpen, raiseAlert, renumberWaitlist, enrollFromApp, shuffle } from '../lib/enroll.js';
-import { groupRoles, groupId, groupRankOf, effectiveRank, ownerIds, robloxUserLookup, recomputeAll, groupMapNow } from '../lib/roblox.js';
+import { groupRoles, groupId, groupRankOf, effectiveRank, ownerIds, robloxUserLookup, recomputeAll, groupMapNow, syncGroupRanks } from '../lib/roblox.js';
 import { sendDM } from '../lib/discord.js';
 import { loadSample, removeSample, sampleCount } from '../lib/sample.js';
 import { notifyApplicant, notifyMany, announceEnrollment, siteOf } from '../lib/notify.js';
@@ -40,6 +40,7 @@ export default handler(async (req, res) => {
     if (may(me, 'log')) out.log = await list('audit_log', { order: 'created_at.desc', limit: 200 });
     if (may(me, 'roles')) {
       out.groupMap = await groupMapNow();
+      out.groupLastSync = await setting('group_last_sync', null);
       out.groupId = groupId();
       out.robloxConfigured = !!process.env.ROBLOX_CLIENT_ID;
       try { out.groupRoles = await groupRoles(); } catch { out.groupRoles = null; }
@@ -289,6 +290,12 @@ export default handler(async (req, res) => {
       const r = await removeSample();
       await audit(who, `removed the sample caseload (${r.removed} students)`);
       return done({ message: r.removed ? `Removed ${r.removed} sample students and their records.` : 'Removed the sample applications.' });
+    }
+    case 'roles.sync': {
+      need(me, 'roles');
+      const r = await syncGroupRanks();
+      await audit(who, `re-checked everyone's Roblox group rank (${r.checked} checked, ${r.changed} position${r.changed === 1 ? '' : 's'} changed, ${r.added} staff added)`);
+      return done({ message: `Re-checked ${r.checked} ${r.checked === 1 ? 'person' : 'people'}. ${r.changed} position${r.changed === 1 ? '' : 's'} changed${r.added ? `, ${r.added} staff member${r.added === 1 ? '' : 's'} added` : ''}.${r.unreached ? ` Roblox didn't answer for ${r.unreached} check${r.unreached === 1 ? '' : 's'}; try again in a minute.` : ''}` });
     }
     case 'roles.set': {
       need(me, 'roles');
