@@ -872,8 +872,9 @@ const now=()=>new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-di
 
 const TEAMS={dir:'Directional Team',coord:'Coordination Team',acad:'Academic Team',sup:'Institution Support Team'};
 const POS=[
- {id:'principal',n:'Executive Director / Principal',t:'dir',lvl:90,d:['Oversees all school operations, staff, and student conduct.','Establishes school policies, academic standards, and institutional goals.','Supervises department directors and handles major disciplinary or administrative matters.','Represents the school during official events, meetings, and announcements.']},
- {id:'dir-ops',n:'Director of Campus Operations',t:'dir',lvl:70,d:['Oversees the daily functioning, organization, and maintenance of campus facilities.','Supervises operational staff and ensures classrooms and campus areas are properly managed.','Coordinates schedules, room assignments, and campus logistics.','Addresses operational issues and reports major concerns to the Principal.']},
+ {id:'principal',n:'Executive Director',t:'dir',lvl:90,d:['Oversees all school operations, staff, and student conduct.','Establishes school policies, academic standards, and institutional goals.','Supervises department directors and handles major disciplinary or administrative matters.','Represents the school during official events, meetings, and announcements.']},
+ {id:'assoc-director',n:'Associate Director',t:'dir',lvl:80,d:['Assists the Executive Director with school operations, staff and student conduct.','Leads the school when the Executive Director is away.','Supports the directors and helps carry out school policies and goals.','Handles administrative matters and escalates major concerns to the Executive Director.']},
+ {id:'dir-ops',n:'Director of Campus Operations',t:'dir',lvl:70,d:['Oversees the daily functioning, organization, and maintenance of campus facilities.','Supervises operational staff and ensures classrooms and campus areas are properly managed.','Coordinates schedules, room assignments, and campus logistics.','Addresses operational issues and reports major concerns to the Executive Director.']},
  {id:'dir-affairs',n:'Director of Institutional Affairs',t:'dir',lvl:70,d:['Manages official school communications, records, and institutional documentation.','Oversees staff appointments, administrative procedures, and school policy compliance.','Coordinates formal meetings, reports, and partnerships with outside institutions.','Represents the school in official administrative matters.']},
  {id:'dir-life',n:'Director of Campus Life',t:'dir',lvl:70,d:['Oversees student engagement, campus culture, and extracurricular programming.','Supervises campus activities and student support coordinators.','Promotes a welcoming, respectful, and inclusive school environment.','Coordinates student events, assemblies, and community-building initiatives.']},
  {id:'coord-enroll',n:'Coordinator of Enrollment and Onboarding',t:'coord',lvl:50,d:['Manages student and employee applications, enrollment records, and admissions procedures.','Conducts new employee orientations and campus introductions.','Ensures new students are properly integrated into the school community.']},
@@ -882,28 +883,27 @@ const POS=[
  {id:'senior-advisor',n:'Senior Academic Advisor',t:'acad',lvl:45,d:['Oversees academic advising procedures and supervises academic advisors.','Assists students with course selection, academic planning, and progress reviews.','Handles complex academic concerns, schedule conflicts, and intervention plans.','Coordinates with instructors and administration to maintain academic standards.']},
  {id:'advisor',n:'Academic Advisor',t:'acad',lvl:40,d:['Helps students select classes and organize their academic schedules.','Reviews student progress, grades, and academic goals.','Assists with course changes, academic concerns, and general guidance.','Refers students to instructors or senior advisors when additional support is needed.']},
  {id:'instructor',n:'Instructor',t:'acad',lvl:30,d:['Teaches assigned subjects and leads classroom instruction.','Prepares lessons, assignments, quizzes, and educational activities.','Monitors student participation, classroom behavior, and academic progress.','Maintains classroom expectations and reports academic or behavioral concerns.']},
- {id:'substitute',n:'Substitute',t:'acad',lvl:25,d:['Covers classes when the assigned teacher is away.','Follows the lesson plans and classroom expectations set by the teacher.','Takes attendance and records grades for the courses they are assigned to substitute.','Reports academic or behavioral concerns to the teacher or administration.']},
- {id:'office-manager',n:'Office Manager',t:'sup',lvl:30,d:['Manages the front office, administrative paperwork, and daily office operations.','Maintains staff documents, student records, and official correspondence.','Assists with visitor check-ins, phone calls, and general school inquiries.','Supports administrators with scheduling, filing, and office organization.']},
- {id:'nurse',n:'Campus Nurse',t:'sup',lvl:30,d:['Provides basic medical assistance and first aid to students and staff.','Assesses minor health concerns and determines when additional assistance is needed.','Maintains student health documentation and campus medical supplies.','Coordinates emergency responses and communicates health concerns to appropriate staff.']}];
-const RANKS={visitor:{n:'Visitor',lvl:0,t:'student'},student:{n:'Student',lvl:1,t:'student'},owner:{n:'Owner / Developer',lvl:100,t:'owner'}};
+ {id:'substitute',n:'Instructional Aide',t:'acad',lvl:25,d:['Assists instructors during class and helps students with their work.','Covers classes as a substitute when the assigned teacher is away.','Takes attendance and records grades for the courses they are assigned to.','Reports academic or behavioral concerns to the teacher or administration.']},
+ {id:'office-manager',n:'Office Manager',t:'sup',lvl:28,d:['Manages the front office, administrative paperwork, and daily office operations.','Maintains staff documents, student records, and official correspondence.','Assists with visitor check-ins, phone calls, and general school inquiries.','Supports administrators with scheduling, filing, and office organization.']}];
+const RANKS={visitor:{n:'Visitor',lvl:0,t:'student'},student:{n:'Student',lvl:1,t:'student'},nurse:{n:'Campus Nurse (retired position)',lvl:0,t:'sup'},owner:{n:'Owner / Developer',lvl:100,t:'owner'}};
 POS.forEach(p=>RANKS[p.id]=p);
 /* which positions can use each portal tool (owner can use everything) */
 const ACC={
- attendance:['instructor','substitute','dir-ops','principal'],
+ attendance:['instructor','substitute','dir-ops','principal','assoc-director'],
  gradebook:['instructor','substitute','principal'],
- refs:['instructor','coord-support','senior-advisor','dir-life','principal'],
- records:['advisor','senior-advisor','coord-support','coord-enroll','office-manager','dir-ops','dir-life','principal'],
+ refs:['instructor','coord-support','senior-advisor','dir-life','principal','assoc-director'],
+ records:['advisor','senior-advisor','coord-support','coord-enroll','office-manager','dir-ops','dir-life','principal','assoc-director'],
  review:['principal'],
- health:['nurse','coord-support','principal'],
- apps:['coord-enroll','dir-affairs','principal'],
- enroll:['coord-enroll','dir-affairs','principal'],
+ health:['coord-support','principal','assoc-director'],
+ apps:['coord-enroll','dir-affairs','principal','assoc-director'],
+ enroll:['coord-enroll','dir-affairs','principal','assoc-director'],
  positions:['principal'],
- reports:['principal','dir-ops','dir-affairs','dir-life'],
- files:['advisor','senior-advisor','principal','dir-ops','dir-affairs','dir-life'],
+ reports:['principal','assoc-director','dir-ops','dir-affairs','dir-life'],
+ files:['advisor','senior-advisor','principal','assoc-director','dir-ops','dir-affairs','dir-life'],
  meetings:['advisor','senior-advisor','coord-support','principal'],
- announce:['dir-affairs','dir-life','coord-activities','principal'],
- events:['coord-activities','dir-life','principal'],
- staff:['dir-affairs','office-manager','principal'],
+ announce:['dir-affairs','dir-life','coord-activities','principal','assoc-director'],
+ events:['coord-activities','dir-life','principal','assoc-director'],
+ staff:['dir-affairs','office-manager','principal','assoc-director'],
  faculty:['principal'],
  game:[],log:['principal']};
 const may=k=>!!S.tools?.[k];
@@ -1081,7 +1081,7 @@ const MORE={
    +(req.length?req.map(m=>`- ${m.stu}: ${m.topic} · requested ${m.d}`).join('\n')+'\n':'')
    +(sch.length?sch.map(m=>`- Scheduled: ${m.stu} · ${m.when?String(m.when).replace('T',' '):'time TBD'} · ${m.where||''}`).join('\n')+'\n':'')
    +`\n**Nurse's office** · ${plural(hv.length,'visit')} this term · ${hv7.length} in the last 7 days\n`+(Object.keys(outs).length?Object.entries(outs).map(([k,v])=>`- ${k}: ${v}`).join('\n')+'\n':'')
-   +`\n**Waiting for Principal review** · ${pend.filter(x=>x.kind==='note').length} notes · ${plural(pend.filter(x=>x.kind==='schedule').length,'schedule change')}\n`
+   +`\n**Waiting for Executive Director review** · ${pend.filter(x=>x.kind==='note').length} notes · ${plural(pend.filter(x=>x.kind==='schedule').length,'schedule change')}\n`
    +`\n**Students to check in with** · ${check.length}\n`+(check.length?check.map(([s,w])=>`- **${s}** (${ord(GL[STU.indexOf(s)])}): ${w.join(', ')}`).join('\n'):'No one flagged.')+'\n'+note+foot},
  operations({head,meta,note,foot}){
   const o=OPS(),a7=attCount((S.attAll||[]).filter(x=>recent(x.date))),aT=attCount(S.attAll||[]),r7=S.refs.filter(x=>recent(x.at));
@@ -1091,7 +1091,7 @@ const MORE={
   const noT=Object.keys(CATALOG).filter(c=>!S.teachers?.[c]),s7=o.sentAll.filter(x=>recent(x.created_at)),s7ok=s7.filter(x=>x.status==='Delivered').length;
   const low=STU.filter(s=>avg(s)<70),sAvg=STU.length?Math.round(STU.reduce((a,s)=>a+avg(s),0)/STU.length):null;
   const todo=[];
-  if(pend.length)todo.push(`Review ${plural(pend.length,'record')} waiting in Principal Review`);
+  if(pend.length)todo.push(`Review ${plural(pend.length,'record')} waiting in Executive Director Review`);
   if(pj.length)todo.push(`Decide ${plural(pj.length,'job application')}${pj.some(j=>daysSince(j.created_at)>3)?' (some waiting over 3 days)':''}`);
   if(pe.length)todo.push(`Decide ${plural(pe.length,'enrollment application')}`);
   if(pool.length)todo.push(`Run the enrollment lottery (${pool.length} in the pool)`);
@@ -1130,7 +1130,7 @@ function buildReport(){
   return head('Academic History')+meta([['Student',`${s} (${GL[i]}th grade)`],charOf(s)&&['Character',charOf(s)],['Enrolled',S.enDate[s]||'Dec 7, 2026']])+terms.map(t=>{const g=gpaOf(t.courses);return `\n**${t.term}** · GPA ${g?g.u:'—'}\n`+t.courses.map(c=>`- ${c.c}${c.h?' (Honors)':''}: ${letter(c.g)} (${c.g}%)`).join('\n')}).join('\n')+'\n\n'+meta([['Cumulative GPA',gAll?`${gAll.u} (weighted ${gAll.w})`:'—'],['Credits earned',allGraded(s).filter(x=>x.g>=60).length.toFixed(1)],['Attendance rate',at.rate==null?'—':at.rate+'%']])+note+foot}
  const ref=S.refs.find(x=>x.id===r.ref);
  if(!ref)return null;
- const what={Warning:'This is a formal warning. Further incidents may lead to a detention.',Detention:`Serve your detention in the main office right after dismissal (5:40 PM Central) at your next session${r.len?`, for ${r.len}`:''}. Missing it may lead to a further consequence.`,Suspension:`You are suspended from attending sessions${r.len?` for ${r.len}`:' until further notice'}. The Principal will contact you about returning to campus.`}[r.type];
+ const what={Warning:'This is a formal warning. Further incidents may lead to a detention.',Detention:`Serve your detention in the main office right after dismissal (5:40 PM Central) at your next session${r.len?`, for ${r.len}`:''}. Missing it may lead to a further consequence.`,Suspension:`You are suspended from attending sessions${r.len?` for ${r.len}`:' until further notice'}. The Executive Director will contact you about returning to campus.`}[r.type];
  return head(r.type+' Notice')+meta([['To',`${ref.stu} (${GL[STU.indexOf(ref.stu)]}th grade)`],['Date issued',today()],['Incident date',ref.d],['Reason',ref.r],['Reported by',ref.by]])+`\n${what}\n`+note+`\nSouth Laine expects every student to show **commitment, leadership and education**. If you believe this decision is wrong, you may appeal to the School Board by opening a ticket in the Laine ISD Discord.\n`+foot}
 function mdHtml(t){let h=esc(t);
  h=h.replace(/```\n?([\s\S]*?)```/g,(m,c)=>`<pre>${c.replace(/\n$/,'')}</pre>`);
@@ -1238,7 +1238,7 @@ const secsOf=s=>S.sched[s].map(sec);
 const SECTIONS=()=>[...new Set(STU.flatMap(secsOf))].filter(x=>!S.myCourses||S.myCourses.includes(x.split(' · ')[0])).sort((a,b)=>a.slice(-1)-b.slice(-1)||a.localeCompare(b));
 const roster=c=>STU.filter(s=>secsOf(s).includes(c));
 const gr=(s,c)=>S.grades[s][c]??(S.grades[s][c]=100);
-const noClasses=()=>SECTIONS().length?'':'<div class="lock" style="margin-top:14px">No classes to show. You only see the courses you are assigned to teach or substitute. Ask the Principal or Director of Campus Operations to assign you in the Courses and Teachers tab.</div>';
+const noClasses=()=>SECTIONS().length?'':'<div class="lock" style="margin-top:14px">No classes to show. You only see the courses you are assigned to teach or substitute. Ask the Executive Director or Director of Campus Operations to assign you in the Courses and Teachers tab.</div>';
 const cur=()=>SECTIONS().includes(S.cls)?S.cls:SECTIONS()[0];
 
 function def(){
@@ -1369,7 +1369,7 @@ privacy:`<p class="lead">Last updated December 19, 2026</p>
 <h3>3. Who can see it</h3>
 <ul><li><b>The public:</b> staff directory profiles, announcements and calendar events.</li>
 <li><b>You:</b> enrolled students can see their own schedule, grades, attendance and advising requests in the SIS Portal.</li>
-<li><b>Staff:</b> only the records their position needs. For example, instructors see only the classes they teach, the enrollment team sees enrollment forms, HR sees job applications, and nurse's office visits are visible only to the Campus Nurse, Student Support and the Principal.</li>
+<li><b>Staff:</b> only the records their position needs. For example, instructors see only the classes they teach, the enrollment team sees enrollment forms, HR sees job applications, and nurse's office visits are visible only to Student Support, the Executive Director and the Associate Director.</li>
 <li><b>Service providers</b> that run the site for us:
  <ul><li>Vercel, which hosts the site</li><li>Supabase, which hosts the database</li><li>Discord, for sign-in and direct messages</li><li>Roblox, for optional Roblox sign-in, group rank checks and avatar pictures</li><li>Google Fonts, which provides the site's typefaces and receives your browser's IP address when fonts load</li></ul></li></ul>
 <p>We may share information if the law requires it, or to report safety concerns to Discord or Roblox.</p>
@@ -1601,7 +1601,7 @@ const TABS=[
  {id:'courses',n:'Courses and Teachers',g:'Administration',ok:()=>may('courses')},
  {id:'positions',n:'Hiring',g:'Leadership',ok:()=>may('positions')},
  {id:'log',n:'Audit Log',g:'Leadership',ok:()=>may('log')},
- {id:'review',n:()=>{const c=(S.rv||[]).filter(r=>r.st==='Pending').length;return 'Principal Review'+(c?` (${c})`:'')},g:'Leadership',ok:()=>may('review')},
+ {id:'review',n:()=>{const c=(S.rv||[]).filter(r=>r.st==='Pending').length;return 'Executive Director Review'+(c?` (${c})`:'')},g:'Leadership',ok:()=>may('review')},
  {id:'manage',n:'Students and Terms',g:'Leadership',ok:()=>may('manage')},
  {id:'reports',n:'Reports',g:'Leadership',ok:()=>may('reports')},
  {id:'announce',n:'Announcements',g:'Campus Life',ok:()=>may('announce')},
@@ -1659,7 +1659,7 @@ refs(){return `<h2>Referrals</h2>
   <label style="flex:2 1 220px">Reason<input id="r-why" required placeholder="What happened"></label>
   <label style="flex:1 1 140px">Action<select id="r-act"><option>Warning</option><option>Detention</option>${IS(...REVIEW)?'<option>Suspension</option>':''}</select></label>
   <button type="submit">File Referral</button></form>
- ${!IS(...REVIEW)?'<p class="demo">Only the Principal can give suspensions.</p>':''}
+ ${!IS(...REVIEW)?'<p class="demo">Only the Executive Director can give suspensions.</p>':''}
  <table style="margin-top:14px"><thead><tr><th>Date</th><th>Student</th><th>Reason</th><th>Action</th><th>By</th><th>Source</th>${IS(...REVIEW,'dir-life')?'<th></th>':''}</tr></thead><tbody>
  ${S.refs.map(r=>`<tr><td>${esc(r.d)}</td><td>${esc(r.stu)}</td><td>${esc(r.r)}</td><td>${esc(r.a)}</td><td>${esc(r.by)}</td><td><span class="pill">${esc(r.src)}</span></td>${IS(...REVIEW,'dir-life')?`<td><button class="ghost" data-delref="${r.id}">Remove</button></td>`:''}</tr>`).join('')||'<tr><td colspan="7">No referrals.</td></tr>'}</tbody></table>`},
 
@@ -1682,7 +1682,7 @@ announce(){return `<h2>Post an Announcement</h2><form id="newsform" class="card"
  <div><button type="submit">Publish to News Page</button></div></form>
  <h3 style="margin-top:24px">Published</h3>${S.news.map((n,i)=>`<div class="news-item row" style="justify-content:space-between"><span><b>${esc(n.t)}</b><br><span class="demo">${esc(n.d)}</span></span><button class="ghost" data-delnews="${i}">Delete</button></div>`).join('')}`},
 
-staff(){const me=RANKS[S.user.rank].lvl,opts=Object.entries(RANKS).filter(([k,r])=>r.lvl<me&&k!=='student');return `<h2>Staff and Positions</h2><p>You can change the position of anyone below you, to a position below yours. Only the Owner can appoint a Principal.</p>
+staff(){const me=RANKS[S.user.rank].lvl,opts=Object.entries(RANKS).filter(([k,r])=>r.lvl<me&&k!=='student');return `<h2>Staff and Positions</h2><p>You can change the position of anyone below you, to a position below yours. Only the Owner can appoint an Executive Director.</p>
  ${Object.entries(TEAMS).map(([t,tn])=>`<h3 style="margin-top:20px">${tn}</h3><table class="stack"><thead><tr><th>Name</th><th>Discord</th><th>Position</th><th>Roblox User ID</th></tr></thead><tbody>
  ${S.staff.map((p,i)=>[p,i]).filter(([p])=>RANKS[p.rank].t===t).map(([p,i])=>{const edit=RANKS[p.rank].lvl<me;return `<tr><td>${person(p)}</td><td>@${esc(p.disc)}</td><td>${edit?`<select data-staff="${i}" aria-label="Position for ${esc(p.n)}">${opts.map(([k,r])=>`<option value="${k}" ${k===p.rank?'selected':''}>${esc(r.n)}</option>`).join('')}</select>`:tagR(p.rank)}</td><td>${edit||p.n===S.user.name?`<input class="rid" inputmode="numeric" data-ridedit="${i}" value="${esc(p.rid||'')}" placeholder="e.g. 1234567" aria-label="Roblox user ID for ${esc(p.n)}">`:esc(p.rid||'—')}</td></tr>`}).join('')||'<tr><td colspan="4" class="demo">No one in this team yet.</td></tr>'}</tbody></table>`).join('')}<p class="demo">${RID_HINT}. Headshots show in the Staff Directory and Teacher Directory.</p>`},
 
@@ -1691,12 +1691,12 @@ positions(){return `<h2>Positions</h2><p>Open positions appear on the public Car
  ${Object.entries(TEAMS).map(([t,tn])=>`<h3 style="margin-top:20px">${tn}</h3><table><thead><tr><th>Position</th><th>Filled By</th><th>Hiring</th></tr></thead><tbody>
  ${POS.filter(p=>p.t===t).map(p=>{const f=S.staff.filter(x=>x.rank===p.id).map(x=>esc(x.n)).join(', ');return `<tr><td><b>${p.n}</b></td><td>${f||'<span class="demo">Vacant</span>'}</td><td><button class="${S.open[p.id]?'':'ghost'}" data-pos="${p.id}" aria-pressed="${!!S.open[p.id]}">${S.open[p.id]?'Open':'Closed'}</button></td></tr>`}).join('')}</tbody></table>`).join('')}`},
 
-health(){return `<h2>Nurse's Office</h2><p>Visit records are only visible to the Campus Nurse, Student Support and the Principal.</p>
- ${IS('nurse','principal','owner')?`<form id="hform" class="card row" style="align-items:end">
+health(){return `<h2>Nurse's Office</h2><p>Visit records are only visible to Student Support, the Executive Director and the Associate Director.</p>
+ ${IS('coord-support','principal','assoc-director','owner')?`<form id="hform" class="card row" style="align-items:end">
   <label style="flex:1 1 160px">Student<select id="h-stu">${STU.map(s=>`<option>${esc(s)}</option>`).join('')}</select></label>
   <label style="flex:2 1 220px">Concern<input id="h-c" required placeholder="What happened"></label>
   <label style="flex:1 1 200px">Action<select id="h-a"><option>First aid, returned to class</option><option>Rested in nurse's office</option><option>Sent home (left session)</option><option>Referred to Student Support</option></select></label>
-  <button type="submit">Log Visit</button></form>`:'<p class="demo">View only. Only the Campus Nurse logs visits.</p>'}
+  <button type="submit">Log Visit</button></form>`:'<p class="demo">View only. Student Support and the Executive Director log visits.</p>'}
  <table style="margin-top:14px"><thead><tr><th>Date</th><th>Student</th><th>Concern</th><th>Action</th><th>By</th></tr></thead><tbody>
  ${S.health.map(h=>`<tr><td>${esc(h.d)}</td><td>${esc(h.stu)}</td><td>${esc(h.c)}</td><td>${esc(h.a)}</td><td>${esc(h.by)}</td></tr>`).join('')||'<tr><td colspan="5">No visits yet.</td></tr>'}</tbody></table>`},
 
@@ -1840,11 +1840,11 @@ records(){
  const tagSt=r=>`<span class="tag st-${r.st}">${r.st==='Pending'?'Pending principal review':r.st}</span>`;
  const pendP=new Set(items.filter(r=>r.kind==='schedule'&&r.st==='Pending').map(r=>r.p));
  return `<h2>Student Records</h2>
- <p>${direct?'As Principal, your notes and schedule changes take effect right away and are logged.':'Notes and schedule changes you submit go to the principal. They take effect once approved.'}</p>
+ <p>${direct?'As Executive Director, your notes and schedule changes take effect right away and are logged.':'Notes and schedule changes you submit go to the principal. They take effect once approved.'}</p>
  ${may('files')?`<div style="float:right"><button class="ghost" data-fs="${esc(STU.includes(S.stu)?S.stu:STU[0])}">Open Student File</button></div>`:''}<label style="max-width:320px">Student<select data-stu>${STU.map(x=>`<option ${x===s?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
  <div class="kpis" style="margin-top:16px"><div>Grade Level<b>${GL[STU.indexOf(s)]}th</b></div><div>Average<b>${avg(s)}%</b></div><div>Referrals<b>${S.refs.filter(r=>r.stu===s).length}</b></div><div>Pending Reviews<b>${items.filter(r=>r.st==='Pending').length}</b></div></div>
  <div class="split">
- <div class="card"><h3 style="margin-bottom:2px">Schedule</h3>${(()=>{S.chgOpts=forGrade(GL[STU.indexOf(s)]).filter(x=>!S.sched[s].includes(x));return ''})()}<p class="demo" style="margin:0">${!S.chgOpts.length?'This student already takes every class offered for their grade, so there is nothing to switch to.':direct?'Changes take effect right away.':'Changes go to the Principal for approval.'}</p>
+ <div class="card"><h3 style="margin-bottom:2px">Schedule</h3>${(()=>{S.chgOpts=forGrade(GL[STU.indexOf(s)]).filter(x=>!S.sched[s].includes(x));return ''})()}<p class="demo" style="margin:0">${!S.chgOpts.length?'This student already takes every class offered for their grade, so there is nothing to switch to.':direct?'Changes take effect right away.':'Changes go to the Executive Director for approval.'}</p>
   <div class="sl">${S.sched[s].map((c,i)=>{const pend=items.find(r=>r.kind==='schedule'&&r.st==='Pending'&&r.p===i),open=S.chg===i&&!pend;
    return `<div class="sl-row${open?' on':''}"><span class="sl-p">P${i+1}</span><span class="sl-c"><b>${cName(c)}</b><small>${esc(teacherOf(c))}</small>${pend?`<span class="sl-pend">→ ${esc(pend.to)} · waiting for approval</span>`:''}</span>
     ${pend||open||!S.chgOpts.length?'':`<button type="button" class="ghost sl-btn" data-chg="${i}">Change</button>`}
@@ -1855,14 +1855,14 @@ records(){
   ${(()=>{const h=items.filter(r=>r.kind==='schedule');return h.length?`<details class="sl-hist"><summary>Change history (${h.length})</summary>${h.map(r=>`<div><span>P${r.p+1}: ${esc(r.from)} → <b>${esc(r.to)}</b><br><small>${esc(r.d)} · ${esc(r.by)}${r.rc?` · “${esc(r.rc)}”`:''}</small></span><span class="tag st-${r.st}" style="align-self:start;white-space:nowrap;flex-shrink:0">${r.st}</span></div>`).join('')}</details>`:''})()}
  </div>
  <div class="card"><h3>Notes</h3>
-  <form id="noteform" style="display:grid;gap:10px"><label>New Note<textarea id="nt" rows="3" required placeholder="Meeting summary, concern, plan…"></textarea></label><div><button type="submit">${direct?'Add Note':'Send to Principal'}</button></div></form>
+  <form id="noteform" style="display:grid;gap:10px"><label>New Note<textarea id="nt" rows="3" required placeholder="Meeting summary, concern, plan…"></textarea></label><div><button type="submit">${direct?'Add Note':'Send to Executive Director'}</button></div></form>
   ${items.filter(r=>r.kind==='note').map(r=>`<div class="note"><div class="row" style="justify-content:space-between"><b>${esc(r.by)}</b>${tagSt(r)}</div><p>${esc(r.text)}</p><small class="demo">${esc(r.d)}${r.rev?` · ${esc(r.st.toLowerCase())} by ${esc(r.rev)}`:''}${r.rc?` · “${esc(r.rc)}”`:''}</small></div>`).join('')||'<p class="demo">No notes yet.</p>'}</div>
  </div>
  `},
 
 review(){
  const p=S.rv.filter(r=>r.st==='Pending'),done=S.rv.filter(r=>r.st!=='Pending').slice(0,10);
- return `<h2>Principal Review</h2><p>Notes and schedule changes from advisors and administrators wait here. Approving a schedule change updates the student's schedule, gradebook and attendance rosters.</p>
+ return `<h2>Executive Director Review</h2><p>Notes and schedule changes from advisors and administrators wait here. Approving a schedule change updates the student's schedule, gradebook and attendance rosters.</p>
  ${p.map(r=>`<div class="card rv" style="margin-bottom:14px">
   <div class="row" style="justify-content:space-between"><h3 style="margin:0">${r.kind==='schedule'?'Schedule change':'Student note'} · ${esc(r.stu)}</h3><span class="demo">${esc(r.by)} · ${esc(r.d)}</span></div>
   ${r.kind==='schedule'?`<p><b>Period ${r.p+1}:</b> ${esc(r.from)} → ${esc(r.to)}</p><p><b>Reason:</b> ${esc(r.why)}</p>`:`<p>${esc(r.text)}</p>`}
@@ -1978,12 +1978,13 @@ roles(){
  const gr=S.groupRoles||[],gm=S.groupMap||{},norm=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,'');
  const guess=name=>{const n=norm(name);if(/^(student|students|member|members)$/.test(n))return'student';const p=POS.find(p=>norm(p.n)===n||norm(p.n).includes(n)&&n.length>5||n.includes(norm(p.n)));return p?p.id:/owner|developer|founder/.test(n)?'owner':''};
  const posOpts=k=>['student',...POS.map(p=>p.id),'owner'].map(x=>`<option value="${x}" ${x===k?'selected':''}>${esc(RANKS[x].n)}</option>`).join('');
- const rowsHtml=gr.filter(r=>r.rank>0).map(r=>{const saved=gm[r.rank],g=saved?'':(r.rank===255?'owner':guess(r.name)),v=saved||g;
+ const byRank=[];gr.filter(r=>r.rank>0).forEach(r=>{const x=byRank.find(y=>y.rank===r.rank);if(x){x.names.push(r.name)}else byRank.push({rank:r.rank,names:[r.name]})});byRank.sort((a,b)=>b.rank-a.rank);
+ const rowsHtml=byRank.map(R=>{const r={rank:R.rank,name:R.names.join(' / ')},saved=gm[r.rank],g=saved||R.names.length>1?'':guess(R.names[0]),v=saved||g;
   return `<tr><td>${esc(r.name)}</td><td>${r.rank}</td><td><select data-grank="${r.rank}" aria-label="Position for ${esc(r.name)}"><option value="">No position</option>${posOpts(v)}</select>${g&&!saved?' <span class="mini">Suggested</span>':''}</td></tr>`}).join('');
  return `<h2>Roblox Group Ranks</h2>
  <form id="rolesform" style="display:grid;gap:18px;max-width:820px">
  <div class="card"><p style="margin-top:0">Positions in the portal come from ranks in the <a href="https://www.roblox.com/communities/${esc(S.groupId||'')}">South Laine MS Roblox group</a>. Match each group rank to a portal position, then save. Everyone's position updates right away, and again each time they sign in.</p>
-  <p class="demo" style="margin:0">Rank 255 (the group owner) is the Owner unless you choose something else. Enrolled students are Students even without a group rank. Discord is optional: people can connect it for Discord messages, but it doesn't change their position.${S.robloxConfigured?'':' <b>Roblox sign-in isn\'t set up yet:</b> add ROBLOX_CLIENT_ID and ROBLOX_CLIENT_SECRET in Vercel (see README).'}</p>
+  <p class="demo" style="margin:0">The group's owner is always Owner. Roles that share a rank number share a row, because Roblox only tells the portal the number. Enrolled students are Students even without a group rank. Discord is optional: people can connect it for Discord messages, but it doesn't change their position.${S.robloxConfigured?'':' <b>Roblox sign-in isn\'t set up yet:</b> add ROBLOX_CLIENT_ID and ROBLOX_CLIENT_SECRET in Vercel (see README).'}</p>
   ${gr&&gr.length?`<table style="margin-top:14px"><thead><tr><th>Group role</th><th>Rank</th><th>Portal position</th></tr></thead><tbody>${rowsHtml}</tbody></table>${rowsHtml.includes('Suggested')?'<p class="demo">Suggested matches come from the role names. Check them, then save.</p>':''}`:'<p class="demo">Couldn\'t load the group\'s roles from Roblox right now. Refresh to try again.</p>'}
  </div>
  <div><button type="submit">Save Group Ranks</button></div></form>
@@ -2803,8 +2804,8 @@ document.addEventListener('submit',async e=>{
  if(!ids[f.id]&&!f.dataset.msched&&!f.dataset.mdone)return;
  e.preventDefault();e.stopImmediatePropagation();
  if(f.id==='refform')await act('/api/school?a=ref.add',{student_id:S.sid[v('r-stu')],reason:v('r-why'),action:v('r-act')},'Referral filed');
- else if(f.id==='noteform')await act('/api/school?a=rv.add',{kind:'note',student_id:S.sid[curStu()],text:v('nt')},IS('principal','owner')?'Note added':'Sent to the Principal for review');
- else if(f.id==='schedform'){const chg=S.chg;S.chg=null;if(!await act('/api/school?a=rv.add',{kind:'schedule',student_id:S.sid[curStu()],period:+v('s-p')+1,to_course:v('s-to').replace(' (Honors)',''),reason:v('s-why')},IS('principal','owner')?'Schedule updated':'Sent to the Principal for review'))S.chg=chg}
+ else if(f.id==='noteform')await act('/api/school?a=rv.add',{kind:'note',student_id:S.sid[curStu()],text:v('nt')},IS('principal','owner')?'Note added':'Sent to the Executive Director for review');
+ else if(f.id==='schedform'){const chg=S.chg;S.chg=null;if(!await act('/api/school?a=rv.add',{kind:'schedule',student_id:S.sid[curStu()],period:+v('s-p')+1,to_course:v('s-to').replace(' (Honors)',''),reason:v('s-why')},IS('principal','owner')?'Schedule updated':'Sent to the Executive Director for review'))S.chg=chg}
  else if(f.id==='mform')await act('/api/school?a=mtg.request',{topic:v('m-topic'),detail:v('m-detail'),preferred_time:v('m-pref'),place:v('m-mode'),advisor:v('m-adv')},'Meeting requested');
  else if(f.id==='hform')await act('/api/school?a=health.add',{student_id:S.sid[v('h-stu')],concern:v('h-c'),action:v('h-a')},'Visit logged');
  else if(f.id==='termform'){if(!S.ctArm){S.ctArm=true;rerender();return}S.ctArm=false;await act('/api/school?a=term.close',{next:v('t-next')},'Term closed')}

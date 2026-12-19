@@ -44,7 +44,7 @@ async function needTeach(me, tool) {
 async function checkCourse(me, tool, course) {
   if (anyCourse(me, tool)) return;
   const cov = await coverage();
-  if (cov.t[course] !== me.id && cov.s[course] !== me.id) throw new HttpError(403, `You aren't assigned to teach or substitute ${course}. Ask the Principal or Director of Campus Operations to assign it in the Courses tab.`);
+  if (cov.t[course] !== me.id && cov.s[course] !== me.id) throw new HttpError(403, `You aren't assigned to teach or substitute ${course}. Ask the Executive Director or Director of Campus Operations to assign it in the Courses tab.`);
 }
 
 export default handler(async (req, res) => {
@@ -83,7 +83,7 @@ export default handler(async (req, res) => {
     const tools = Object.fromEntries(ACADEMIC.map(t => [t, may(me, t)]));
     tools.suspend = isLeader(me);
     tools.refdel = isLeader(me) || me.rank === 'dir-life';
-    tools.healthwrite = ['nurse', 'principal', 'owner'].includes(me.rank);
+    tools.healthwrite = ['coord-support', 'principal', 'assoc-director', 'owner'].includes(me.rank);
     tools.termclose = isLeader(me);
     const cov = await coverage();
     const assigned = assignedTo(cov, me.id);
@@ -94,7 +94,7 @@ export default handler(async (req, res) => {
     out.subs = cov.s;
     const students = await list('students', { order: 'roblox_user.asc' });
     out.students = students.map(s => ({ ...s, schedule: scheduleOf(s) }));
-    // Gradebook and attendance show only assigned courses, except for the Principal, Owner and Director of Campus Operations.
+    // Gradebook and attendance show only assigned courses, except for the Executive Director, Owner and Director of Campus Operations.
     const mine = isLeader(me) || me.rank === 'dir-ops' ? null : assigned;
     out.myCourses = mine;
     // People who see grades only because they teach get only their own courses' records.
@@ -254,20 +254,20 @@ export default handler(async (req, res) => {
       need(me, 'refs');
       const st = await studentById(b.student_id);
       const action = oneOf(b.action, ['Warning', 'Detention', 'Suspension'], 'Action');
-      if (action === 'Suspension' && !isLeader(me)) throw new HttpError(403, 'Only the Principal can give suspensions.');
+      if (action === 'Suspension' && !isLeader(me)) throw new HttpError(403, 'Only the Executive Director can give suspensions.');
       await insert('referrals', { student_id: st.id, action, reason: str(b.reason, { min: 3, max: 300, field: 'Reason' }), source: 'Portal', created_by: who });
       await audit(who, `filed a ${action.toLowerCase()} for ${st.roblox_user}`);
       return done();
     }
     case 'ref.del': {
-      if (!(isLeader(me) || me.rank === 'dir-life')) throw new HttpError(403, 'Only the Principal or Director of Campus Life can remove referrals.');
+      if (!(isLeader(me) || me.rank === 'dir-life')) throw new HttpError(403, 'Only the Executive Director or Director of Campus Life can remove referrals.');
       const r = await get('referrals', { id: b.id });
       await remove('referrals', { id: b.id });
       await audit(who, `removed a ${r?.action?.toLowerCase() || 'referral'}`);
       return done();
     }
 
-    /* ---- Notes and schedule changes (reviewed by the Principal) ---- */
+    /* ---- Notes and schedule changes (reviewed by the Executive Director) ---- */
     case 'rv.add': {
       need(me, 'records');
       const st = await studentById(b.student_id);
@@ -286,8 +286,8 @@ export default handler(async (req, res) => {
         Object.assign(row, { period: p, from_course: sched[p - 1], to_course: to, reason: str(b.reason, { min: 3, max: 300, field: 'Reason' }) });
       }
       const created = await insert('reviews', row);
-      if (isLeader(me)) await decideReview(created, 'Approved', 'Entered by the Principal', who);
-      else await audit(who, `sent a ${kind === 'note' ? 'note' : 'schedule change'} for ${st.roblox_user} to the Principal`);
+      if (isLeader(me)) await decideReview(created, 'Approved', 'Entered by the Executive Director', who);
+      else await audit(who, `sent a ${kind === 'note' ? 'note' : 'schedule change'} for ${st.roblox_user} to the Executive Director`);
       return done({ autoApproved: isLeader(me) });
     }
     case 'rv.decide': {
@@ -347,7 +347,7 @@ export default handler(async (req, res) => {
       const summary = str(b.summary, { max: 1500 });
       if (summary) {
         const created = await insert('reviews', { kind: 'note', student_id: m.student_id, text: `Advising meeting: ${summary}`, created_by: who, status: 'Pending' });
-        if (isLeader(me)) await decideReview(created, 'Approved', 'Entered by the Principal', who);
+        if (isLeader(me)) await decideReview(created, 'Approved', 'Entered by the Executive Director', who);
       }
       await audit(who, 'completed an advising meeting');
       return done();
@@ -355,7 +355,7 @@ export default handler(async (req, res) => {
 
     /* ---- Nurse's office ---- */
     case 'health.add': {
-      if (!['nurse', 'principal', 'owner'].includes(me.rank)) throw new HttpError(403, 'Only the Campus Nurse logs visits.');
+      if (!['coord-support', 'principal', 'assoc-director', 'owner'].includes(me.rank)) throw new HttpError(403, 'Only Student Support and the Executive Director log visits.');
       const st = await studentById(b.student_id);
       await insert('health_visits', { student_id: st.id, concern: str(b.concern, { min: 3, max: 300, field: 'Concern' }), action: oneOf(b.action, NURSE_ACTIONS, 'Action'), created_by: who });
       await audit(who, `logged a nurse visit for ${st.roblox_user}`);
@@ -389,7 +389,7 @@ export default handler(async (req, res) => {
       return done();
     }
     case 'term.close': {
-      if (!isLeader(me)) throw new HttpError(403, 'Only the Principal can close a term.');
+      if (!isLeader(me)) throw new HttpError(403, 'Only the Executive Director can close a term.');
       const next = str(b.next, { min: 3, max: 60, field: 'New term name' });
       if (next === term) throw new HttpError(400, 'The new term needs a different name.');
       const [students, grades, att] = await Promise.all([list('students'), list('grades', { where: { term } }), list('attendance', { where: { term } })]);

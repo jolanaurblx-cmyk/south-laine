@@ -194,7 +194,7 @@ export default handler(async (req, res) => {
       if (!staffUser) return no('Link your Roblox account in the SIS Portal (Overview → Link Roblox Account) to file referrals in the game.');
       if (!may(staffUser, 'refs')) return no("Your position can't file referrals.");
       const action = oneOf(b.action, ['Warning', 'Detention', 'Suspension'], 'Action');
-      if (action === 'Suspension' && !isLeader(staffUser)) return no('Only the Principal can give suspensions.');
+      if (action === 'Suspension' && !isLeader(staffUser)) return no('Only the Executive Director can give suspensions.');
       const reason = str(b.reason, { min: 3, max: 300, field: 'Reason' });
       const st = await findStudent(idOf(b.studentUserId), userOf(b.studentUsername));
       if (!st) return no("That player isn't an enrolled student.");

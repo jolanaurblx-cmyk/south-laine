@@ -6,7 +6,7 @@ import { list, get, insert, update, upsert, remove, setting, setSetting, audit }
 import { requireUser } from '../lib/session.js';
 import { may, isStaffRank, POSITIONS, RANKS } from '../lib/ranks.js';
 import { caps, enrolledCounts, seatsOpen, raiseAlert, renumberWaitlist, enrollFromApp, shuffle } from '../lib/enroll.js';
-import { groupRoles, groupId, groupRankOf, effectiveRank, ownerIds, robloxUserLookup } from '../lib/roblox.js';
+import { groupRoles, groupId, groupRankOf, effectiveRank, ownerIds, robloxUserLookup, recomputeAll, groupMapNow } from '../lib/roblox.js';
 import { sendDM } from '../lib/discord.js';
 import { loadSample, removeSample, sampleCount } from '../lib/sample.js';
 import { notifyApplicant, notifyMany, announceEnrollment, siteOf } from '../lib/notify.js';
@@ -39,7 +39,7 @@ export default handler(async (req, res) => {
     if (may(me, 'apps')) out.apps = await list('job_apps', { order: 'created_at.desc' });
     if (may(me, 'log')) out.log = await list('audit_log', { order: 'created_at.desc', limit: 200 });
     if (may(me, 'roles')) {
-      out.groupMap = await setting('group_rank_map', {});
+      out.groupMap = await groupMapNow();
       out.groupId = groupId();
       out.robloxConfigured = !!process.env.ROBLOX_CLIENT_ID;
       try { out.groupRoles = await groupRoles(); } catch { out.groupRoles = null; }
@@ -299,13 +299,8 @@ export default handler(async (req, res) => {
       }
       await setSetting('group_rank_map', gm);
       // Update everyone's position now, from the group rank saved at their last sign-in.
-      let changed = 0;
-      for (const u of await list('users')) {
-        if (String(u.id).startsWith('dev-')) continue;
-        const { rank } = await effectiveRank({ groupRank: u.roblox_user_id ? u.group_rank || 0 : 0, isOwner: ownerIds('OWNER_DISCORD_IDS').includes(String(u.id)), robloxId: u.roblox_user_id });
-        const next = rank === 'visitor' && u.rank === 'student' ? 'student' : rank;
-        if (next !== u.rank) { await update('users', { id: u.id }, { rank: next, roblox_rank: rank }); changed++; }
-      }
+      await setSetting('group_map_version', 2);
+      const changed = await recomputeAll();
       await audit(who, `updated the Roblox group rank table (${changed} position${changed === 1 ? '' : 's'} changed)`);
       return done({ message: `Saved. ${changed} position${changed === 1 ? '' : 's'} updated.` });
     }

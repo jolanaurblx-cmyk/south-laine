@@ -13,7 +13,7 @@
   - News board: parts tagged "SISNewsBoard" show the latest SIS Portal announcements.
   - Student panel (button or J): classes, grades, assignments and advising meetings.
   - Staff panel (button or K): staff who linked their Roblox account in the portal can
-    file warnings and detentions (the Principal can also give suspensions).
+    file warnings and detentions (the Executive Director can also give suspensions).
 
   Setup (full steps are in the README, "Roblox game connection")
   1. In Vercel, add SIS_GAME_KEY: a long random password (at least 24 characters). Redeploy.

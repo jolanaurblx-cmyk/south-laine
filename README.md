@@ -12,12 +12,12 @@ The website for South Laine Middle School (Laine ISD): the public school site pl
 
 **Phase 2 adds:**
 - **Classes:** schedules, a gradebook and attendance by date. Each course has a teacher and an optional substitute, who can be any staff member. They only see the courses assigned to them.
-- **Discipline and records:** referrals (warnings, detentions and suspensions), plus notes and schedule changes that go to the Principal for review.
+- **Discipline and records:** referrals (warnings, detentions and suspensions), plus notes and schedule changes that go to the Executive Director for review.
 - **Student support:** advising meeting requests and the nurse's office log.
 - **Files and reports:** student files, transcripts and closing a term. Reports are sent as Discord DMs: grade, attendance, discipline, academic history, academic standing (Honor Roll and At Risk), operations, enrollment, student support, hiring and staffing reports, plus warning, detention and suspension notices.
 - **Enrollment notifications:** applicants get a Discord DM from the Laine SIS bot when their form is received, enters the lottery, or is accepted, declined (with an optional reason) or waitlisted. Enrollment can be opened or closed, with an optional News post and a post in a Discord channel.
-- **Students and Terms** (Directional Team: Principal, Directors and Owners): edit a student's Roblox username, Roblox user ID, character name or grade; remove a student and all their records; rename the current or past terms; remove a closed term from transcripts.
-- **Banking** (Reports → Banking; Principal, Directors and Owners): record Robux payments (paychecks, bonuses, event prizes) for one person or many at once. Each person gets a Discord payment notice saying whether it was a real group payout or roleplay pay. Includes a payment ledger with voiding, statements, a Banking Report, and **My Payments** for each person. Setup: run `supabase/banking.sql`.
+- **Students and Terms** (Directional Team: Executive Director, Associate Director, Directors and Owners): edit a student's Roblox username, Roblox user ID, character name or grade; remove a student and all their records; rename the current or past terms; remove a closed term from transcripts.
+- **Banking** (Reports → Banking; Executive Director, Associate Director, Directors and Owners): record Robux payments (paychecks, bonuses, event prizes) for one person or many at once. Each person gets a Discord payment notice saying whether it was a real group payout or roleplay pay. Includes a payment ledger with voiding, statements, a Banking Report, and **My Payments** for each person. Setup: run `supabase/banking.sql`.
 - **Meetings:** staff schedule meetings with students or other staff (date, time in Central, length, place, notes). Invitations go out as Discord DMs. Invitees accept or decline in the portal, and rescheduling or cancelling notifies everyone. Meetings also show on the dashboard and in the in-game SIS panel. Setup: run `supabase/meetings.sql`.
 - **Simpler portal:** a slim header, a grouped sidebar that folds open and closed with icons and "needs attention" counts, a Sections menu on phones, an Overview dashboard, and **Jump to…** search (press `/`).
 - **Sample caseload:** an Owner can load 16 fictional students, with full records and sample applications, to try things out, then remove them in one click.
@@ -87,13 +87,13 @@ You'll copy a few values into Vercel as you go. Keep them in a private note. **N
 
 Portal positions come from ranks in the **South Laine MS Roblox group** (599067331). Set up Roblox sign-in (step 8) first, then:
 
-1. Open your site, go to **SIS Portal**, and click **Continue with Roblox**. As the group owner (rank 255), you sign in as **Owner / Developer**.
-2. Open **Roblox Group Ranks** (under Owner tools). The portal loads your group's roles and suggests a position for each one by its name. Check the suggestions, change any that are wrong, and click **Save Group Ranks**. Everyone's position updates right away.
+1. Open your site, go to **SIS Portal**, and click **Continue with Roblox**. As the group's owner, you sign in as **Owner / Developer**.
+2. The portal's positions match the group's roles, and the rank table comes filled in: 255 Executive Director, 254 Associate Director, 253 Director of Campus Operations, 252 Director of Institutional Affairs, 251 Director of Campus Life, 250 Coordinator of Enrollment and Onboarding, 249 Coordinator of Campus Activities, 248 Coordinator of Student Support, 247 Senior Academic Advisor, 246 Academic Advisor, 245 Instructor, 244 Office Manager, 243 Instructional Aide. Rank 1 (Member, Student, Community Member) has no position. To change it, open **Roblox Group Ranks** (under Owner tools), change any row and click **Save Group Ranks**. Everyone's position updates right away.
 3. To change someone's position later, change their rank in the Roblox group. The portal re-checks it every time they sign in.
 
 - Anyone whose group rank has no position is a **Visitor**. Visitors can still fill out the enrollment form or apply for a job.
 - Enrolled students are **Students** even without a group rank.
-- **Owners:** group rank 255, plus anyone listed in `OWNER_DISCORD_IDS` or `OWNER_ROBLOX_IDS` (Roblox user IDs, separated by commas).
+- **Owners:** the group's owner, plus anyone listed in `OWNER_DISCORD_IDS` or `OWNER_ROBLOX_IDS` (Roblox user IDs, separated by commas). Other rank-255 members are Executive Directors.
 - **Added faculty:** the Executive Director can give someone a staff position by Roblox username under **Staff and Positions → Add Faculty**. It works even before they have a group rank, takes priority over their group rank, and can be removed there. The Executive Director can't add another Executive Director or change an Owner's position; an Owner can.
 
 **Discord is optional.** People can sign in with Discord or connect it from **Overview → Connect Discord**. That lets the Laine SIS bot send them reports, enrollment updates, meeting invitations and payment notices. Discord roles don't change anyone's position. Someone who signs in with Discord needs to link their Roblox account to get a position.
@@ -102,7 +102,7 @@ Portal positions come from ranks in the **South Laine MS Roblox group** (5990673
 In Supabase, open **SQL Editor → New query**, paste everything from `supabase/phase2.sql`, and click **Run**. It's safe to run more than once.
 
 ### 6. Assign teachers
-In the portal, open **Courses and Teachers** (Principal or Director of Campus Operations) and pick a teacher for each course, and a substitute if you want one. Anyone on staff can be picked: Instructors, Substitutes or other faculty. Teachers and substitutes only see the classes assigned to them. Staff appear in the list after they sign in once. To give someone the Substitute position, add a Substitute rank to the Roblox group and match it to **Substitute** on the **Roblox Group Ranks** page.
+In the portal, open **Courses and Teachers** (Executive Director, Associate Director or Director of Campus Operations) and pick a teacher for each course, and a substitute if you want one. Anyone on staff can be picked: Instructors, Substitutes or other faculty. Teachers and substitutes only see the classes assigned to them. Staff appear in the list after they sign in once. To give someone the Substitute position, add a Substitute rank to the Roblox group and match it to **Substitute** on the **Roblox Group Ranks** page.
 
 ### 7. Discord bot, for sending reports and notices as DMs
 1. In the Discord Developer Portal, open **Laine SIS → Bot**. Click **Reset Token** and copy it into Vercel as `DISCORD_BOT_TOKEN`.
@@ -153,7 +153,7 @@ The game and the SIS Portal talk through a private **game key**. With it connect
 - **My SIS panel** (button or **J**): each student's classes, grades, assignments, scores, feedback and advising meetings.
 - **Enrollment:** players who aren't students yet can fill out the enrollment form in the game. It follows the same caps, lottery and open/closed rules as the website, and players see their form's status in the panel. In-game applicants have no Discord account on file, so they get their updates in the game. Once they link the same Roblox account in the portal (**Overview → Link Roblox Account**), their record connects to their portal account.
 - **Advising kiosk:** students request an advising meeting in the game. When they join, they're reminded about scheduled meetings.
-- **Staff panel** (button or **K**): staff who linked their Roblox account in the portal can file warnings and detentions. Only the Principal can give suspensions.
+- **Staff panel** (button or **K**): staff who linked their Roblox account in the portal can file warnings and detentions. Only the Executive Director can give suspensions.
 - **News board:** shows the latest announcements from the News page.
 
 **Setup**
