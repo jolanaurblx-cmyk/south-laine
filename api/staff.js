@@ -44,6 +44,12 @@ export default handler(async (req, res) => {
       out.robloxConfigured = !!process.env.ROBLOX_CLIENT_ID;
       try { out.groupRoles = await groupRoles(); } catch { out.groupRoles = null; }
       out.sampleCount = await sampleCount();
+      const key = (process.env.SIS_GAME_KEY || '').trim();
+      out.game = {
+        configured: key.length >= 24, keyTooShort: !!key && key.length < 24,
+        lastSeen: await setting('game_last_seen', null), testMode: await setting('game_test_mode', false),
+        activity: (await list('audit_log', { order: 'created_at.desc', limit: 300 })).filter(l => /in the game|in-game/i.test(l.action)).slice(0, 20),
+      };
     }
     return json(res, 200, out);
   }
@@ -214,6 +220,13 @@ export default handler(async (req, res) => {
     }
 
     /* ---- Owner: Discord role → position map ---- */
+    /* ---- Game connection (Owner only) ---- */
+    case 'game.test': {
+      if (me.rank !== 'owner') throw new HttpError(403, 'Only an Owner can change the game connection.');
+      await setSetting('game_test_mode', !!b.on);
+      await audit(who, `${b.on ? 'turned on' : 'turned off'} game testing mode (check-ins outside class periods)`);
+      return done();
+    }
     /* ---- Sample caseload (Owner only) ---- */
     case 'sample.load': {
       if (me.rank !== 'owner') throw new HttpError(403, 'Only an Owner can load sample data.');

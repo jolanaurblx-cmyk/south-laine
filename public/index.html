@@ -897,7 +897,7 @@ terms:`<p class="lead">Last updated December 18, 2026</p>
 <h3>9. Contact and appeals</h3>
 <p>For questions, or to appeal a decision, open a ticket in the Laine ISD Discord server. Discipline decisions can be appealed to the School Board.</p>`,
 
-privacy:`<p class="lead">Last updated December 18, 2026 (assignments and the Roblox game connection)</p>
+privacy:`<p class="lead">Last updated December 18, 2026 (Phase 3: the Roblox game connection)</p>
 <p>This policy explains what the South Laine Middle School website and the Laine SIS Portal ("the site") collect, why, and what you can do about it. The short version: we collect only what we need to run the roleplay school, we never sell it, and we don't use ads or tracking.</p>
 
 <h3>1. What we collect</h3>
@@ -909,7 +909,7 @@ privacy:`<p class="lead">Last updated December 18, 2026 (assignments and the Rob
 <p><b>Employment application:</b> your roleplay name, Roblox username and optional user ID, the Discord ID you type in, gender, whether you're 15 or older (yes or no only, not your birthday), time zone, start date, the position, and your answers to the application questions.</p>
 <p><b>Linking your Roblox account (optional, but may be required for staff):</b> when you sign in with Roblox, Roblox shares your Roblox user ID and username. We look up your rank in the South Laine MS Roblox group to check your portal position, and we show your Roblox avatar in the staff directory.</p>
 <p><b>School records</b> for enrolled students, all part of the roleplay: class schedule, grades, attendance, transcripts and past terms, referrals (warnings, detentions and suspensions), advisor and staff notes, schedule change requests, advising meeting requests, roleplay nurse's office visits, and assignments with your scores and teacher feedback.</p>
-<p><b>In the Roblox game:</b> when you open your assignments in the South Laine game, the game sends your Roblox user ID and username to the SIS Portal to find your student record. It then shows you your classes, grades, assignments, scores and feedback. Only you see them in the game, and the game can't change anything in the portal.</p>
+<p><b>In the Roblox game:</b> the South Laine game sends your Roblox user ID and username to the SIS Portal to find your record. It then shows you your own classes, grades, assignments, scores, feedback and advising meetings. When you check in at a classroom, your attendance is recorded. When you request advising at the kiosk, your request is saved like one from the website. Staff with a linked Roblox account can file referrals in the game, and these are saved to the student's record. Text typed in the game goes through Roblox's text filter first.</p>
 <p><b>Discord messages:</b> the Laine SIS bot sends you a direct message about your enrollment form (received, lottery, accepted, declined or waitlisted), and staff can send reports and notices (such as a grade report or a detention notice). We keep a record of what was sent, to whom and when.</p>
 <p><b>Staff profiles:</b> the directory name, Roblox user ID and bio that staff choose to add.</p>
 <p><b>Activity records:</b> an audit log of portal actions (for example "accepted an enrollment form"), with who did it and when.</p>
@@ -1157,7 +1157,8 @@ const TABS=[
  {id:'reports',n:'Reports',g:'Leadership',ok:()=>may('reports')},
  {id:'announce',n:'Announcements',g:'Campus Life',ok:()=>may('announce')},
  {id:'events',n:'Calendar Events',g:'Campus Life',ok:()=>may('events')},
- {id:'roles',n:'Roles and Group',g:'Owner',ok:()=>may('roles')}];
+ {id:'roles',n:'Roles and Group',g:'Owner',ok:()=>may('roles')},
+ {id:'gamelink',n:'Game Connection',g:'Owner',ok:()=>S.user?.rank==='owner'}];
 
 function portal(){
  const u=S.user,tabs=TABS.filter(t=>t.ok()),me=S.staff.find(p=>p.id===u.id)||{n:u.name,rank:u.rank,rid:u.roblox_id};
@@ -1694,6 +1695,24 @@ document.addEventListener('submit',async e=>{const f=e.target;
  }catch(x){toast(x.message);if(btn)btn.disabled=false}
 },true);
 
+
+/* ---------- LIVE SITE: Phase 3 game connection (Owner) ---------- */
+Object.assign(V,{
+gamelink(){const g=S.gameInfo||{},seen=g.lastSeen,ago=seen?Math.round((Date.now()-Date.parse(seen.at))/60000):null;
+ const status=!g.configured?['closed',g.keyTooShort?'Key too short':'Not set up']:seen&&ago<=15?['open','Connected']:['',seen?'Waiting for the game':'No requests yet'];
+ return `<h2>Game Connection</h2><p>The South Laine Roblox game talks to the SIS Portal through a private game key. Students check in to class, see their classes, grades, assignments and meetings, and request advising. Staff with a linked Roblox account can file referrals. The news board shows the latest announcements.</p>
+ <div class="card" style="max-width:820px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Status</h3><span class="tag ${status[0]}" ${status[0]?'':'style="background:var(--mute)"'}>${status[1]}</span></div>
+  <p style="margin:10px 0 0">${!g.configured?(g.keyTooShort?'<b>SIS_GAME_KEY is too short.</b> It must be at least 24 characters. Update it in Vercel and redeploy.':'<b>Add SIS_GAME_KEY in Vercel</b> (a long random password), store the same value as a Roblox secret, then redeploy. See the README, "Roblox game connection".'):seen?`Last request from the game ${ago<1?'less than a minute':ago<60?ago+' minute'+(ago===1?'':'s'):Math.round(ago/60)+' hour'+(Math.round(ago/60)===1?'':'s')} ago${seen.place?` · place ID ${esc(seen.place)}`:''}.`:'The key is set. The game hasn\'t connected yet. Publish the game and join a live server or Team Test (secrets don\'t work in a local Play test).'}</p></div>
+ <div class="card" style="max-width:820px;margin-top:18px"><h3 style="margin-top:0">Testing Mode</h3>
+  <p>Normally, check-ins only work during class periods (Monday–Thursday, 4:05–5:35 PM Central). Students who check in more than 2 minutes after a period starts are marked Tardy. Turn on testing mode to allow check-ins any time: the student is marked Present in the period that has that course, for today's date.</p>
+  <label class="ck"><input type="checkbox" data-gtest ${g.testMode?'checked':''}>Testing mode (allow check-ins outside class periods)</label>
+  ${g.testMode?'<p class="demo" style="margin:4px 0 0"><b>Turn this off before real classes start.</b></p>':''}</div>
+ <div class="card" style="max-width:820px;margin-top:18px"><h3 style="margin-top:0">Recent In-Game Activity</h3>
+  ${(g.activity||[]).length?g.activity.map(l=>`<div class="note"><b>${esc(l.actor)}</b> ${esc(l.action)}<br><small class="demo">${esc(fmtTS(l.created_at))}</small></div>`).join(''):'<p class="demo">Nothing yet. Referrals and advising requests from the game appear here. Check-ins appear in each class\'s attendance.</p>'}</div>`},
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset?.gtest===undefined)return;e.stopImmediatePropagation();
+ act('/api/staff?a=game.test',{on:t.checked},t.checked?'Testing mode on':'Testing mode off')},true);
+
 /* ---------- RENDER + EVENTS ---------- */
 function render(){
  const id=location.hash.slice(1)||'home';
@@ -1856,7 +1875,7 @@ async function reload(){
   S.alerts=(b.alerts||[]).map(a=>({id:a.id,g:a.grade,d:fmtTS(a.created_at),done:a.done}));
   S.apps=(b.apps||[]).map(a=>({id:a.id,rp:a.rp_name,name:a.roblox_user,rid:a.roblox_id,disc:a.discord_user,did:a.discord_given_id,gender:a.gender,age15:a.age15,tz:a.timezone,start:a.start_date,role:a.position,exp:a.experience,apart:a.apart,avail:a.availability,ded:a.dedication,sw:a.strengths,inq:a.hr_questions,st:a.status,fb:a.feedback,by:a.decided_by,d:fmtTS(a.created_at)}));
   S.log=(b.log||[]).map(l=>({t:`${l.actor}: ${l.action}`,at:fmtTS(l.created_at)}));
-  S.roleMap=b.roleMap||{};S.groupMap=b.groupMap||{};S.verifyMode=b.verifyMode||'discord';S.groupId=b.groupId;S.groupRoles=b.groupRoles;S.robloxConfigured=b.robloxConfigured;S.sampleCount=b.sampleCount||0;
+  S.roleMap=b.roleMap||{};S.groupMap=b.groupMap||{};S.verifyMode=b.verifyMode||'discord';S.groupId=b.groupId;S.groupRoles=b.groupRoles;S.robloxConfigured=b.robloxConfigured;S.sampleCount=b.sampleCount||0;S.gameInfo=b.game||null;
  }else{S.tools={};S.en=[];S.apps=[];S.alerts=[];S.lots=[];S.log=[]}
  if(S.user)S.mine=await api('/api/submit?a=mine').catch(()=>({enroll:[],jobs:[]}));
  if(S.user)await loadSchool().catch(e=>toast(e.message));

@@ -23,7 +23,7 @@ The website for South Laine Middle School (Laine ISD): the public school site pl
 
 **Assignments and the game connection:**
 - **Assignments:** anyone teaching or substituting a course can post assignments and score each student, with a status (Graded, Late, Missing or Excused) and feedback. Course grades update from assignment points.
-- **Roblox:** students see their classes, grades, assignments, scores and feedback in the game (press the Assignments button or J).
+- **Phase 3, the Roblox game connection:** classroom check-in, a student SIS panel, an advising kiosk, in-game referrals for staff, and a news board (setup step 11).
 
 ---
 
@@ -133,19 +133,37 @@ In **Roles and Group** (Owner only), click **Load Sample Caseload**. It adds 16 
 ### 10. Assignments
 In Supabase, open **SQL Editor → New query**, paste all of `supabase/assignments.sql`, and click **Run**. Teachers then use the portal's **Assignments** tab, and students use **My Assignments**.
 
-### 11. Roblox game connection (assignments in the game)
-1. **Make a game key.** Use a password manager to create a long random password (at least 24 characters, letters and numbers). In Vercel, add it as `SIS_GAME_KEY`, then redeploy.
+### 11. Roblox game connection (Phase 3)
+The game and the SIS Portal talk through a private **game key**. With it connected:
+- **Classroom check-in:** students check in at their classroom door. Attendance is marked Present, or Tardy if they arrive more than 2 minutes after the period starts.
+- **My SIS panel** (button or **J**): each student's classes, grades, assignments, scores, feedback and advising meetings.
+- **Advising kiosk:** students request an advising meeting in the game. When they join, they're reminded about scheduled meetings.
+- **Staff panel** (button or **K**): staff who linked their Roblox account in the portal can file warnings and detentions. Only the Principal can give suspensions.
+- **News board:** shows the latest announcements from the News page.
+
+**Setup**
+1. **Make a game key.** Use a password manager to create a long random password (at least 24 characters). In Vercel, add it as `SIS_GAME_KEY`, then redeploy.
 2. **Store the same key in Roblox.** Open Creator Hub, go to your experience, then **Secrets → Create Secret**.
    - Name: `SIS_GAME_KEY`
    - Secret: the same value
    - Domain: your site's address without `https://`, for example `south-laine.vercel.app`
 3. **Allow web requests.** In Studio, open **Game Settings → Security** and turn on **Allow HTTP Requests**.
 4. **Add the scripts** from the `roblox/` folder:
-   - `AssignmentsServer.server.lua` → a **Script** in **ServerScriptService**. Change `API_URL` at the top to `https://YOUR-SITE/api/game`.
-   - `AssignmentsClient.client.lua` → a **LocalScript** in **StarterPlayer → StarterPlayerScripts**.
-5. **Publish, then test in a live server or Team Test.** Roblox secrets don't work in a local Play test.
+   - `SISServer.server.lua` → a **Script** in **ServerScriptService**. Change `API_URL` at the top to `https://YOUR-SITE/api/game`.
+   - `SISClient.client.lua` → a **LocalScript** in **StarterPlayer → StarterPlayerScripts**.
+   - If you added the older Assignments scripts, delete them.
+5. **Tag parts** with the Tag Editor (**View → Tag Editor**):
+   - **Classroom doors:** tag a part `SISClassroom`. Then in Properties, add a string **attribute** named `Course` with the exact course name, for example `Pre-Algebra` or `English Language Arts (7th)`. Students get a **Check In** prompt there.
+   - **Advising kiosk:** tag a part `SISAdvisingKiosk`.
+   - **News board:** tag a flat part `SISNewsBoard`. The news shows on its **Front** face.
+6. **Publish, then test in a live server or Team Test.** Roblox secrets don't work in a local Play test. To try check-ins outside class hours, turn on **Testing mode** in the portal under **Game Connection** (Owner). Turn it off before real classes start.
 
-Students are matched by the Roblox user ID or username on their enrollment, or by the Roblox account linked to their portal sign-in. The game can only read. Teachers post and score assignments in the portal. Never share the game key. If it leaks, make a new one and update it in both Vercel and Roblox.
+**Notes**
+- **Matching players:** students are matched by the Roblox user ID or username on their enrollment, or by the Roblox account linked to their portal sign-in. Staff are recognized only through a Roblox account they linked in the portal (**Overview → Link Roblox Account**).
+- **Text filtering:** what players type (advising details, referral reasons) goes through Roblox's text filter before it's sent to the portal.
+- **The bell schedule** (Central time) is in `lib/bell.js`. Check-in opens 3 minutes before each period.
+- **Game Connection page** (Owner): shows whether the key is set, when the game last connected, and recent in-game activity.
+- **Never share the game key.** If it leaks, make a new one and update it in both Vercel and Roblox.
 ---
 
 ## Editing the site

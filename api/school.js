@@ -14,9 +14,7 @@ import { CATEGORIES, STATUSES, recalc, forStudent } from '../lib/assignments.js'
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TERM_DEFAULT = 'Term 1 · Winter 2026–27';
-const TOPICS = ['Course selection or schedule change', 'Grades or progress check', 'Academic concern', 'Planning for next year', 'Other'];
-const TIMES = ['Monday, before session', 'Tuesday, before session', 'Wednesday, before session', 'Thursday, before session', 'After any session', 'Any time'];
-const PLACES = ['In-game advising office', 'Discord voice call', 'Either'];
+import { TOPICS, TIMES, PLACES } from '../lib/advising.js';
 const NURSE_ACTIONS = ['First aid, returned to class', "Rested in nurse's office", 'Sent home (left session)', 'Referred to Student Support'];
 
 const nameOf = u => u.display_name || u.global_name || u.username;
