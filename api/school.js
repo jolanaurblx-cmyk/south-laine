@@ -1,4 +1,4 @@
-// Phase 2: academics and student records.
+// Academics and student records.
 //   GET  /api/school?a=bootstrap&date=YYYY-MM-DD   staff: everything their position may see
 //   GET  /api/school?a=me                          student: their own schedule, grades, attendance, meetings
 //   POST /api/school?a=<action>                    see the switch below

@@ -1,4 +1,4 @@
-// Roblox game connection (Phase 3).
+// Roblox game connection.
 // Every request needs the header  Authorization: Bearer <SIS_GAME_KEY>.
 // Only Roblox game servers hold the key (stored as a Roblox secret), and they send the
 // player's real UserId, so players can't pretend to be someone else.

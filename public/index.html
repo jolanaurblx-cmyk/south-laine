@@ -1288,7 +1288,7 @@ terms:`<p class="lead">Last updated December 18, 2026</p>
 <h3>9. Contact and appeals</h3>
 <p>For questions, or to appeal a decision, open a ticket in the Laine ISD Discord server. Discipline decisions can be appealed to the School Board.</p>`,
 
-privacy:`<p class="lead">Last updated December 18, 2026 (Phase 3: the Roblox game connection)</p>
+privacy:`<p class="lead">Last updated December 19, 2026</p>
 <p>This policy explains what the South Laine Middle School website and the Laine SIS Portal ("the site") collect, why, and what you can do about it. The short version: we collect only what we need to run the roleplay school, we never sell it, and we don't use ads or tracking.</p>
 
 <h3>1. What we collect</h3>
@@ -1425,7 +1425,7 @@ advising:()=>`<p class="lead">Academic advisors help you choose classes, check y
  <h3 style="margin-top:26px">Our advisors</h3>
  ${sgrid(ADVISORS())}
  <h3 style="margin-top:22px">Good reasons to meet</h3><ul><li>Choosing electives or changing a class</li><li>A grade that's slipping</li><li>Moving up from 6th to 7th grade</li><li>Anything about school that's worrying you</li></ul>`,
-news:()=>S.news.map(n=>`<article class="news-item"><time>${esc(n.d)}</time><h3>${esc(n.t)}</h3><p>${esc(n.b)}</p></article>`).join(''),
+news:()=>S.news.length?S.news.map(n=>`<article class="news-item"><time>${esc(n.d)}</time><h3>${esc(n.t)}</h3><p>${esc(n.b)}</p></article>`).join(''):(S.loaded?'<p>No news has been posted yet. Check back soon for school announcements, recognition and awards.</p>':'<p>Loading…</p>'),
 board:()=>`<p>The Directional Team leads South Laine and hears appeals on discipline decisions.</p>`+sgrid(S.staff.filter(p=>RANKS[p.rank]?.t==='dir').sort((a,b)=>RANKS[b.rank].lvl-RANKS[a.rank].lvl)),
 clubs:()=>cards([['Student Council','Students elected to represent their classmates, plan school events and share student ideas with administration.'],['Student Leaders','Students who model commitment, leadership and education and help new classmates feel welcome.'],['Languages Club','Practice and celebrate world languages and cultures.'],["Men's Basketball",'The Mustangs men\'s basketball team.'],["Women's Basketball",'The Mustangs women\'s basketball team.'],['Soccer','The Mustangs soccer team.'],['Cheerleading','Cheer on the Mustangs at games and school events.'],['Dance','Rehearse and perform routines at assemblies and school events.'],['Theater Club','Rehearse and perform roleplay productions for the school.']]),
 directory:()=>Object.entries(TEAMS).map(([t,tn])=>`<section class="team-h"><h2>${tn}</h2><p>${TEAMD[t]}</p>${sgrid(S.staff.filter(p=>RANKS[p.rank].t===t).sort((a,b)=>RANKS[b.rank].lvl-RANKS[a.rank].lvl))}</section>`).join('')+`<p class="demo">Staff add their photo (Roblox user ID) and bio in the SIS Portal.</p>`,
@@ -1490,7 +1490,7 @@ const crumb=(arr)=>`<div class="crumb">${arr.map(([h,n],i)=>i<arr.length-1?`<a h
 function landing(s){return `<section class="page-head"><div class="wrap">${crumb([['home','Home'],[s.id,s.n]])}<h1>${s.n}</h1><p>${s.i}</p></div></section>
  <section class="band"><div class="wrap tiles">${s.k.map(([k,n])=>`<a class="tile" href="#${k}"><div class="ph"><span>${esc(n[0])}</span></div><div class="tx"><h3>${n}</h3><span>Learn More →</span></div></a>`).join('')}</div></section>`}
 const WIDE=new Set(['directory','teachers']);
-function sub(id){const it=IDX[id],par=it.p,body=(B[id]?B[id]():TXT[id])||'<p>Coming soon.</p>';
+function sub(id){const it=IDX[id],par=it.p,body=(B[id]?B[id]():TXT[id])||'';
  return `<section class="page-head"><div class="wrap">${crumb([['home','Home'],...(par?[[par.id,par.n]]:[]),[id,it.n]])}<h1>${it.n}</h1></div></section>
  <section class="band"><div class="wrap sub${WIDE.has(id)?' wide':''}"><div class="body">${body}</div>${par&&!WIDE.has(id)?`<aside><h3>${par.n}</h3>${par.k.map(([k,n])=>`<a href="#${k}" class="${k===id?'on':''}">${n}</a>`).join('')}</aside>`:''}</div></section>`}
 
@@ -1823,7 +1823,7 @@ review(){
 log(){return `<h2>Audit Log</h2><div class="feed">${S.log.map(l=>`<div>${esc(l.t)}<small>${esc(l.at)}</small></div>`).join('')}</div>`}
 };
 
-/* ---------- LIVE SITE: portal views for Phase 1 ---------- */
+/* ---------- LIVE SITE: portal views ---------- */
 const TEAM_ORDER=['dir','coord','acad','sup'];
 Object.assign(V,{
 overview(){
@@ -1870,7 +1870,7 @@ announce(){return `<h2>Post an Announcement</h2><form id="newsform" class="card"
 });
 const roleRow=(id,r)=>`<div class="row rrow"><input class="rid-in" inputmode="numeric" placeholder="Discord role ID" value="${esc(id)}" style="flex:2 1 200px" aria-label="Discord role ID"><select style="flex:2 1 220px" aria-label="Position">${['student',...POS.map(p=>p.id),'owner'].map(k=>`<option value="${k}" ${k===r?'selected':''}>${esc(RANKS[k].n)}</option>`).join('')}</select><button type="button" class="ghost" data-roledel="1" aria-label="Remove">×</button></div>`;
 
-/* ---------- LIVE SITE: Phase 2 (academics and records) ---------- */
+/* ---------- LIVE SITE: academics and records ---------- */
 const MYSTU=()=>S.mystu;
 const teacherOf=c=>{const id=S.teachers?.[c];return (id&&S.staff.find(p=>p.id===id)?.n)||'To be assigned'};
 function popSchool(d){
@@ -2090,7 +2090,7 @@ document.addEventListener('submit',async e=>{const f=e.target;
 },true);
 
 
-/* ---------- LIVE SITE: Phase 3 game connection (Owner) ---------- */
+/* ---------- LIVE SITE: game connection (Owner) ---------- */
 Object.assign(V,{
 gamelink(){const g=S.gameInfo||{},seen=g.lastSeen,ago=seen?Math.round((Date.now()-Date.parse(seen.at))/60000):null;
  const status=!g.configured?['closed',g.keyTooShort?'Key too short':'Not set up']:seen&&ago<=15?['open','Connected']:['',seen?'Waiting for the game':'No requests yet'];
@@ -2693,7 +2693,7 @@ document.addEventListener('submit',async e=>{
 },true);
 
 const HS_CLEAR=()=>{for(const k in HS)delete HS[k]};
-/* Phase 2 actions → server */
+/* Academics actions → server */
 const curSecP=()=>{const c=cur();return{course:c.split(' · ')[0],period:+c.split(' · P')[1]}};
 const curStu=()=>STU.includes(S.stu)?S.stu:STU[0];
 document.addEventListener('click',e=>{
