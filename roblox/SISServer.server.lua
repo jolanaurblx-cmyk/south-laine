@@ -1,5 +1,5 @@
 --[[
-  South Laine Middle School · SIS Portal connection (SERVER)
+  South Laine Middle School - SIS Portal connection (SERVER)
   Put this Script in ServerScriptService. Put SISClient.client.lua in
   StarterPlayer > StarterPlayerScripts. (These replace the older Assignments scripts.)
 
@@ -178,7 +178,7 @@ Players.PlayerAdded:Connect(function(player)
 	if data.enrolled then
 		for _, m in ipairs(data.meetings or {}) do
 			if m.status == "Scheduled" then
-				Notify:FireClient(player, { ok = true, text = "Advising meeting: " .. m.when .. " · " .. m.where .. (m.with ~= "" and (" with " .. m.with) or "") })
+				Notify:FireClient(player, { ok = true, text = "Advising meeting: " .. m.when .. " - " .. m.where .. (m.with ~= "" and (" with " .. m.with) or "") })
 			end
 		end
 		if (data.todo or 0) > 0 then
@@ -371,7 +371,7 @@ local function drawBoard(part)
 		line("No announcements right now.", 30, Color3.fromRGB(226, 230, 236), false, 1)
 	end
 	for i, n in ipairs(latestNews) do
-		line(n.title .. "  ·  " .. n.date, 32, Color3.fromRGB(255, 255, 255), true, i * 2)
+		line(n.title .. "  -  " .. n.date, 32, Color3.fromRGB(255, 255, 255), true, i * 2)
 		line(n.body, 26, Color3.fromRGB(210, 216, 224), false, i * 2 + 1)
 	end
 end

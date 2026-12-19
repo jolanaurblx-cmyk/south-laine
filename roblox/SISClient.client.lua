@@ -1,5 +1,5 @@
 --[[
-  South Laine Middle School · SIS Portal connection (CLIENT)
+  South Laine Middle School - SIS Portal connection (CLIENT)
   Put this LocalScript in StarterPlayer > StarterPlayerScripts.
   Works with SISServer.server.lua in ServerScriptService.
 
@@ -107,7 +107,7 @@ local function chooser(parent, title, options, order)
 	pad(b, 8)
 	local index = 1
 	local function show()
-		b.Text = (options[index] or "") .. "   ▸"
+		b.Text = (options[index] or "") .. "   >"
 	end
 	show()
 	b.Activated:Connect(function()
@@ -263,7 +263,7 @@ end)
 ---------------------------------------------------------------------------
 -- My SIS panel
 ---------------------------------------------------------------------------
-local sisFrame, sisBody = window("South Laine · My SIS", 620, 640)
+local sisFrame, sisBody = window("South Laine - My SIS", 620, 640)
 local tabRow = Instance.new("Frame")
 tabRow.BackgroundTransparency = 1
 tabRow.Size = UDim2.new(1, 0, 0, 34)
@@ -310,7 +310,7 @@ renderSIS = function(data)
 		return
 	end
 	local s = data.student
-	label(sisBody, (s.character ~= "" and s.character or s.username) .. " · " .. s.grade .. "th grade · " .. data.term, 14, MUTED, false, -1)
+	label(sisBody, (s.character ~= "" and s.character or s.username) .. " - " .. s.grade .. "th grade - " .. data.term, 14, MUTED, false, -1)
 	tabs()
 	local order = 1
 	local function nextOrder()
@@ -320,8 +320,8 @@ renderSIS = function(data)
 	if currentTab == "Classes" then
 		for _, c in ipairs(data.courses) do
 			local f = card(sisBody, nextOrder())
-			label(f, "Period " .. c.period .. " · " .. c.course, 15, INK, true, 1)
-			label(f, (c.grade and (c.grade .. "% " .. c.letter) or "No grade yet") .. " · " .. c.teacher, 14, MUTED, false, 2)
+			label(f, "Period " .. c.period .. " - " .. c.course, 15, INK, true, 1)
+			label(f, (c.grade and (c.grade .. "% " .. c.letter) or "No grade yet") .. " - " .. c.teacher, 14, MUTED, false, 2)
 		end
 	elseif currentTab == "Meetings" then
 		if #data.meetings == 0 then
@@ -332,7 +332,7 @@ renderSIS = function(data)
 			local f = card(sisBody, nextOrder())
 			label(f, m.topic, 15, INK, true, 1)
 			if m.status == "Scheduled" then
-				label(f, "Scheduled: " .. m.when .. " · " .. m.where .. (m.with ~= "" and (" · with " .. m.with) or ""), 14, SAGE, true, 2)
+				label(f, "Scheduled: " .. m.when .. " - " .. m.where .. (m.with ~= "" and (" - with " .. m.with) or ""), 14, SAGE, true, 2)
 				if m.message ~= "" then
 					label(f, m.message, 13, INK, false, 3)
 				end
@@ -348,12 +348,12 @@ renderSIS = function(data)
 		for _, a in ipairs(data.assignments) do
 			local f = card(sisBody, nextOrder())
 			label(f, a.title, 15, INK, true, 1)
-			label(f, a.course .. " · " .. a.category .. " · " .. a.points .. " points · due " .. a.due, 13, MUTED, false, 2)
+			label(f, a.course .. " - " .. a.category .. " - " .. a.points .. " points - due " .. a.due, 13, MUTED, false, 2)
 			local text, color = a.status, INK
 			if a.status == "Graded" or a.status == "Late" then
-				text, color = "Score: " .. a.result .. (a.status == "Late" and " · Late" or ""), SAGE
+				text, color = "Score: " .. a.result .. (a.status == "Late" and " - Late" or ""), SAGE
 			elseif a.status == "Missing" then
-				text, color = "Missing · " .. a.result, RED
+				text, color = "Missing - " .. a.result, RED
 			elseif a.status == "Past due" then
 				color = RED
 			end
@@ -369,7 +369,7 @@ renderSIS = function(data)
 	local refresh = button(sisBody, "Refresh", NAVY, 1000)
 	refresh.Activated:Connect(function()
 		clear(sisBody)
-		label(sisBody, "Loading…", 15, MUTED, false, 1)
+		label(sisBody, "Loading...", 15, MUTED, false, 1)
 		local ok, d = pcall(function()
 			return GetData:InvokeServer(true)
 		end)
@@ -385,7 +385,7 @@ local function openSIS()
 	end
 	sisFrame.Visible = true
 	clear(sisBody)
-	label(sisBody, "Loading…", 15, MUTED, false, 1)
+	label(sisBody, "Loading...", 15, MUTED, false, 1)
 	local ok, d = pcall(function()
 		return GetData:InvokeServer(false)
 	end)
@@ -397,9 +397,9 @@ end
 -- Advising request form (opened by the kiosk)
 ---------------------------------------------------------------------------
 local advFrame, advBody = window("Request an Advising Meeting", 480, 560)
-local getTopic, setTopic = chooser(advBody, "Topic (tap to change)", { "…" }, 1)
-local getTime, setTime = chooser(advBody, "When works for you", { "…" }, 2)
-local getPlace, setPlace = chooser(advBody, "Where", { "…" }, 3)
+local getTopic, setTopic = chooser(advBody, "Topic (tap to change)", { "..." }, 1)
+local getTime, setTime = chooser(advBody, "When works for you", { "..." }, 2)
+local getPlace, setPlace = chooser(advBody, "Where", { "..." }, 3)
 local detailBox = textBox(advBody, "What would you like to talk about?", "A few sentences", 4, true)
 local sendAdv = button(advBody, "Send Request", SAGE, 5)
 local sending = false
@@ -408,7 +408,7 @@ sendAdv.Activated:Connect(function()
 		return
 	end
 	sending = true
-	sendAdv.Text = "Sending…"
+	sendAdv.Text = "Sending..."
 	local ok, r = pcall(function()
 		return SubmitAdvising:InvokeServer({ topic = getTopic(), preferredTime = getTime(), place = getPlace(), detail = detailBox.Text })
 	end)
@@ -435,9 +435,9 @@ end)
 ---------------------------------------------------------------------------
 -- Staff panel
 ---------------------------------------------------------------------------
-local staffFrame, staffBody = window("SIS Staff · File a Referral", 480, 560)
+local staffFrame, staffBody = window("SIS Staff - File a Referral", 480, 560)
 label(staffBody, "Referrals go straight to the SIS Portal and the student's record.", 13, MUTED, false, 0)
-local getStudent, setStudents = chooser(staffBody, "Student (players in this server)", { "…" }, 1)
+local getStudent, setStudents = chooser(staffBody, "Student (players in this server)", { "..." }, 1)
 local getAction, setActions = chooser(staffBody, "Action", { "Warning", "Detention" }, 2)
 local reasonBox = textBox(staffBody, "Reason", "What happened", 3, true)
 local sendRef = button(staffBody, "File Referral", RED, 4)
@@ -482,7 +482,7 @@ sendRef.Activated:Connect(function()
 		return
 	end
 	filing = true
-	sendRef.Text = "Filing…"
+	sendRef.Text = "Filing..."
 	local ok, r = pcall(function()
 		return FileReferral:InvokeServer(id, getAction(), reasonBox.Text)
 	end)
