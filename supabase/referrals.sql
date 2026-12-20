@@ -3,12 +3,12 @@
 
 alter table referrals drop constraint if exists referrals_action_check;
 alter table referrals add constraint referrals_action_check check (action in (
-  'Warning', 'Student Conference', 'Guardian Contact', 'Seat Change', 'Loss of Privilege', 'Detention', 'Office Referral',
+  'Warning', 'Student Conference', 'Guardian Contact', 'Seat Change', 'Loss of Privilege', 'Detention', 'Office Referral', 'Guidance Referral',
   'Administrative Warning', 'Restorative Conference', 'Behavior Contract', 'Removal from Activities', 'In-School Suspension', 'Suspension'
 ));
 
--- Office Referrals stay Open until an administrator decides the outcome.
-alter table referrals add column if not exists status text;           -- Open or Resolved (Office Referrals only)
+-- Office Referrals and Guidance Referrals stay Open until administration or the guidance team follows up.
+alter table referrals add column if not exists status text;           -- Open or Resolved (Office and Guidance Referrals)
 alter table referrals add column if not exists outcome text;          -- what administration decided
 alter table referrals add column if not exists resolution text;       -- administrator's note
 alter table referrals add column if not exists resolved_by text;

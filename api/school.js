@@ -11,7 +11,7 @@ import { COURSES, PERIODS, scheduleOf, defaultSchedule } from '../lib/courses.js
 import { sendDM } from '../lib/discord.js';
 import { caps, enrolledCounts } from '../lib/enroll.js';
 import { CATEGORIES, STATUSES, recalc, forStudent } from '../lib/assignments.js';
-import { refType, checkAllowed, canAdmin, allowedTypes, setupHint } from '../lib/referrals.js';
+import { refType, checkAllowed, canAdmin, canGuidance, GUIDANCE_OUTCOMES, allowedTypes, setupHint } from '../lib/referrals.js';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TERM_DEFAULT = 'Term 1 · Winter 2026–27';
@@ -85,6 +85,7 @@ export default handler(async (req, res) => {
     tools.suspend = isLeader(me);
     tools.refdel = isLeader(me) || me.rank === 'dir-life';
     tools.refadmin = canAdmin(me);
+    tools.refguidance = canGuidance(me);
     tools.refTypes = allowedTypes(me);
     tools.healthwrite = ['coord-support', 'principal', 'assoc-director', 'owner'].includes(me.rank);
     tools.termclose = isLeader(me);
@@ -260,23 +261,34 @@ export default handler(async (req, res) => {
       const why = checkAllowed(me, action);
       if (why) throw new HttpError(403, why);
       const row = { student_id: st.id, action, reason: str(b.reason, { min: 3, max: 300, field: 'Reason' }), source: 'Portal', created_by: who };
-      if (refType(action).office) row.status = 'Open';
+      if (refType(action).office || refType(action).guidance) row.status = 'Open';
       try { await insert('referrals', row); } catch (e) { const h = setupHint(e); if (h) throw new HttpError(503, h); throw e; }
       await audit(who, `filed ${/^[AEIOU]/i.test(refType(action).n) ? 'an' : 'a'} ${refType(action).n.toLowerCase()} for ${st.roblox_user}`);
-      return done({ message: refType(action).office ? 'Office Referral sent to administration.' : `${refType(action).n} filed.` });
+      return done({ message: refType(action).office ? 'Office Referral sent to administration.' : refType(action).guidance ? 'Guidance Referral sent to the guidance team.' : `${refType(action).n} filed.` });
     }
     // An administrator decides what happens with an Office Referral.
     case 'ref.resolve': {
       need(me, 'refs');
-      if (!canAdmin(me)) throw new HttpError(403, 'Only the administrative team resolves Office Referrals.');
       const r = await get('referrals', { id: b.id });
-      if (!r || r.action !== 'Office Referral') throw new HttpError(404, 'That Office Referral was not found.');
-      if (r.status === 'Resolved') throw new HttpError(409, 'That Office Referral was already resolved.');
+      if (!r || !['Office Referral', 'Guidance Referral'].includes(r.action)) throw new HttpError(404, 'That referral was not found.');
+      if (r.status === 'Resolved') throw new HttpError(409, `That ${r.action} was already resolved.`);
       const outcome = String(b.outcome || '');
+      if (r.action === 'Guidance Referral') {
+        if (!canGuidance(me)) throw new HttpError(403, 'Only the guidance team (Student Support, academic advisors and leadership) follows up on Guidance Referrals.');
+        if (!GUIDANCE_OUTCOMES.includes(outcome)) throw new HttpError(400, 'Choose what the guidance team did.');
+        const gnote = str(b.note || '', { max: 300, field: 'Note' }) || null;
+        const gst = await studentById(r.student_id);
+        try { await update('referrals', { id: r.id }, { status: 'Resolved', outcome, resolution: gnote, resolved_by: who, resolved_at: new Date().toISOString() }); }
+        catch (e) { const h = setupHint(e); if (h) throw new HttpError(503, h); throw e; }
+        if (outcome === 'Referred to administration') await insert('referrals', { student_id: gst.id, action: 'Office Referral', status: 'Open', reason: `From the guidance team: ${r.reason}${gnote ? ` (${gnote})` : ''}`.slice(0, 300), source: 'Guidance Referral', created_by: who });
+        await audit(who, `followed up on a Guidance Referral for ${gst.roblox_user}: ${outcome.toLowerCase()}`);
+        return done({ message: `Resolved: ${outcome}.` });
+      }
+      if (!canAdmin(me)) throw new HttpError(403, 'Only the administrative team resolves Office Referrals.');
       if (outcome !== 'No further action') {
         const why = checkAllowed(me, outcome);
         if (why) throw new HttpError(403, why);
-        if (refType(outcome).office) throw new HttpError(400, 'Choose what administration decided.');
+        if (refType(outcome).office || refType(outcome).guidance) throw new HttpError(400, 'Choose what administration decided.');
       }
       const note = str(b.note || '', { max: 300, field: 'Note' }) || null;
       const st = await studentById(r.student_id);

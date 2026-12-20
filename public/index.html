@@ -884,6 +884,7 @@ header.hdr2 .hacts{flex:none}
 .mega .singles{display:flex;flex-direction:column;gap:6px}
 .rtag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;border:1px solid;white-space:nowrap}
 .rtag.s1{background:#eef3fb;color:#24446f;border-color:#c9d8ef}.rtag.s2{background:#fff6e0;color:#7a4e00;border-color:#f1d9a6}.rtag.s3{background:#fdeee3;color:#8a3d0f;border-color:#f3c9a9}.rtag.s4{background:#fde9ea;color:#9b1c24;border-color:#f3bfc3}.rtag.s5{background:#9b1c24;color:#fff;border-color:#9b1c24}
+.rtag.s0{background:#edf2ea;color:#2f5236;border-color:#c9dcc6}
 </style>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
@@ -1041,12 +1042,14 @@ const REFTYPES=[
  {id:'Loss of Privilege',n:'Loss of Privilege',lv:'teacher',sev:2,len:'e.g. 1 week',d:'A class privilege is taken away for a time.',notice:'A class privilege has been taken away{len}.'},
  {id:'Detention',n:'Detention',lv:'teacher',sev:2,len:'e.g. 10 minutes',d:'Served in the main office after dismissal.',notice:'Serve your detention in the main office right after dismissal (5:40 PM Central) at your next session{len}. Missing it may lead to a further consequence.'},
  {id:'Office Referral',n:'Office Referral',lv:'teacher',sev:2,office:true,d:'Sends the student to administration. Stays open until an administrator decides the outcome.',notice:'You have been referred to the main office. An administrator will review what happened and decide the outcome.'},
+ {id:'Guidance Referral',n:'Guidance Referral',lv:'support',sev:0,guidance:true,d:'Refers the student to the guidance team (counseling and academic advising). Not a discipline referral.',notice:'A staff member has referred you to the guidance team. A counselor or academic advisor will reach out to check in with you. This is not a discipline referral.'},
  {id:'Administrative Warning',n:'Administrative Warning',lv:'admin',sev:2,d:'A formal warning from administration.',notice:'This is a formal warning from South Laine administration. Further incidents will lead to a stronger consequence.'},
  {id:'Restorative Conference',n:'Restorative Conference',lv:'admin',sev:2,d:'A guided meeting to repair harm with the people affected.',notice:'You will take part in a restorative conference with an administrator and the people affected.'},
  {id:'Behavior Contract',n:'Behavior Contract',lv:'admin',sev:3,len:'e.g. 2 weeks',d:'A written agreement with clear goals and consequences.',notice:'You are on a behavior contract{len}. Meeting its goals is required to stay in good standing.'},
  {id:'Removal from Activities',n:'Removal from Activities',lv:'admin',sev:3,len:'e.g. 2 weeks',d:'Removed from clubs, sports or events for a time.',notice:'You are removed from clubs, sports and school events{len}.'},
  {id:'In-School Suspension',n:'In-School Suspension',lv:'admin',sev:4,len:'e.g. 2 sessions',d:'Spends class time in a supervised room instead of class.',notice:'You will spend class time in in-school suspension{len}. Report to the main office at the start of your session.'},
  {id:'Suspension',n:'Out-of-School Suspension',lv:'admin',exec:true,sev:5,len:'e.g. 3 sessions',d:'May not attend sessions for a set time. Executive Director only.',notice:'You are suspended from attending sessions{len}. The Executive Director will contact you about returning to campus.'}];
+const GUIDE_OUT=['Met with student','Check-ins scheduled','Guardian contacted','Referred to administration','No further action'];
 const refT=id=>REFTYPES.find(t=>t.id===id)||{id,n:id,lv:'teacher',sev:1,d:'',notice:''};
 const refName=id=>refT(id).n;
 const refTag=id=>{const t=refT(id);return `<span class="rtag s${t.sev}">${esc(t.n)}</span>`};
@@ -1176,7 +1179,7 @@ function buildReport(){
   return head('Current Grade Report')+meta([['Scope',`${scopeName(r.scope)} (${list.length} students)`],['Term',S.term]])+'```\nStudent            Gr  Avg   GPA   Lowest class\n'+list.map(x=>{const cur=curCourses(x),lo=[...cur].sort((a,b)=>a.g-b.g)[0],g=gpaOf(cur);return `${pad(x,18)} ${GL[STU.indexOf(x)]}  ${String(avg(x)).padStart(3)}%  ${g?g.u:'—  '}  ${pad(lo.c,16)} ${lo.g}%`}).join('\n')+'\n```\n'+meta([['Students below 70% average',String(list.filter(x=>avg(x)<70).length)]])+note+foot}
  if(r.type==='discipline'){
   const list=scopeStu(r.scope),refs=S.refs.filter(x=>list.includes(x.stu)),cnt=a=>refs.filter(x=>x.a===a).length,lvc=lv=>refs.filter(x=>refT(x.a).lv===lv).length,openN=refs.filter(x=>x.a==='Office Referral'&&x.st==='Open').length;
-  const totals=`${lvc('teacher')} teacher · ${lvc('admin')} administrative${openN?` · ${openN} open office referral${openN>1?'s':''}`:''}`,byType=REFTYPES.filter(t=>cnt(t.id)).map(t=>`${t.n}: ${cnt(t.id)}`).join(' · ')||'None';
+  const gN=cnt('Guidance Referral'),totals=`${lvc('teacher')} teacher · ${lvc('admin')} administrative${openN?` · ${openN} open office referral${openN>1?'s':''}`:''}${gN?` (plus ${gN} guidance referral${gN>1?'s':''}, not discipline)`:''}`,byType=REFTYPES.filter(t=>!t.guidance&&cnt(t.id)).map(t=>`${t.n}: ${cnt(t.id)}`).join(' · ')||'None';
   if(r.scope==='one')return head('Discipline Report')+meta([['Student',`${s} (${GL[i]}th grade)`],['Totals',totals],['By type',byType]])+(refs.length?'\n'+refs.map(x=>`- **${x.d} · ${refName(x.a)}${x.a==='Office Referral'&&x.st?` (${x.st})`:''}:** ${x.r} *(${x.by}, ${x.src})*`).join('\n')+'\n':'\nNo referrals on file.\n')+note+foot;
   const rows=list.map(x=>[x,S.refs.filter(y=>y.stu===x)]).filter(([,a])=>a.length);
   return head('Discipline Report')+meta([['Scope',scopeName(r.scope)],['Totals',totals],['By type',byType]])+(rows.length?'```\nStudent            Teacher  Admin  Open  Latest\n'+rows.map(([x,a])=>`${pad(x,18)} ${String(a.filter(y=>refT(y.a).lv==='teacher').length).padStart(7)} ${String(a.filter(y=>refT(y.a).lv==='admin').length).padStart(6)} ${String(a.filter(y=>y.a==='Office Referral'&&y.st==='Open').length).padStart(5)}  ${a[0].d}`).join('\n')+'\n```\n':'\nNo referrals on file.\n')+note+foot}
@@ -1711,28 +1714,33 @@ gradebook(){const c=cur();return `<h2>Gradebook</h2>${noClasses()}${SECTIONS().l
  ${roster(c).map(s=>`<tr><td>${esc(s)}</td><td><input type="number" min="0" max="100" style="max-width:110px" data-grade="${esc(s)}" value="${gr(s,c)}" aria-label="Grade for ${esc(s)}"></td><td>${letter(gr(s,c))}</td></tr>`).join('')}</tbody></table>`},
 
 refs(){
- const types=S.tools?.refTypes||REFTYPES.filter(t=>t.lv==='teacher').map(t=>t.id),admin=!!S.tools?.refadmin,canDel=IS(...REVIEW,'dir-life');
+ const types=S.tools?.refTypes||REFTYPES.filter(t=>t.lv!=='admin').map(t=>t.id),admin=!!S.tools?.refadmin,guide=!!S.tools?.refguidance,canDel=IS(...REVIEW,'dir-life');
  const cur=types.includes(S.refAct)?S.refAct:types[0],ct=refT(cur);
- const open=S.refs.filter(r=>r.a==='Office Referral'&&r.st==='Open');
- const f=S.refF||'all',list=S.refs.filter(r=>f==='all'||(f==='open'?r.a==='Office Referral'&&r.st==='Open':refT(r.a).lv===f));
- const outcomes=types.filter(t=>!refT(t).office);
- const group=lv=>{const ts=REFTYPES.filter(t=>t.lv===lv&&types.includes(t.id));return ts.length?`<optgroup label="${lv==='teacher'?'Teacher referrals':'Administrative referrals'}">${ts.map(t=>`<option value="${esc(t.id)}" ${t.id===cur?'selected':''}>${esc(t.n)}</option>`).join('')}</optgroup>`:''};
+ const open=S.refs.filter(r=>r.a==='Office Referral'&&r.st==='Open'),gopen=S.refs.filter(r=>r.a==='Guidance Referral'&&r.st==='Open');
+ const f=S.refF||'all',list=S.refs.filter(r=>f==='all'||(f==='open'?r.a==='Office Referral'&&r.st==='Open':f==='guidance'?r.a==='Guidance Referral':refT(r.a).lv===f));
+ const outcomes=types.filter(t=>!refT(t).office&&!refT(t).guidance);
+ const group=lv=>{const ts=REFTYPES.filter(t=>t.lv===lv&&types.includes(t.id));return ts.length?`<optgroup label="${lv==='teacher'?'Teacher referrals':lv==='support'?'Support':'Administrative referrals'}">${ts.map(t=>`<option value="${esc(t.id)}" ${t.id===cur?'selected':''}>${esc(t.n)}</option>`).join('')}</optgroup>`:''};
  return `<h2>Referrals</h2>
  <form id="refform" class="card" style="display:grid;gap:12px">
   <div class="row" style="align-items:end"><label style="flex:1 1 180px">Student<select id="r-stu">${STU.map(s=>`<option>${esc(s)}</option>`).join('')}</select></label>
-  <label style="flex:1 1 220px">Referral type<select id="r-act" data-refact>${group('teacher')}${group('admin')}</select></label></div>
+  <label style="flex:1 1 220px">Referral type<select id="r-act" data-refact>${group('teacher')}${group('support')}${group('admin')}</select></label></div>
   <p class="demo" style="margin:0" id="r-desc">${esc(ct.d)}${ct.lv==='admin'?' <b>Administrative referral.</b>':''}</p>
   <label>Reason<input id="r-why" required maxlength="300" placeholder="What happened"></label>
-  <div><button type="submit">${ct.office?'Send to Administration':'File Referral'}</button></div></form>
- ${admin?'':'<p class="demo">Teachers file teacher referrals. For anything more serious, send an Office Referral and administration will decide the outcome.</p>'}
+  <div><button type="submit">${ct.office?'Send to Administration':ct.guidance?'Send to Guidance':'File Referral'}</button></div></form>
+ ${admin?'':'<p class="demo">Teachers file teacher referrals. For anything more serious, send an Office Referral and administration will decide the outcome. To get a student support from a counselor or academic advisor, send a Guidance Referral.</p>'}
+ ${guide&&gopen.length?`<section class="card" style="margin-top:16px;border-color:var(--sage-d)" aria-labelledby="ogh"><h3 id="ogh" style="margin-top:0">Open Guidance Referrals (${gopen.length})</h3>
+  ${gopen.map(r=>`<form class="resform" data-res="${r.id}" style="border-top:1px solid var(--hair);padding-top:12px;margin-top:12px;display:grid;gap:10px">
+   <div><b>${esc(r.stu)}</b> · ${esc(r.d)} · from ${esc(r.by||'a staff member')} <span class="pill">${esc(r.src)}</span><div>${esc(r.r)}</div></div>
+   <div class="row" style="align-items:end"><label style="flex:1 1 220px">Follow-up<select name="outcome">${GUIDE_OUT.map(o=>`<option>${o}</option>`).join('')}</select></label>
+   <label style="flex:2 1 260px">Note (optional)<input name="note" maxlength="300" placeholder="What the guidance team did"></label><button type="submit">Resolve</button></div></form>`).join('')}</section>`:''}
  ${admin&&open.length?`<section class="card" style="margin-top:16px;border-color:var(--warn)" aria-labelledby="ofh"><h3 id="ofh" style="margin-top:0">Open Office Referrals (${open.length})</h3>
   ${open.map(r=>`<form class="resform" data-res="${r.id}" style="border-top:1px solid var(--hair);padding-top:12px;margin-top:12px;display:grid;gap:10px">
    <div><b>${esc(r.stu)}</b> · ${esc(r.d)} · from ${esc(r.by||'a teacher')} <span class="pill">${esc(r.src)}</span><div>${esc(r.r)}</div></div>
    <div class="row" style="align-items:end"><label style="flex:1 1 220px">Outcome<select name="outcome"><option>No further action</option>${['teacher','admin'].map(lv=>{const ts=outcomes.filter(t=>refT(t).lv===lv);return ts.length?`<optgroup label="${lv==='teacher'?'Teacher referrals':'Administrative referrals'}">${ts.map(t=>`<option value="${esc(t)}">${esc(refName(t))}</option>`).join('')}</optgroup>`:''}).join('')}</select></label>
    <label style="flex:2 1 260px">Note (optional)<input name="note" maxlength="300" placeholder="What administration decided and why"></label><button type="submit">Resolve</button></div></form>`).join('')}</section>`:''}
- <div class="seg2 wrapseg" style="margin:18px 0 10px" role="group" aria-label="Show referrals">${[['all','All'],['teacher','Teacher'],['admin','Administrative'],['open','Open Office Referrals']].map(([k,n])=>`<button type="button" class="${f===k?'on':'ghost'}" aria-pressed="${f===k}" data-reff="${k}">${n}${k==='open'?` (${open.length})`:''}</button>`).join('')}</div>
+ <div class="seg2 wrapseg" style="margin:18px 0 10px" role="group" aria-label="Show referrals">${[['all','All'],['teacher','Teacher'],['admin','Administrative'],['guidance','Guidance'],['open','Open Office Referrals']].map(([k,n])=>`<button type="button" class="${f===k?'on':'ghost'}" aria-pressed="${f===k}" data-reff="${k}">${n}${k==='open'?` (${open.length})`:k==='guidance'&&gopen.length?` (${gopen.length} open)`:''}</button>`).join('')}</div>
  <div class="tscroll"><table><thead><tr><th>Date</th><th>Student</th><th>Referral</th><th>Reason</th><th>By</th><th>Source</th>${canDel?'<th><span class="sr-only">Remove</span></th>':''}</tr></thead><tbody>
- ${list.map(r=>`<tr><td style="white-space:nowrap">${esc(r.d)}</td><td>${esc(r.stu)}</td><td>${refTag(r.a)}${r.a==='Office Referral'?(r.st==='Open'?' <span class="pill" style="color:var(--warn)">Open</span>':r.st==='Resolved'?`<div class="demo" style="margin-top:4px">Resolved by ${esc(r.rby||'')}: ${esc(r.out==='No further action'?'no further action':refName(r.out))}${r.res?` · ${esc(r.res)}`:''}</div>`:''):''}</td><td>${esc(r.r)}</td><td>${esc(r.by)}</td><td><span class="pill">${esc(r.src)}</span></td>${canDel?`<td><button class="ghost" data-delref="${r.id}" aria-label="Remove referral for ${esc(r.stu)}">Remove</button></td>`:''}</tr>`).join('')||`<tr><td colspan="7">No referrals${f==='all'?'':' match this filter'}.</td></tr>`}</tbody></table></div>`},
+ ${list.map(r=>`<tr><td style="white-space:nowrap">${esc(r.d)}</td><td>${esc(r.stu)}</td><td>${refTag(r.a)}${r.a==='Office Referral'||r.a==='Guidance Referral'?(r.st==='Open'?' <span class="pill" style="color:var(--warn)">Open</span>':r.st==='Resolved'?`<div class="demo" style="margin-top:4px">Resolved by ${esc(r.rby||'')}: ${esc(r.a==='Guidance Referral'?r.out:r.out==='No further action'?'no further action':refName(r.out))}${r.res?` · ${esc(r.res)}`:''}</div>`:''):''}</td><td>${esc(r.r)}</td><td>${esc(r.by)}</td><td><span class="pill">${esc(r.src)}</span></td>${canDel?`<td><button class="ghost" data-delref="${r.id}" aria-label="Remove referral for ${esc(r.stu)}">Remove</button></td>`:''}</tr>`).join('')||`<tr><td colspan="7">No referrals${f==='all'?'':' match this filter'}.</td></tr>`}</tbody></table></div>`},
 
 apps(){const f=S.af||'Pending',list=S.apps.filter(a=>f==='All'||a.st===f);
  const sc=(l,v)=>`<div class="score"><span>${l}</span><div class="meter"><i style="width:${(+v||0)*10}%"></i></div><b>${esc(v)}/10</b></div>`;
@@ -2443,6 +2451,7 @@ function dashCards(){
  if(may('gradebook')&&typeof SECTIONS==='function'){const cs=myCourseList?.()||[],today=todayIso();
   const toScore=(S.asg||[]).filter(a=>cs.includes(a.course)&&a.due&&a.due<today&&courseRoster(a.course).some(s=>{const sc=ascore(a.id,s);return!counted(sc)&&sc?.status!=='Excused'})).length;
   add('learn','clipboard','Assignments to score',toScore,'Grade them in Laine Learn');add('learn','book','My classes',cs.length,'Courses you teach',false)}
+ if(S.tools?.refguidance)add('refs','chat','Open guidance referrals',(S.refs||[]).filter(r=>r.a==='Guidance Referral'&&r.st==='Open').length,'Students waiting for follow-up');
  if(S.tools?.refadmin)add('refs','flag','Open office referrals',(S.refs||[]).filter(r=>r.a==='Office Referral'&&r.st==='Open').length,'Waiting for an administrator');
  if(may('refs'))add('refs','flag','Referrals this week',(S.refs||[]).filter(r=>r.at&&Date.now()-Date.parse(r.at)<7*864e5).length,'Last 7 days',false);
  if(may('health')&&(S.health||[]).length)add('health','heart','Nurse visits',(S.health||[]).filter(h=>h.at&&Date.now()-Date.parse(h.at)<7*864e5).length,'Last 7 days',false);
@@ -2611,7 +2620,7 @@ function setMenu(open,focusBtn){const mb=$('.menu-btn');$('#hdr').classList.togg
  if(open)$('#mnav a,#mnav summary,#mnav button')?.focus();else if(focusBtn)mb?.focus()}
 document.addEventListener('submit',async e=>{const f=e.target.closest('.resform');if(!f)return;e.preventDefault();e.stopImmediatePropagation();const b=f.querySelector('button[type=submit]');b.disabled=true;
  try{const r=await api('/api/school?a=ref.resolve',{id:+f.dataset.res,outcome:f.elements.outcome.value,note:f.elements.note.value.trim()});await loadSchool();rerender();toast(r.message||'Resolved');$('#ofh, .content h2')?.focus?.()}catch(x){toast(x.message);b.disabled=false}},true);
-document.addEventListener('change',e=>{if(e.target.matches('[data-refact]')){S.refAct=e.target.value;const t=refT(S.refAct),d=$('#r-desc'),btn=$('#refform button[type=submit]');if(d)d.innerHTML=esc(t.d)+(t.lv==='admin'?' <b>Administrative referral.</b>':'');if(btn)btn.textContent=t.office?'Send to Administration':'File Referral'}});
+document.addEventListener('change',e=>{if(e.target.matches('[data-refact]')){S.refAct=e.target.value;const t=refT(S.refAct),d=$('#r-desc'),btn=$('#refform button[type=submit]');if(d)d.innerHTML=esc(t.d)+(t.lv==='admin'?' <b>Administrative referral.</b>':'');if(btn)btn.textContent=t.office?'Send to Administration':t.guidance?'Send to Guidance':'File Referral'}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-reff]');if(!b)return;S.refF=b.dataset.reff;rerender();$(`[data-reff="${b.dataset.reff}"]`)?.focus()});
 document.addEventListener('change',e=>{if(e.target.matches('[data-certwho]')){S.certFor=e.target.value||null;rerender();setTimeout(()=>$('#cert-who')?.focus(),0)}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="rsync"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();b.disabled=true;b.textContent='Checking…';
@@ -2894,7 +2903,7 @@ document.addEventListener('submit',async e=>{
  const ids={refform:1,noteform:1,schedform:1,mform:1,hform:1,termform:1,coursesform:1};
  if(!ids[f.id]&&!f.dataset.msched&&!f.dataset.mdone)return;
  e.preventDefault();e.stopImmediatePropagation();
- if(f.id==='refform'){S.refAct=v('r-act');await act('/api/school?a=ref.add',{student_id:S.sid[v('r-stu')],reason:v('r-why'),action:v('r-act')},refT(v('r-act')).office?'Office Referral sent to administration':'Referral filed')}
+ if(f.id==='refform'){S.refAct=v('r-act');await act('/api/school?a=ref.add',{student_id:S.sid[v('r-stu')],reason:v('r-why'),action:v('r-act')},refT(v('r-act')).office?'Office Referral sent to administration':refT(v('r-act')).guidance?'Guidance Referral sent to the guidance team':'Referral filed')}
  else if(f.id==='noteform')await act('/api/school?a=rv.add',{kind:'note',student_id:S.sid[curStu()],text:v('nt')},IS('principal','owner')?'Note added':'Sent to the Executive Director for review');
  else if(f.id==='schedform'){const chg=S.chg;S.chg=null;if(!await act('/api/school?a=rv.add',{kind:'schedule',student_id:S.sid[curStu()],period:+v('s-p')+1,to_course:v('s-to').replace(' (Honors)',''),reason:v('s-why')},IS('principal','owner')?'Schedule updated':'Sent to the Executive Director for review'))S.chg=chg}
  else if(f.id==='mform')await act('/api/school?a=mtg.request',{topic:v('m-topic'),detail:v('m-detail'),preferred_time:v('m-pref'),place:v('m-mode'),advisor:v('m-adv')},'Meeting requested');

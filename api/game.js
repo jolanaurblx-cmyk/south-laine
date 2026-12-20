@@ -203,10 +203,10 @@ export default handler(async (req, res) => {
       if (staffUser.roblox_user_id && st.roblox_id && String(st.roblox_id) === String(staffUser.roblox_user_id)) return no("You can't file a referral for yourself.");
       const who = nameOf(staffUser);
       const row = { student_id: st.id, action, reason, source: 'In-game', created_by: who };
-      if (refType(action).office) row.status = 'Open';
+      if (refType(action).office || refType(action).guidance) row.status = 'Open';
       try { await insert('referrals', row); } catch (e) { const h = setupHint(e); if (h) return no(h); throw e; }
       await audit(who, `filed ${/^[AEIOU]/i.test(refType(action).n) ? 'an' : 'a'} ${refType(action).n.toLowerCase()} for ${st.roblox_user} in the game`);
-      return ok(refType(action).office ? `Office Referral sent to administration for ${st.character || st.roblox_user}.` : `${refType(action).n} filed for ${st.character || st.roblox_user}.`);
+      return ok(refType(action).office ? `Office Referral sent to administration for ${st.character || st.roblox_user}.` : refType(action).guidance ? `Guidance Referral sent to the guidance team for ${st.character || st.roblox_user}.` : `${refType(action).n} filed for ${st.character || st.roblox_user}.`);
     }
 
     /* ---- Enrollment form from the game ---- */
