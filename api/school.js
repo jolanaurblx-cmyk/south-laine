@@ -11,6 +11,7 @@ import { COURSES, PERIODS, scheduleOf, defaultSchedule } from '../lib/courses.js
 import { sendDM } from '../lib/discord.js';
 import { caps, enrolledCounts } from '../lib/enroll.js';
 import { CATEGORIES, STATUSES, recalc, forStudent } from '../lib/assignments.js';
+import { refType, checkAllowed, canAdmin, allowedTypes, setupHint } from '../lib/referrals.js';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TERM_DEFAULT = 'Term 1 · Winter 2026–27';
@@ -83,6 +84,8 @@ export default handler(async (req, res) => {
     const tools = Object.fromEntries(ACADEMIC.map(t => [t, may(me, t)]));
     tools.suspend = isLeader(me);
     tools.refdel = isLeader(me) || me.rank === 'dir-life';
+    tools.refadmin = canAdmin(me);
+    tools.refTypes = allowedTypes(me);
     tools.healthwrite = ['coord-support', 'principal', 'assoc-director', 'owner'].includes(me.rank);
     tools.termclose = isLeader(me);
     const cov = await coverage();
@@ -253,11 +256,36 @@ export default handler(async (req, res) => {
     case 'ref.add': {
       need(me, 'refs');
       const st = await studentById(b.student_id);
-      const action = oneOf(b.action, ['Warning', 'Detention', 'Suspension'], 'Action');
-      if (action === 'Suspension' && !isLeader(me)) throw new HttpError(403, 'Only the Executive Director can give suspensions.');
-      await insert('referrals', { student_id: st.id, action, reason: str(b.reason, { min: 3, max: 300, field: 'Reason' }), source: 'Portal', created_by: who });
-      await audit(who, `filed a ${action.toLowerCase()} for ${st.roblox_user}`);
-      return done();
+      const action = String(b.action || '');
+      const why = checkAllowed(me, action);
+      if (why) throw new HttpError(403, why);
+      const row = { student_id: st.id, action, reason: str(b.reason, { min: 3, max: 300, field: 'Reason' }), source: 'Portal', created_by: who };
+      if (refType(action).office) row.status = 'Open';
+      try { await insert('referrals', row); } catch (e) { const h = setupHint(e); if (h) throw new HttpError(503, h); throw e; }
+      await audit(who, `filed ${/^[AEIOU]/i.test(refType(action).n) ? 'an' : 'a'} ${refType(action).n.toLowerCase()} for ${st.roblox_user}`);
+      return done({ message: refType(action).office ? 'Office Referral sent to administration.' : `${refType(action).n} filed.` });
+    }
+    // An administrator decides what happens with an Office Referral.
+    case 'ref.resolve': {
+      need(me, 'refs');
+      if (!canAdmin(me)) throw new HttpError(403, 'Only the administrative team resolves Office Referrals.');
+      const r = await get('referrals', { id: b.id });
+      if (!r || r.action !== 'Office Referral') throw new HttpError(404, 'That Office Referral was not found.');
+      if (r.status === 'Resolved') throw new HttpError(409, 'That Office Referral was already resolved.');
+      const outcome = String(b.outcome || '');
+      if (outcome !== 'No further action') {
+        const why = checkAllowed(me, outcome);
+        if (why) throw new HttpError(403, why);
+        if (refType(outcome).office) throw new HttpError(400, 'Choose what administration decided.');
+      }
+      const note = str(b.note || '', { max: 300, field: 'Note' }) || null;
+      const st = await studentById(r.student_id);
+      try {
+        await update('referrals', { id: r.id }, { status: 'Resolved', outcome, resolution: note, resolved_by: who, resolved_at: new Date().toISOString() });
+      } catch (e) { const h = setupHint(e); if (h) throw new HttpError(503, h); throw e; }
+      if (outcome !== 'No further action') await insert('referrals', { student_id: st.id, action: outcome, reason: `Outcome of an Office Referral from ${r.created_by || 'a teacher'}: ${r.reason}${note ? ` (${note})` : ''}`.slice(0, 300), source: 'Office Referral', created_by: who });
+      await audit(who, `resolved an Office Referral for ${st.roblox_user}: ${outcome === 'No further action' ? 'no further action' : refType(outcome).n}`);
+      return done({ message: `Resolved: ${outcome === 'No further action' ? 'no further action' : refType(outcome).n}.` });
     }
     case 'ref.del': {
       if (!(isLeader(me) || me.rank === 'dir-life')) throw new HttpError(403, 'Only the Executive Director or Director of Campus Life can remove referrals.');

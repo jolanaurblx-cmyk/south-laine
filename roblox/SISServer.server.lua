@@ -171,6 +171,14 @@ local function loadData(player, force)
 		local staff = data.staff
 		player:SetAttribute("SISStaff", staff ~= nil and staff.canRefer == true)
 		player:SetAttribute("SISCanSuspend", staff ~= nil and staff.canSuspend == true)
+		-- Referral types this staff member may file, as "id=Name|id=Name"
+		local types = {}
+		for _, t in ipairs(staff and staff.refTypes or {}) do
+			if type(t) == "table" and t.id and t.n then
+				table.insert(types, t.id .. "=" .. t.n)
+			end
+		end
+		player:SetAttribute("SISRefTypes", table.concat(types, "|"))
 	end
 	return data
 end
@@ -369,8 +377,14 @@ FileReferral.OnServerInvoke = function(player, targetUserId, action, reason)
 	if target == player then
 		return { ok = false, message = "You can't file a referral for yourself." }
 	end
-	if not oneOf(action, { "Warning", "Detention", "Suspension" }) then
-		return { ok = false, message = "Pick Warning, Detention or Suspension." }
+	local allowedType = false
+	for entry in string.gmatch(player:GetAttribute("SISRefTypes") or "", "[^|]+") do
+		if string.match(entry, "^([^=]+)=") == action then
+			allowedType = true
+		end
+	end
+	if not allowedType then
+		return { ok = false, message = "Pick a referral type from the list." }
 	end
 	if type(reason) ~= "string" or #reason < 3 or #reason > 300 then
 		return { ok = false, message = "Give a reason (3 to 300 characters)." }

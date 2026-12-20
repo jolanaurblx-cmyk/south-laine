@@ -449,7 +449,26 @@ end)
 local staffFrame, staffBody = window("SIS Staff - File a Referral", 480, 560)
 label(staffBody, "Referrals go straight to the SIS Portal and the student's record.", 13, MUTED, false, 0)
 local getStudent, setStudents = chooser(staffBody, "Student (players in this server)", { "..." }, 1)
-local getAction, setActions = chooser(staffBody, "Action", { "Warning", "Detention" }, 2)
+local getAction, setActions = chooser(staffBody, "Referral type (click to change)", { "Verbal Warning" }, 2)
+local refIds = { ["Verbal Warning"] = "Warning" }
+
+-- Referral types this staff member may file (sent by the SIS Portal)
+local function refList()
+	local names = {}
+	refIds = {}
+	for entry in string.gmatch(player:GetAttribute("SISRefTypes") or "", "[^|]+") do
+		local id, name = string.match(entry, "^([^=]+)=(.+)$")
+		if id then
+			table.insert(names, name)
+			refIds[name] = id
+		end
+	end
+	if #names == 0 then
+		names = { "Verbal Warning" }
+		refIds["Verbal Warning"] = "Warning"
+	end
+	return names
+end
 local reasonBox = textBox(staffBody, "Reason", "What happened", 3, true)
 local sendRef = button(staffBody, "File Referral", RED, 4)
 local playerIds = {}
@@ -477,7 +496,7 @@ local function openStaff()
 		return
 	end
 	setStudents(names)
-	setActions(player:GetAttribute("SISCanSuspend") and { "Warning", "Detention", "Suspension" } or { "Warning", "Detention" })
+	setActions(refList())
 	staffFrame.Visible = true
 end
 
@@ -495,7 +514,7 @@ sendRef.Activated:Connect(function()
 	filing = true
 	sendRef.Text = "Filing..."
 	local ok, r = pcall(function()
-		return FileReferral:InvokeServer(id, getAction(), reasonBox.Text)
+		return FileReferral:InvokeServer(id, refIds[getAction()] or getAction(), reasonBox.Text)
 	end)
 	filing = false
 	sendRef.Text = "File Referral"

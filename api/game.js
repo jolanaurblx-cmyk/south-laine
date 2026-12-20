@@ -10,6 +10,7 @@
 //   POST /api/game?a=referral   { staffUserId, studentUserId, studentUsername, action, reason }
 //   POST /api/game?a=advising   { userId, username, topic, detail, preferredTime, place }
 
+import { refType, checkAllowed, allowedTypes, setupHint } from '../lib/referrals.js';
 import crypto from 'node:crypto';
 import { json, query, readBody, handler, HttpError, str, oneOf } from '../lib/http.js';
 import { list, get, insert, upsert, setting, setSetting, audit } from '../lib/db.js';
@@ -71,7 +72,7 @@ async function playerData(uid, uname) {
   const staffUser = await findStaff(uid);
   const staff = staffUser && staffUser.rank !== 'visitor' && staffUser.rank !== 'student' ? {
     name: nameOf(staffUser), position: RANKS[staffUser.rank]?.n || staffUser.rank,
-    canRefer: may(staffUser, 'refs'), canSuspend: isLeader(staffUser),
+    canRefer: may(staffUser, 'refs'), canSuspend: isLeader(staffUser), refTypes: may(staffUser, 'refs') ? allowedTypes(staffUser).map(id => ({ id, n: refType(id).n })) : [],
   } : null;
   const st = await findStudent(uid, uname);
   if (!st) return { ok: true, enrolled: false, staff, enroll: await enrollInfo(uid, uname) };
@@ -193,16 +194,19 @@ export default handler(async (req, res) => {
       const staffUser = await findStaff(idOf(b.staffUserId));
       if (!staffUser) return no('Link your Roblox account in the SIS Portal (Overview → Link Roblox Account) to file referrals in the game.');
       if (!may(staffUser, 'refs')) return no("Your position can't file referrals.");
-      const action = oneOf(b.action, ['Warning', 'Detention', 'Suspension'], 'Action');
-      if (action === 'Suspension' && !isLeader(staffUser)) return no('Only the Executive Director can give suspensions.');
+      const action = String(b.action || '');
+      const why = checkAllowed(staffUser, action);
+      if (why) return no(why);
       const reason = str(b.reason, { min: 3, max: 300, field: 'Reason' });
       const st = await findStudent(idOf(b.studentUserId), userOf(b.studentUsername));
       if (!st) return no("That player isn't an enrolled student.");
       if (staffUser.roblox_user_id && st.roblox_id && String(st.roblox_id) === String(staffUser.roblox_user_id)) return no("You can't file a referral for yourself.");
       const who = nameOf(staffUser);
-      await insert('referrals', { student_id: st.id, action, reason, source: 'In-game', created_by: who });
-      await audit(who, `filed a ${action.toLowerCase()} for ${st.roblox_user} in the game`);
-      return ok(`${action} filed for ${st.character || st.roblox_user}.`);
+      const row = { student_id: st.id, action, reason, source: 'In-game', created_by: who };
+      if (refType(action).office) row.status = 'Open';
+      try { await insert('referrals', row); } catch (e) { const h = setupHint(e); if (h) return no(h); throw e; }
+      await audit(who, `filed ${/^[AEIOU]/i.test(refType(action).n) ? 'an' : 'a'} ${refType(action).n.toLowerCase()} for ${st.roblox_user} in the game`);
+      return ok(refType(action).office ? `Office Referral sent to administration for ${st.character || st.roblox_user}.` : `${refType(action).n} filed for ${st.character || st.roblox_user}.`);
     }
 
     /* ---- Enrollment form from the game ---- */

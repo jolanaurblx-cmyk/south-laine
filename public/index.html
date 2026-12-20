@@ -882,6 +882,8 @@ header.hdr2 .mainnav>.dd>a,header.hdr2 .mainnav>a,header.hdr2 .hacts>a{white-spa
 header.hdr2 .mainnav .menu a,header.hdr2 .mainnav .menu h3,header.hdr2 .mainnav .menu b{white-space:normal}
 header.hdr2 .hacts{flex:none}
 .mega .singles{display:flex;flex-direction:column;gap:6px}
+.rtag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;border:1px solid;white-space:nowrap}
+.rtag.s1{background:#eef3fb;color:#24446f;border-color:#c9d8ef}.rtag.s2{background:#fff6e0;color:#7a4e00;border-color:#f1d9a6}.rtag.s3{background:#fdeee3;color:#8a3d0f;border-color:#f3c9a9}.rtag.s4{background:#fde9ea;color:#9b1c24;border-color:#f3bfc3}.rtag.s5{background:#9b1c24;color:#fff;border-color:#9b1c24}
 </style>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
@@ -1030,7 +1032,25 @@ const SEED_HIST=()=>({
  maya_rides:[{term:'Transfer credit · Westbrook Academy (Roblox), 6th grade',transfer:true,courses:[{c:'Math 6',g:88},{c:'English 6',g:93},{c:'Science 6',g:91},{c:'Social Studies 6',g:85},{c:'Art',g:97}],att:{P:22,T:2,A:1}}],
  tr3vor_rbx:[{term:'Transfer credit · Ridgeview Middle (Roblox), 6th grade',transfer:true,courses:[{c:'Math 6',g:71},{c:'English 6',g:78},{c:'Science 6',g:74},{c:'Social Studies 6',g:80},{c:'PE',g:95}],att:{P:15,T:4,A:6}}]});
 /* ---- Reports ---- */
-const RTYPES=[['grades','Current Grade Report'],['attendance','Attendance Report'],['discipline','Discipline Report'],['history','Academic History'],['standing','Academic Standing (Honor Roll and At Risk)'],['operations','Operations Report'],['enrollment','Enrollment Report'],['support','Student Support Report'],['hiring','Hiring Report'],['staffing','Staffing Report'],['banking','Banking Report'],['Warning','Warning Notice'],['Detention','Detention Notice'],['Suspension','Suspension Notice']];
+/* Referral types (keep in sync with lib/referrals.js) */
+const REFTYPES=[
+ {id:'Warning',n:'Verbal Warning',lv:'teacher',sev:1,d:'A first, informal correction in class.',notice:'This is a formal record of a verbal warning. Further incidents may lead to a stronger consequence.'},
+ {id:'Student Conference',n:'Student Conference',lv:'teacher',sev:1,d:'A one-on-one talk about expectations.',notice:'Your teacher met with you about expectations. Please follow the plan you talked about.'},
+ {id:'Guardian Contact',n:'Guardian Contact',lv:'teacher',sev:1,d:"The teacher contacts the student's guardian.",notice:"Your teacher has contacted your guardian about this behavior."},
+ {id:'Seat Change',n:'Seat Change',lv:'teacher',sev:1,d:'The student is moved to a different seat.',notice:'You have been moved to a new seat in this class.'},
+ {id:'Loss of Privilege',n:'Loss of Privilege',lv:'teacher',sev:2,len:'e.g. 1 week',d:'A class privilege is taken away for a time.',notice:'A class privilege has been taken away{len}.'},
+ {id:'Detention',n:'Detention',lv:'teacher',sev:2,len:'e.g. 10 minutes',d:'Served in the main office after dismissal.',notice:'Serve your detention in the main office right after dismissal (5:40 PM Central) at your next session{len}. Missing it may lead to a further consequence.'},
+ {id:'Office Referral',n:'Office Referral',lv:'teacher',sev:2,office:true,d:'Sends the student to administration. Stays open until an administrator decides the outcome.',notice:'You have been referred to the main office. An administrator will review what happened and decide the outcome.'},
+ {id:'Administrative Warning',n:'Administrative Warning',lv:'admin',sev:2,d:'A formal warning from administration.',notice:'This is a formal warning from South Laine administration. Further incidents will lead to a stronger consequence.'},
+ {id:'Restorative Conference',n:'Restorative Conference',lv:'admin',sev:2,d:'A guided meeting to repair harm with the people affected.',notice:'You will take part in a restorative conference with an administrator and the people affected.'},
+ {id:'Behavior Contract',n:'Behavior Contract',lv:'admin',sev:3,len:'e.g. 2 weeks',d:'A written agreement with clear goals and consequences.',notice:'You are on a behavior contract{len}. Meeting its goals is required to stay in good standing.'},
+ {id:'Removal from Activities',n:'Removal from Activities',lv:'admin',sev:3,len:'e.g. 2 weeks',d:'Removed from clubs, sports or events for a time.',notice:'You are removed from clubs, sports and school events{len}.'},
+ {id:'In-School Suspension',n:'In-School Suspension',lv:'admin',sev:4,len:'e.g. 2 sessions',d:'Spends class time in a supervised room instead of class.',notice:'You will spend class time in in-school suspension{len}. Report to the main office at the start of your session.'},
+ {id:'Suspension',n:'Out-of-School Suspension',lv:'admin',exec:true,sev:5,len:'e.g. 3 sessions',d:'May not attend sessions for a set time. Executive Director only.',notice:'You are suspended from attending sessions{len}. The Executive Director will contact you about returning to campus.'}];
+const refT=id=>REFTYPES.find(t=>t.id===id)||{id,n:id,lv:'teacher',sev:1,d:'',notice:''};
+const refName=id=>refT(id).n;
+const refTag=id=>{const t=refT(id);return `<span class="rtag s${t.sev}">${esc(t.n)}</span>`};
+const RTYPES=[['grades','Current Grade Report'],['attendance','Attendance Report'],['discipline','Discipline Report'],['history','Academic History'],['standing','Academic Standing (Honor Roll and At Risk)'],['operations','Operations Report'],['enrollment','Enrollment Report'],['support','Student Support Report'],['hiring','Hiring Report'],['staffing','Staffing Report'],['banking','Banking Report'],['notice','Referral Notice']];
 const SEED_REFS=()=>[
  {id:4,stu:'builderbro_09',by:'Coach Rivera',r:'Left class without permission during Period 5',a:'Detention',d:'Dec 17, 2026',src:'In-game'},
  {id:3,stu:'tr3vor_rbx',by:'Principal Ortega',r:'Repeated disruption after two warnings and a detention',a:'Suspension',d:'Dec 17, 2026',src:'Portal'},
@@ -1042,7 +1062,7 @@ const scopeStu=sc=>sc==='6'?STU.filter((x,i)=>GL[i]===6):sc==='7'?STU.filter((x,
 const scopeName=sc=>sc==='6'?'6th grade':sc==='7'?'7th grade':sc==='all'?'Whole school':null;
 /* ---- More report types (attendance, standing, enrollment, hiring, staffing, operations, support) ---- */
 const RWIDE=['banking','enrollment','hiring','staffing','operations','support'];
-const RGROUPS=[['Student Reports',['grades','attendance','discipline','history','standing']],['School Reports',['operations','enrollment','support']],['Staff Reports',['hiring','staffing']],['Banking',['banking']],['Notices',['Warning','Detention','Suspension']]];
+const RGROUPS=[['Student Reports',['grades','attendance','discipline','history','standing']],['School Reports',['operations','enrollment','support']],['Staff Reports',['hiring','staffing']],['Banking',['banking']],['Notices',['notice']]];
 const daysSince=iso=>iso?Math.max(0,Math.floor((Date.now()-Date.parse(iso))/864e5)):0;
 const isoDaysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};
 const recent=(iso,n=7)=>!!iso&&String(iso).slice(0,10)>=isoDaysAgo(n);
@@ -1137,7 +1157,7 @@ const MORE={
    +'\n**Enrollment**\n'+[6,7].map(g=>`- ${ord(g)} grade: ${o.enrolled[g]||0} of ${o.caps[g]||0} seats`).join('\n')+`\n- Applications waiting: ${pe.length} · lottery pool: ${pool.length}\n`
    +`\n**Attendance**\n- Last 7 days: ${pct(a7.rate)} (${a7.A} absences, ${a7.T} tardies)\n- Term: ${pct(aT.rate)}\n`
    +`\n**Academics**\n- School average: ${sAvg==null?'—':sAvg+'%'}\n- Students below 70%: ${low.length}\n`
-   +`\n**Discipline (last 7 days)**\n- ${r7.filter(x=>x.a==='Warning').length} warnings · ${r7.filter(x=>x.a==='Detention').length} detentions · ${r7.filter(x=>x.a==='Suspension').length} suspensions\n`
+   +`\n**Discipline (last 7 days)**\n- ${r7.filter(x=>refT(x.a).lv==='teacher').length} teacher referrals · ${r7.filter(x=>refT(x.a).lv==='admin').length} administrative referrals · ${S.refs.filter(x=>x.a==='Office Referral'&&x.st==='Open').length} open office referrals\n`
    +`\n**Student support**\n- Advising requests waiting: ${req.length} · scheduled: ${S.mtg.filter(m=>m.st==='Scheduled').length}\n- Nurse visits (last 7 days): ${hv7.length}\n`
    +`\n**Staffing**\n- Positions filled: ${filled} of ${POS.length} · hiring open: ${openN}\n- Job applications waiting: ${pj.length}\n- Courses without a teacher: ${noT.length}\n`
    +`\n**Discord reports (last 7 days)**\n- ${s7.length} sent · ${s7ok} delivered\n`
@@ -1155,17 +1175,18 @@ function buildReport(){
   const list=scopeStu(r.scope);
   return head('Current Grade Report')+meta([['Scope',`${scopeName(r.scope)} (${list.length} students)`],['Term',S.term]])+'```\nStudent            Gr  Avg   GPA   Lowest class\n'+list.map(x=>{const cur=curCourses(x),lo=[...cur].sort((a,b)=>a.g-b.g)[0],g=gpaOf(cur);return `${pad(x,18)} ${GL[STU.indexOf(x)]}  ${String(avg(x)).padStart(3)}%  ${g?g.u:'—  '}  ${pad(lo.c,16)} ${lo.g}%`}).join('\n')+'\n```\n'+meta([['Students below 70% average',String(list.filter(x=>avg(x)<70).length)]])+note+foot}
  if(r.type==='discipline'){
-  const list=scopeStu(r.scope),refs=S.refs.filter(x=>list.includes(x.stu)),cnt=a=>refs.filter(x=>x.a===a).length;
-  if(r.scope==='one')return head('Discipline Report')+meta([['Student',`${s} (${GL[i]}th grade)`],['Totals',`${cnt('Warning')} warnings · ${cnt('Detention')} detentions · ${cnt('Suspension')} suspensions`]])+(refs.length?'\n'+refs.map(x=>`- **${x.d} · ${x.a}:** ${x.r} *(${x.by}, ${x.src})*`).join('\n')+'\n':'\nNo referrals on file.\n')+note+foot;
+  const list=scopeStu(r.scope),refs=S.refs.filter(x=>list.includes(x.stu)),cnt=a=>refs.filter(x=>x.a===a).length,lvc=lv=>refs.filter(x=>refT(x.a).lv===lv).length,openN=refs.filter(x=>x.a==='Office Referral'&&x.st==='Open').length;
+  const totals=`${lvc('teacher')} teacher · ${lvc('admin')} administrative${openN?` · ${openN} open office referral${openN>1?'s':''}`:''}`,byType=REFTYPES.filter(t=>cnt(t.id)).map(t=>`${t.n}: ${cnt(t.id)}`).join(' · ')||'None';
+  if(r.scope==='one')return head('Discipline Report')+meta([['Student',`${s} (${GL[i]}th grade)`],['Totals',totals],['By type',byType]])+(refs.length?'\n'+refs.map(x=>`- **${x.d} · ${refName(x.a)}${x.a==='Office Referral'&&x.st?` (${x.st})`:''}:** ${x.r} *(${x.by}, ${x.src})*`).join('\n')+'\n':'\nNo referrals on file.\n')+note+foot;
   const rows=list.map(x=>[x,S.refs.filter(y=>y.stu===x)]).filter(([,a])=>a.length);
-  return head('Discipline Report')+meta([['Scope',scopeName(r.scope)],['Totals',`${cnt('Warning')} warnings · ${cnt('Detention')} detentions · ${cnt('Suspension')} suspensions`]])+(rows.length?'```\nStudent            Warn  Det  Susp  Latest\n'+rows.map(([x,a])=>`${pad(x,18)} ${String(a.filter(y=>y.a==='Warning').length).padStart(4)} ${String(a.filter(y=>y.a==='Detention').length).padStart(4)} ${String(a.filter(y=>y.a==='Suspension').length).padStart(5)}  ${a[0].d}`).join('\n')+'\n```\n':'\nNo referrals on file.\n')+note+foot}
+  return head('Discipline Report')+meta([['Scope',scopeName(r.scope)],['Totals',totals],['By type',byType]])+(rows.length?'```\nStudent            Teacher  Admin  Open  Latest\n'+rows.map(([x,a])=>`${pad(x,18)} ${String(a.filter(y=>refT(y.a).lv==='teacher').length).padStart(7)} ${String(a.filter(y=>refT(y.a).lv==='admin').length).padStart(6)} ${String(a.filter(y=>y.a==='Office Referral'&&y.st==='Open').length).padStart(5)}  ${a[0].d}`).join('\n')+'\n```\n':'\nNo referrals on file.\n')+note+foot}
  if(r.type==='history'){
   const terms=[...histOf(s),{term:S.term+' (in progress)',courses:curCourses(s)}],gAll=gpaOf(allGraded(s)),at=attOfStu(s);
   return head('Academic History')+meta([['Student',`${s} (${GL[i]}th grade)`],charOf(s)&&['Character',charOf(s)],['Enrolled',S.enDate[s]||'Dec 7, 2026']])+terms.map(t=>{const g=gpaOf(t.courses);return `\n**${t.term}** · GPA ${g?g.u:'—'}\n`+t.courses.map(c=>`- ${c.c}${c.h?' (Honors)':''}: ${letter(c.g)} (${c.g}%)`).join('\n')}).join('\n')+'\n\n'+meta([['Cumulative GPA',gAll?`${gAll.u} (weighted ${gAll.w})`:'—'],['Credits earned',allGraded(s).filter(x=>x.g>=60).length.toFixed(1)],['Attendance rate',at.rate==null?'—':at.rate+'%']])+note+foot}
  const ref=S.refs.find(x=>x.id===r.ref);
  if(!ref)return null;
- const what={Warning:'This is a formal warning. Further incidents may lead to a detention.',Detention:`Serve your detention in the main office right after dismissal (5:40 PM Central) at your next session${r.len?`, for ${r.len}`:''}. Missing it may lead to a further consequence.`,Suspension:`You are suspended from attending sessions${r.len?` for ${r.len}`:' until further notice'}. The Executive Director will contact you about returning to campus.`}[r.type];
- return head(r.type+' Notice')+meta([['To',`${ref.stu} (${GL[STU.indexOf(ref.stu)]}th grade)`],['Date issued',today()],['Incident date',ref.d],['Reason',ref.r],['Reported by',ref.by]])+`\n${what}\n`+note+`\nSouth Laine expects every student to show **commitment, leadership and education**. If you believe this decision is wrong, you may appeal to the School Board by opening a ticket in the Laine ISD Discord.\n`+foot}
+ const T=refT(ref.a),what=(T.notice||'').replace('{len}',r.len?` for ${r.len}`:T.id==='Suspension'?' until further notice':'');
+ return head(T.n+' Notice')+meta([['To',`${ref.stu} (${GL[STU.indexOf(ref.stu)]}th grade)`],['Date issued',today()],['Incident date',ref.d],['Reason',ref.r],['Reported by',ref.by]])+`\n${what}\n`+note+`\nSouth Laine expects every student to show **commitment, leadership and education**. If you believe this decision is wrong, you may appeal to the School Board by opening a ticket in the Laine ISD Discord.\n`+foot}
 function mdHtml(t){let h=esc(t);
  h=h.replace(/```\n?([\s\S]*?)```/g,(m,c)=>`<pre>${c.replace(/\n$/,'')}</pre>`);
  h=h.split('\n').map(l=>l.startsWith('## ')?`<h4>${l.slice(3)}</h4>`:l.startsWith('-# ')?`<small>${l.slice(3)}</small>`:l.startsWith('- ')?`<div class="li">• ${l.slice(2)}</div>`:l).join('\n');
@@ -1689,15 +1710,29 @@ gradebook(){const c=cur();return `<h2>Gradebook</h2>${noClasses()}${SECTIONS().l
  <table style="margin-top:14px"><thead><tr><th>Student</th><th>Grade %</th><th>Letter</th></tr></thead><tbody>
  ${roster(c).map(s=>`<tr><td>${esc(s)}</td><td><input type="number" min="0" max="100" style="max-width:110px" data-grade="${esc(s)}" value="${gr(s,c)}" aria-label="Grade for ${esc(s)}"></td><td>${letter(gr(s,c))}</td></tr>`).join('')}</tbody></table>`},
 
-refs(){return `<h2>Referrals</h2>
- <form id="refform" class="card row" style="align-items:end">
-  <label style="flex:1 1 160px">Student<select id="r-stu">${STU.map(s=>`<option>${esc(s)}</option>`).join('')}</select></label>
-  <label style="flex:2 1 220px">Reason<input id="r-why" required placeholder="What happened"></label>
-  <label style="flex:1 1 140px">Action<select id="r-act"><option>Warning</option><option>Detention</option>${IS(...REVIEW)?'<option>Suspension</option>':''}</select></label>
-  <button type="submit">File Referral</button></form>
- ${!IS(...REVIEW)?'<p class="demo">Only the Executive Director can give suspensions.</p>':''}
- <table style="margin-top:14px"><thead><tr><th>Date</th><th>Student</th><th>Reason</th><th>Action</th><th>By</th><th>Source</th>${IS(...REVIEW,'dir-life')?'<th></th>':''}</tr></thead><tbody>
- ${S.refs.map(r=>`<tr><td>${esc(r.d)}</td><td>${esc(r.stu)}</td><td>${esc(r.r)}</td><td>${esc(r.a)}</td><td>${esc(r.by)}</td><td><span class="pill">${esc(r.src)}</span></td>${IS(...REVIEW,'dir-life')?`<td><button class="ghost" data-delref="${r.id}">Remove</button></td>`:''}</tr>`).join('')||'<tr><td colspan="7">No referrals.</td></tr>'}</tbody></table>`},
+refs(){
+ const types=S.tools?.refTypes||REFTYPES.filter(t=>t.lv==='teacher').map(t=>t.id),admin=!!S.tools?.refadmin,canDel=IS(...REVIEW,'dir-life');
+ const cur=types.includes(S.refAct)?S.refAct:types[0],ct=refT(cur);
+ const open=S.refs.filter(r=>r.a==='Office Referral'&&r.st==='Open');
+ const f=S.refF||'all',list=S.refs.filter(r=>f==='all'||(f==='open'?r.a==='Office Referral'&&r.st==='Open':refT(r.a).lv===f));
+ const outcomes=types.filter(t=>!refT(t).office);
+ const group=lv=>{const ts=REFTYPES.filter(t=>t.lv===lv&&types.includes(t.id));return ts.length?`<optgroup label="${lv==='teacher'?'Teacher referrals':'Administrative referrals'}">${ts.map(t=>`<option value="${esc(t.id)}" ${t.id===cur?'selected':''}>${esc(t.n)}</option>`).join('')}</optgroup>`:''};
+ return `<h2>Referrals</h2>
+ <form id="refform" class="card" style="display:grid;gap:12px">
+  <div class="row" style="align-items:end"><label style="flex:1 1 180px">Student<select id="r-stu">${STU.map(s=>`<option>${esc(s)}</option>`).join('')}</select></label>
+  <label style="flex:1 1 220px">Referral type<select id="r-act" data-refact>${group('teacher')}${group('admin')}</select></label></div>
+  <p class="demo" style="margin:0" id="r-desc">${esc(ct.d)}${ct.lv==='admin'?' <b>Administrative referral.</b>':''}</p>
+  <label>Reason<input id="r-why" required maxlength="300" placeholder="What happened"></label>
+  <div><button type="submit">${ct.office?'Send to Administration':'File Referral'}</button></div></form>
+ ${admin?'':'<p class="demo">Teachers file teacher referrals. For anything more serious, send an Office Referral and administration will decide the outcome.</p>'}
+ ${admin&&open.length?`<section class="card" style="margin-top:16px;border-color:var(--warn)" aria-labelledby="ofh"><h3 id="ofh" style="margin-top:0">Open Office Referrals (${open.length})</h3>
+  ${open.map(r=>`<form class="resform" data-res="${r.id}" style="border-top:1px solid var(--hair);padding-top:12px;margin-top:12px;display:grid;gap:10px">
+   <div><b>${esc(r.stu)}</b> · ${esc(r.d)} · from ${esc(r.by||'a teacher')} <span class="pill">${esc(r.src)}</span><div>${esc(r.r)}</div></div>
+   <div class="row" style="align-items:end"><label style="flex:1 1 220px">Outcome<select name="outcome"><option>No further action</option>${['teacher','admin'].map(lv=>{const ts=outcomes.filter(t=>refT(t).lv===lv);return ts.length?`<optgroup label="${lv==='teacher'?'Teacher referrals':'Administrative referrals'}">${ts.map(t=>`<option value="${esc(t)}">${esc(refName(t))}</option>`).join('')}</optgroup>`:''}).join('')}</select></label>
+   <label style="flex:2 1 260px">Note (optional)<input name="note" maxlength="300" placeholder="What administration decided and why"></label><button type="submit">Resolve</button></div></form>`).join('')}</section>`:''}
+ <div class="seg2 wrapseg" style="margin:18px 0 10px" role="group" aria-label="Show referrals">${[['all','All'],['teacher','Teacher'],['admin','Administrative'],['open','Open Office Referrals']].map(([k,n])=>`<button type="button" class="${f===k?'on':'ghost'}" aria-pressed="${f===k}" data-reff="${k}">${n}${k==='open'?` (${open.length})`:''}</button>`).join('')}</div>
+ <div class="tscroll"><table><thead><tr><th>Date</th><th>Student</th><th>Referral</th><th>Reason</th><th>By</th><th>Source</th>${canDel?'<th><span class="sr-only">Remove</span></th>':''}</tr></thead><tbody>
+ ${list.map(r=>`<tr><td style="white-space:nowrap">${esc(r.d)}</td><td>${esc(r.stu)}</td><td>${refTag(r.a)}${r.a==='Office Referral'?(r.st==='Open'?' <span class="pill" style="color:var(--warn)">Open</span>':r.st==='Resolved'?`<div class="demo" style="margin-top:4px">Resolved by ${esc(r.rby||'')}: ${esc(r.out==='No further action'?'no further action':refName(r.out))}${r.res?` · ${esc(r.res)}`:''}</div>`:''):''}</td><td>${esc(r.r)}</td><td>${esc(r.by)}</td><td><span class="pill">${esc(r.src)}</span></td>${canDel?`<td><button class="ghost" data-delref="${r.id}" aria-label="Remove referral for ${esc(r.stu)}">Remove</button></td>`:''}</tr>`).join('')||`<tr><td colspan="7">No referrals${f==='all'?'':' match this filter'}.</td></tr>`}</tbody></table></div>`},
 
 apps(){const f=S.af||'Pending',list=S.apps.filter(a=>f==='All'||a.st===f);
  const sc=(l,v)=>`<div class="score"><span>${l}</span><div class="meter"><i style="width:${(+v||0)*10}%"></i></div><b>${esc(v)}/10</b></div>`;
@@ -1841,10 +1876,10 @@ reports(){
  const r=S.rp??={type:'grades',scope:'one',stu:STU[0],ref:null,note:'',len:'',to:'student',custom:''};
  if(!STU.includes(r.stu))r.stu=STU[0];
  if(!STU.length&&!RWIDE.includes(r.type))r.type='operations';
- const notice=['Warning','Detention','Suspension'].includes(r.type),scoped=['grades','discipline','attendance','standing'].includes(r.type),wide=RWIDE.includes(r.type);
+ const notice=r.type==='notice',scoped=['grades','discipline','attendance','standing'].includes(r.type),wide=RWIDE.includes(r.type);
  if(r.type==='standing'&&r.scope==='one')r.scope='all';
  const one=!wide&&(!scoped||r.scope==='one');
- const refs=notice?S.refs.filter(x=>x.stu===r.stu&&x.a===r.type):[];
+ const refs=notice?S.refs.filter(x=>x.stu===r.stu):[];
  if(notice&&!refs.some(x=>x.id===r.ref))r.ref=refs[0]?.id??null;
  const text=buildReport(),n=text?text.length:0;
  const recips=[...(one?[[`student`,`${r.stu} (student) · @${discOf(r.stu)}`]]:[]),...S.staff.map((p,i)=>[`staff:${i}`,`${p.n} · @${p.disc} · ${RANKS[p.rank].n}`])];
@@ -1855,8 +1890,8 @@ reports(){
   <label>Report<select data-rp="type">${RGROUPS.map(([g,ks])=>`<optgroup label="${g}">${ks.map(k=>`<option value="${k}" ${r.type===k?'selected':''} ${!STU.length&&!RWIDE.includes(k)?'disabled':''}>${RTYPES.find(x=>x[0]===k)[1]}${!STU.length&&!RWIDE.includes(k)?' (no students yet)':''}</option>`).join('')}</optgroup>`).join('')}</select></label>
   ${scoped?`<label>Who<select data-rp="scope">${[...(r.type==='standing'?[]:[['one','One student']]),['6','6th grade'],['7','7th grade'],['all','Whole school']].map(([k,n])=>`<option value="${k}" ${r.scope===k?'selected':''}>${n}</option>`).join('')}</select></label>`:''}
   ${one?`<label>Student<select data-rp="stu">${STU.map(x=>`<option ${x===r.stu?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`:''}
-  ${notice?(refs.length?`<label>${r.type} on file<select data-rp="ref">${refs.map(x=>`<option value="${x.id}" ${x.id===r.ref?'selected':''}>${esc(x.d)} · ${esc(x.r.slice(0,50))}</option>`).join('')}</select></label>`:`<div class="lock" style="margin:0">No ${r.type.toLowerCase()} is on file for ${esc(r.stu)}. File one under Referrals first.</div>`):''}
-  ${r.type==='Detention'||r.type==='Suspension'?`<label>Length (optional)<input data-rp="len" value="${esc(r.len)}" placeholder="${r.type==='Detention'?'e.g. 10 minutes':'e.g. 3 sessions'}"></label>`:''}
+  ${notice?(refs.length?`<label>Referral on file<select data-rp="ref">${refs.map(x=>`<option value="${x.id}" ${x.id===r.ref?'selected':''}>${esc(x.d)} · ${esc(refName(x.a))} · ${esc(x.r.slice(0,40))}</option>`).join('')}</select></label>`:`<div class="lock" style="margin:0">No referrals are on file for ${esc(r.stu)}.</div>`):''}
+  ${notice&&refT(S.refs.find(x=>x.id===r.ref)?.a).len?`<label>Length (optional)<input data-rp="len" value="${esc(r.len)}" placeholder="${esc(refT(S.refs.find(x=>x.id===r.ref)?.a).len)}"></label>`:''}
   <label>Note from administration (optional)<textarea data-rp="note" rows="3" maxlength="400">${esc(r.note)}</textarea></label>
   <hr>
   <label>Send to<select data-rp="to">${recips.map(([k,n])=>`<option value="${k}" ${r.to===k?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
@@ -1979,7 +2014,7 @@ function popSchool(d){
  (d.grades||[]).forEach(g=>{const s=nm(g.student_id);if(s)S.grades[s][`${g.course} · P${g.period}`]=g.grade});
  const day=d.attendanceDay||[];day.forEach(r=>{const s=nm(r.student_id);if(s)S.att[`${s}|${r.course} · P${r.period}`]=r.status});
  S.attAll=(d.attendance||[]).map(r=>({...r,stu:nm(r.student_id)}));
- S.refs=(d.referrals||[]).map(r=>({id:r.id,at:r.created_at,stu:nm(r.student_id),by:r.created_by,r:r.reason,a:r.action,d:fmtTS(r.created_at),src:r.source})).filter(r=>r.stu);
+ S.refs=(d.referrals||[]).map(r=>({id:r.id,at:r.created_at,stu:nm(r.student_id),by:r.created_by,r:r.reason,a:r.action,d:fmtTS(r.created_at),src:r.source,st:r.status||null,out:r.outcome||null,res:r.resolution||null,rby:r.resolved_by||null,rd:r.resolved_at?fmtTS(r.resolved_at):null})).filter(r=>r.stu);
  S.rv=(d.reviews||[]).map(r=>({id:r.id,kind:r.kind,stu:nm(r.student_id),text:r.text,p:(r.period||1)-1,from:r.from_course,to:r.to_course,why:r.reason,by:r.created_by,d:fmtTS(r.created_at),st:r.status,rev:r.reviewer,rc:r.comment,dd:fmtTS(r.decided_at)})).filter(r=>r.stu);
  S.mtg=(d.meetings||[]).map(m=>({id:m.id,stu:nm(m.student_id),topic:m.topic,detail:m.detail,pref:m.preferred_time,mode:m.place,adv:m.advisor_pref,src:m.source,st:m.status,when:m.meet_at,where:m.meet_place,by:m.handled_by,reply:m.reply,d:fmtTS(m.created_at)})).filter(m=>m.stu);
  S.health=(d.health||[]).map(h=>({id:h.id,at:h.created_at,stu:nm(h.student_id),c:h.concern,a:h.action,by:h.created_by,d:fmtTS(h.created_at)})).filter(h=>h.stu);
@@ -2408,6 +2443,7 @@ function dashCards(){
  if(may('gradebook')&&typeof SECTIONS==='function'){const cs=myCourseList?.()||[],today=todayIso();
   const toScore=(S.asg||[]).filter(a=>cs.includes(a.course)&&a.due&&a.due<today&&courseRoster(a.course).some(s=>{const sc=ascore(a.id,s);return!counted(sc)&&sc?.status!=='Excused'})).length;
   add('learn','clipboard','Assignments to score',toScore,'Grade them in Laine Learn');add('learn','book','My classes',cs.length,'Courses you teach',false)}
+ if(S.tools?.refadmin)add('refs','flag','Open office referrals',(S.refs||[]).filter(r=>r.a==='Office Referral'&&r.st==='Open').length,'Waiting for an administrator');
  if(may('refs'))add('refs','flag','Referrals this week',(S.refs||[]).filter(r=>r.at&&Date.now()-Date.parse(r.at)<7*864e5).length,'Last 7 days',false);
  if(may('health')&&(S.health||[]).length)add('health','heart','Nurse visits',(S.health||[]).filter(h=>h.at&&Date.now()-Date.parse(h.at)<7*864e5).length,'Last 7 days',false);
  if(may('banking'))add('reports','coins','Paid in 30 days',(S.payments||[]).filter(p=>p.status!=='Voided'&&Date.now()-Date.parse(p.created_at)<30*864e5).reduce((a,p)=>a+p.amount,0),'Robux recorded',false);
@@ -2573,6 +2609,10 @@ const BEHIND_MENU='#app,footer,.skip';
 function setMenu(open,focusBtn){const mb=$('.menu-btn');$('#hdr').classList.toggle('open',open);document.body.classList.toggle('noscroll',open);
  if(mb){mb.setAttribute('aria-expanded',open?'true':'false');mb.textContent=open?'Close':'Menu'}inertBehind(BEHIND_MENU,open);
  if(open)$('#mnav a,#mnav summary,#mnav button')?.focus();else if(focusBtn)mb?.focus()}
+document.addEventListener('submit',async e=>{const f=e.target.closest('.resform');if(!f)return;e.preventDefault();e.stopImmediatePropagation();const b=f.querySelector('button[type=submit]');b.disabled=true;
+ try{const r=await api('/api/school?a=ref.resolve',{id:+f.dataset.res,outcome:f.elements.outcome.value,note:f.elements.note.value.trim()});await loadSchool();rerender();toast(r.message||'Resolved');$('#ofh, .content h2')?.focus?.()}catch(x){toast(x.message);b.disabled=false}},true);
+document.addEventListener('change',e=>{if(e.target.matches('[data-refact]')){S.refAct=e.target.value;const t=refT(S.refAct),d=$('#r-desc'),btn=$('#refform button[type=submit]');if(d)d.innerHTML=esc(t.d)+(t.lv==='admin'?' <b>Administrative referral.</b>':'');if(btn)btn.textContent=t.office?'Send to Administration':'File Referral'}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-reff]');if(!b)return;S.refF=b.dataset.reff;rerender();$(`[data-reff="${b.dataset.reff}"]`)?.focus()});
 document.addEventListener('change',e=>{if(e.target.matches('[data-certwho]')){S.certFor=e.target.value||null;rerender();setTimeout(()=>$('#cert-who')?.focus(),0)}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="rsync"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();b.disabled=true;b.textContent='Checking…';
  try{const r=await api('/api/staff?a=roles.sync',{});await reload();render();toast(r.message||'Done')}catch(x){toast(x.message);b.disabled=false;b.textContent='Re-check All Ranks Now'}},true);
@@ -2854,7 +2894,7 @@ document.addEventListener('submit',async e=>{
  const ids={refform:1,noteform:1,schedform:1,mform:1,hform:1,termform:1,coursesform:1};
  if(!ids[f.id]&&!f.dataset.msched&&!f.dataset.mdone)return;
  e.preventDefault();e.stopImmediatePropagation();
- if(f.id==='refform')await act('/api/school?a=ref.add',{student_id:S.sid[v('r-stu')],reason:v('r-why'),action:v('r-act')},'Referral filed');
+ if(f.id==='refform'){S.refAct=v('r-act');await act('/api/school?a=ref.add',{student_id:S.sid[v('r-stu')],reason:v('r-why'),action:v('r-act')},refT(v('r-act')).office?'Office Referral sent to administration':'Referral filed')}
  else if(f.id==='noteform')await act('/api/school?a=rv.add',{kind:'note',student_id:S.sid[curStu()],text:v('nt')},IS('principal','owner')?'Note added':'Sent to the Executive Director for review');
  else if(f.id==='schedform'){const chg=S.chg;S.chg=null;if(!await act('/api/school?a=rv.add',{kind:'schedule',student_id:S.sid[curStu()],period:+v('s-p')+1,to_course:v('s-to').replace(' (Honors)',''),reason:v('s-why')},IS('principal','owner')?'Schedule updated':'Sent to the Executive Director for review'))S.chg=chg}
  else if(f.id==='mform')await act('/api/school?a=mtg.request',{topic:v('m-topic'),detail:v('m-detail'),preferred_time:v('m-pref'),place:v('m-mode'),advisor:v('m-adv')},'Meeting requested');

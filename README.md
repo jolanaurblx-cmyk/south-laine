@@ -162,6 +162,15 @@ On the **Roblox Group Ranks** page (Owner only), click **Load Sample Caseload**.
 - **Grades everywhere:** scores feed the same course grades shown in the SIS Portal, reports and Roblox.
 - **Old assignments:** assignments made before Laine Learn show under "Assignments from the SIS gradebook" until a teacher adds them to Content.
 
+### 10a. Referral types
+In Supabase, open **SQL Editor → New query**, paste all of `supabase/referrals.sql`, and click **Run**. This adds the new referral types and Office Referral tracking.
+
+- **Teacher referrals** (anyone whose position can file referrals): Verbal Warning, Student Conference, Guardian Contact, Seat Change, Loss of Privilege, Detention and Office Referral.
+- **Administrative referrals** (Executive Director, Associate Director, Directors and the Coordinator of Student Support): Administrative Warning, Restorative Conference, Behavior Contract, Removal from Activities and In-School Suspension. **Out-of-School Suspension** is Executive Director only.
+- **Office Referrals** send the student to administration. They stay **Open** on the Referrals page, and show as a card on the administrator's Overview, until an administrator picks the outcome. The outcome is filed as its own referral.
+- **Reports:** the Discipline Report counts teacher and administrative referrals. **Referral Notice** sends the student a notice for any referral on file.
+- **In Roblox,** the staff panel lists only the types that staff member can file. Re-paste both Roblox scripts from GitHub to get the new list.
+
 ### 10b. Banking
 In Supabase, open **SQL Editor → New query**, paste all of `supabase/banking.sql`, and click **Run**. Banking is under **Reports → Banking**.
 
