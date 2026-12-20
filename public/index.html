@@ -648,7 +648,7 @@ header.hdr2{position:sticky;top:0!important;z-index:50;background:transparent;bo
 .hdr2 .mpanel{display:none}
 #hdr.scrolled .bar{box-shadow:0 10px 30px -22px rgb(19 35 63/.45)}
 #hdr.scrolled .hbar{padding-block:0}
-@media(max-width:1080px){.hdr2 .mainnav{display:none}.hdr2 .menu-btn{display:inline-flex}.hdr2 .hbar{justify-content:space-between}}
+@media(max-width:1279px){.hdr2 .mainnav{display:none}.hdr2 .menu-btn{display:inline-flex}.hdr2 .hbar{justify-content:space-between}}
 @media(max-width:520px){.hdr2 .hlink,.hdr2 .hbtn{display:none}}
 .hdr2.open .mpanel{display:block;position:fixed;inset:68px 0 0 0;background:#fff;overflow:auto;padding:12px 0 40px;border-top:1px solid var(--hair)}
 .mpanel details{border-bottom:1px solid var(--hair)}
@@ -728,7 +728,7 @@ body.noscroll{overflow:hidden}
 .side{padding:3px 2px 0}
 .mpanel details{border:0;border-bottom:1px solid var(--hair);border-radius:0;background:transparent;padding:0;margin:0;box-shadow:none}
 .mpanel details[open]{padding-bottom:10px}
-@media(max-width:1080px){header.hdr2.open .mainnav,header.hdr2 .mainnav{display:none!important}header.hdr2{display:block}}
+@media(max-width:1279px){header.hdr2.open .mainnav,header.hdr2 .mainnav{display:none!important}header.hdr2{display:block}}
 @media(max-width:860px){.shell{grid-template-columns:1fr;gap:20px}.pband{padding:20px 0 64px}.content>h2:first-child,.dash-h h2{font-size:1.9rem}.dgrid{grid-template-columns:1fr 1fr;gap:4px 24px}.dcard b{font-size:32px}}
 @media(max-width:420px){.dgrid{grid-template-columns:1fr}}
 </style>
@@ -875,6 +875,11 @@ input[type=checkbox],input[type=radio]{flex:none;width:20px;height:20px;min-widt
 .certpick{border:1px solid var(--hair);border-radius:12px;padding:12px 14px;margin:14px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 16px}
 .certpick legend{font-weight:700;padding:0 6px}
 .certpick label{display:flex;gap:10px;align-items:center;font-weight:500;min-height:32px}
+/* Header: one line, everything centered on the same line */
+header.hdr2 .mainnav{align-items:center;align-self:center}
+header.hdr2 .mainnav .dd{display:flex;align-items:center}
+header.hdr2 .mainnav a,header.hdr2 .mainnav button,header.hdr2 .hacts a{white-space:nowrap}
+header.hdr2 .hacts{flex:none}
 </style>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
