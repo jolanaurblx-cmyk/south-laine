@@ -1,6 +1,7 @@
 // GET /api/public — everything the public pages need, plus the signed-in user.
 
 import { groupMapNow } from '../lib/roblox.js';
+import { CERTS } from '../lib/certs.js';
 import { json, handler, query } from '../lib/http.js';
 import { list, setting } from '../lib/db.js';
 import { currentUser } from '../lib/session.js';
@@ -20,7 +21,7 @@ export default handler(async (req, res) => {
   }
   const me = await currentUser(req);
   const staffViewer = me && isStaffRank(me.rank);
-  const [news, events, users, open, c, e, term, enrollOpen, pool, groupMap] = await Promise.all([
+  const [news, events, users, open, c, e, term, enrollOpen, pool, groupMap, certs] = await Promise.all([
     list('announcements', { order: 'created_at.desc', limit: 30 }),
     list('events', { order: 'start_date.asc' }),
     list('users'),
@@ -30,6 +31,7 @@ export default handler(async (req, res) => {
     setting('enroll_open', true),
     list('enroll_apps', { where: { status: 'Lottery pool' } }),
     groupMapNow(),
+    setting('staff_certs', {}),
   ]);
   json(res, 200, {
     user: publicUser(me),
@@ -38,7 +40,7 @@ export default handler(async (req, res) => {
     // Owners appear in the directory under their Roblox group role (e.g. Executive Director), if it has a position.
     staff: users.filter(u => POSITIONS[u.rank] || u.rank === 'owner').map(u => ({
       id: u.id, name: u.display_name || u.global_name || u.username, disc: u.username,
-      rank: u.rank === 'owner' ? (POSITIONS[groupMap[u.group_rank]] ? groupMap[u.group_rank] : 'owner') : u.rank, owner: u.rank === 'owner' || undefined, bio: u.bio || '', rid: u.roblox_id || '',
+      rank: u.rank === 'owner' ? (POSITIONS[groupMap[u.group_rank]] ? groupMap[u.group_rank] : 'owner') : u.rank, owner: u.rank === 'owner' || undefined, certs: (certs[u.id] || []).filter(c => CERTS[c]), bio: u.bio || '', rid: u.roblox_id || '',
       ...(staffViewer ? { dc: !String(u.id).startsWith('rbx:'), seen: !!u.last_login } : {}),
     })),
     open, caps: c, enrolled: e, term, enrollOpen, robloxLogin: !!process.env.ROBLOX_CLIENT_ID,

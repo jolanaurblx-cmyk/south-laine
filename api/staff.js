@@ -8,6 +8,7 @@ import { may, isStaffRank, hasFullAccess, POSITIONS, RANKS } from '../lib/ranks.
 import { caps, enrolledCounts, seatsOpen, raiseAlert, renumberWaitlist, enrollFromApp, shuffle } from '../lib/enroll.js';
 import { groupRoles, groupId, groupRankOf, effectiveRank, ownerIds, robloxUserLookup, recomputeAll, groupMapNow, syncGroupRanks } from '../lib/roblox.js';
 import { sendDM } from '../lib/discord.js';
+import { CERTS } from '../lib/certs.js';
 import { loadSample, removeSample, sampleCount } from '../lib/sample.js';
 import { notifyApplicant, notifyMany, announceEnrollment, siteOf } from '../lib/notify.js';
 
@@ -98,6 +99,24 @@ export default handler(async (req, res) => {
       await remove('events', { id: b.id });
       await audit(who, `removed "${ev?.title || b.id}" from the calendar`);
       return done();
+    }
+
+    /* ---- Staff certifications (shown in the Staff Directory) ---- */
+    case 'certs.set': {
+      need(me, 'staff');
+      const id = str(b.id, { min: 1, max: 40, field: 'Staff member' });
+      const u = await get('users', { id });
+      if (!u || !isStaffRank(u.rank)) throw new HttpError(404, 'That staff member was not found.');
+      const picked = [...new Set((Array.isArray(b.certs) ? b.certs : []).map(String))];
+      for (const c of picked) if (!CERTS[c]) throw new HttpError(400, 'One of those certifications is not on the list.');
+      const all = await setting('staff_certs', {});
+      const before = all[id] || [];
+      if (picked.length) all[id] = Object.keys(CERTS).filter(c => picked.includes(c)); else delete all[id];
+      await setSetting('staff_certs', all);
+      const name = u.display_name || u.global_name || u.username;
+      const added = picked.filter(c => !before.includes(c)).map(c => CERTS[c]), removed = before.filter(c => !picked.includes(c)).map(c => CERTS[c] || c);
+      await audit(who, `updated ${name}'s certifications${added.length ? ` (added: ${added.join(', ')})` : ''}${removed.length ? ` (removed: ${removed.join(', ')})` : ''}`);
+      return done({ message: `Saved ${name}'s certifications.` });
     }
 
     /* ---- Faculty added by the Executive Director ---- */

@@ -859,6 +859,22 @@ footer .btn{background:var(--navy);color:#fff}
  .secbtn{min-height:48px}
 }
 input[type=checkbox],input[type=radio]{flex:none;width:20px;height:20px;min-width:20px}
+/* Staff Directory: centered sections and profile cards */
+.dirsec{text-align:center}
+.dirsec>p{max-width:62ch;margin-inline:auto}
+.dirsec h2::after{margin-inline:auto}
+.sgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:18px}
+.sgrid>.scard{flex:0 1 220px;max-width:250px}
+@media(max-width:560px){.sgrid>.scard{flex:1 1 100%;max-width:340px}}
+.band:has(.dirwrap){padding-top:28px}
+.dirwrap .dirsec{margin-bottom:56px}
+.dirwrap .dirsec h2{margin-top:0}
+.certh{font-size:16px;margin:18px 0 8px}
+.certs{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.certs li{font-size:12px;font-weight:600;line-height:1.3;color:#24324f;background:#eef1f6;border:1px solid #dde2ec;border-radius:999px;padding:3px 10px}
+.certpick{border:1px solid var(--hair);border-radius:12px;padding:12px 14px;margin:14px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 16px}
+.certpick legend{font-weight:700;padding:0 6px}
+.certpick label{display:flex;gap:10px;align-items:center;font-weight:500;min-height:32px}
 </style>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
@@ -924,14 +940,25 @@ function hydrateHS(){
  ids.forEach(i=>HS[i]=undefined);
  fetch(HS_API(ids)).then(r=>r.json()).then(j=>(j.data||[]).forEach(x=>{if(x.state==='Completed')HS[String(x.targetId)]=x.imageUrl})).catch(()=>{}).finally(()=>{ids.forEach(i=>{HS[i]??=null});paintHS()});
 }
-const TEAMD={dir:'The leadership team that guides South Laine Middle School, supports every staff member, and keeps each session running.',coord:'Coordinators who handle enrollment, campus activities and student support.',acad:'Instructors and advisors who teach classes and guide every student\'s academic plan.',sup:'The front office and campus nurse, keeping the school running day to day.'};
+// Staff Directory sections (public page)
+// Owner accounts without a staff role in the Roblox group (shown as "Owner / Developer") are kept out of the public directory.
+const isExec=p=>['principal','assoc-director'].includes(p.rank);
+const DIR_SECTIONS=[
+ ['Executive Leadership','The Executive Directors and Associate Director lead South Laine Middle School and set its direction.',isExec],
+ ['Directional Team','The directors who guide campus operations, institutional affairs and campus life, and support every staff member.',p=>RANKS[p.rank]?.t==='dir'&&!isExec(p)],
+ ['Coordination Team','Coordinators who handle enrollment, campus activities and student support.',p=>RANKS[p.rank]?.t==='coord'],
+ ['Academic Team','Instructors, advisors and instructional aides who teach classes and guide every student\'s academic plan.',p=>RANKS[p.rank]?.t==='acad'],
+ ['Institution Support Team','The front office, keeping the school running day to day.',p=>RANKS[p.rank]?.t==='sup'&&p.rank!=='nurse']];
+const TEAMD={dir:'The leadership team that guides South Laine Middle School, supports every staff member, and keeps each session running.',coord:'Coordinators who handle enrollment, campus activities and student support.',acad:'Instructors and advisors who teach classes and guide every student\'s academic plan.',sup:'The front office, keeping the school running day to day.'};
+const CERTS={srp:'Standard Response Protocol Certification',sped:'Special Education Certified',needs:'Needs Certification',alted:'Alternative Education Response Certified',bic:'Behavior Intervention Certified',counsel:'Counseling Certification',firstaid:'First Aid Certification',teach:'Teaching Certification',sert:'School Emergency Response Team',crt:'Crisis Response Team',engage:'Engagement Team'};
+const certBadges=p=>p.certs&&p.certs.length?`<ul class="certs" aria-label="Certifications">${p.certs.filter(c=>CERTS[c]).map(c=>`<li>${esc(CERTS[c])}</li>`).join('')}</ul>`:'';
 const BIOMAX=500;
-const scard=p=>{const i=S.staff.indexOf(p);return `<article class="scard"><div class="top"></div>${hs(p,104)}<h3>${esc(p.n)}</h3><div class="h">@${esc(p.disc)}</div><div class="pos">${esc(RANKS[p.rank].n)}</div>${p.bio?`<p class="bio">${esc(p.bio)}</p><button class="ghost" data-bio="${i}">Read Bio</button>`:''}</article>`};
+const scard=p=>{const i=S.staff.indexOf(p);return `<article class="scard"><div class="top"></div>${hs(p,104)}<h3>${esc(p.n)}</h3><div class="h">@${esc(p.disc)}</div><div class="pos">${esc(RANKS[p.rank].n)}</div>${p.bio?`<p class="bio">${esc(p.bio)}</p>`:''}${p.bio||p.certs?.length?`<button class="ghost" data-bio="${i}" aria-label="Read ${esc(p.n)}'s bio${p.certs?.length?' and certifications':''}">Read Bio</button>`:''}</article>`};
 const sgrid=list=>list.length?`<div class="sgrid">${list.map(scard).join('')}</div>`:(S.loaded?'<p class="demo">No one here yet. Staff appear after they sign in to the SIS Portal.</p>':'<p class="demo">Loading staff…</p>');
 function bioModal(){const p=S.staff[S.bioOpen];if(!p)return'';
  return `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(p.n)}"><div class="mcard" style="text-align:center"><div style="text-align:right"><button class="ghost sq" data-bioclose="1" aria-label="Close">×</button></div>
- ${hs(p,112)}<h2 style="margin:12px 0 2px">${esc(p.n)}</h2><div class="demo">@${esc(p.disc)}</div><p style="margin:6px 0 0"><b>${esc(RANKS[p.rank].n)}</b><br><span class="demo">${TEAMS[RANKS[p.rank].t]||''}</span></p>
- <p style="text-align:left;white-space:pre-line;margin-top:16px">${esc(p.bio||'')}</p>${p.rid?`<a href="https://www.roblox.com/users/${encodeURIComponent(p.rid)}/profile">View Roblox profile</a>`:''}</div></div>`}
+ ${hs(p,112)}<h2 style="margin:12px 0 2px">${esc(p.n)}</h2><div class="demo">@${esc(p.disc)}</div><p style="margin:6px 0 0"><b>${esc(RANKS[p.rank].n)}</b><br><span class="demo">${(DIR_SECTIONS.find(s=>s[2](p))||[TEAMS[RANKS[p.rank].t]||''])[0]}</span></p>
+ ${p.bio?`<p style="text-align:left;white-space:pre-line;margin-top:16px">${esc(p.bio)}</p>`:''}${p.certs?.length?`<h3 class="certh">Certifications</h3>${certBadges(p)}`:''}${p.rid?`<a href="https://www.roblox.com/users/${encodeURIComponent(p.rid)}/profile">View Roblox profile</a>`:''}</div></div>`}
 const SEED_BIOS={'Principal Ortega':'I have led Roblox school communities since 2023 and helped found Laine ISD. My door (and my Discord DMs) are always open to students and staff.\n\nOutside of school I build obbies and coach our dodgeball intramurals.','Mr. Hale':'I teach Pre-Algebra, Science and the Concepts of Studio Building honors elective. Ask me about building your first map in Roblox Studio.','Ms. Patel':'Academic advisor for 6th and 7th grade. I help students pick electives, plan schedules and get back on track when a grade slips. Request a meeting in the SIS Portal any time.','Nurse Adams':'Campus nurse. If you get hurt during a roleplay session, come to the nurse\'s office in the main hall.','Mr. Price':'I plan assemblies, clubs and homecoming week. Have an event idea? Send it my way.'};
 /* ---- Enrollment ---- */
 const DAYS=['Monday','Tuesday','Wednesday','Thursday'];
@@ -1477,7 +1504,7 @@ advising:()=>`<p class="lead">Academic advisors help you choose classes, check y
 news:()=>S.news.length?S.news.map(n=>`<article class="news-item"><time>${esc(n.d)}</time><h3>${esc(n.t)}</h3><p>${esc(n.b)}</p></article>`).join(''):(S.loaded?'<p>No news has been posted yet. Check back soon for school announcements, recognition and awards.</p>':'<p>Loading…</p>'),
 board:()=>`<p>The Directional Team leads South Laine and hears appeals on discipline decisions.</p>`+sgrid(S.staff.filter(p=>RANKS[p.rank]?.t==='dir').sort((a,b)=>RANKS[b.rank].lvl-RANKS[a.rank].lvl)),
 clubs:()=>cards([['Student Council','Students elected to represent their classmates, plan school events and share student ideas with administration.'],['Student Leaders','Students who model commitment, leadership and education and help new classmates feel welcome.'],['Languages Club','Practice and celebrate world languages and cultures.'],["Men's Basketball",'The Mustangs men\'s basketball team.'],["Women's Basketball",'The Mustangs women\'s basketball team.'],['Soccer','The Mustangs soccer team.'],['Cheerleading','Cheer on the Mustangs at games and school events.'],['Dance','Rehearse and perform routines at assemblies and school events.'],['Theater Club','Rehearse and perform roleplay productions for the school.']]),
-directory:()=>Object.entries(TEAMS).map(([t,tn])=>`<section class="team-h"><h2>${tn}</h2><p>${TEAMD[t]}</p>${sgrid(S.staff.filter(p=>RANKS[p.rank].t===t||(t==='dir'&&RANKS[p.rank].t==='owner')).sort((a,b)=>RANKS[b.rank].lvl-RANKS[a.rank].lvl))}</section>`).join('')+`<p class="demo">Staff add their photo (Roblox user ID) and bio in the SIS Portal.</p>`,
+directory:()=>'<div class="dirwrap">'+DIR_SECTIONS.map(([tn,d,f])=>`<section class="team-h dirsec"><h2>${tn}</h2><p>${d}</p>${sgrid(S.staff.filter(f).sort((a,b)=>RANKS[b.rank].lvl-RANKS[a.rank].lvl||a.n.localeCompare(b.n)))}</section>`).join('')+`<p class="demo" style="text-align:center">Staff add their photo (Roblox user ID) and bio in the SIS Portal.</p></div>`,
 teachers:()=>`<section class="team-h"><h2>Instructors</h2><p>The teachers leading classes at South Laine this term.</p>${sgrid(S.staff.filter(p=>p.rank==='instructor'))}</section>`,
 bulletin:()=>`<p class="lead">${today()}</p>`+S.news.slice(0,3).map(n=>`<div class="news-item"><h3>${esc(n.t)}</h3><p>${esc(n.b)}</p></div>`).join(''),
 block:()=>`<p class="lead">Monday through Thursday, 4:00 to 5:40 PM Central.</p>`+tbl(['Block','Time (Central)','What'],[['Homeroom','4:00–4:05 PM','Check in at the front office'],['Period 1','4:05–4:17 PM','Class'],['Period 2','4:19–4:31 PM','Class'],['Period 3','4:33–4:45 PM','Class'],['Lunch','4:45–4:55 PM','Cafeteria'],['Period 4','4:55–5:07 PM','Class'],['Period 5','5:09–5:21 PM','Class'],['Period 6','5:23–5:35 PM','Class'],['Dismissal','5:35–5:40 PM','Announcements, then clubs and athletics']])+`<p class="demo">Period lengths are a suggested split of the 4:00–5:40 PM day.</p>`,
@@ -1914,8 +1941,12 @@ staff(){
   <div class="row" style="align-items:flex-end"><label style="flex:2 1 220px">Roblox username<input id="fac-user" required maxlength="40" autocomplete="off" placeholder="e.g. JordynOlanau"></label>
   <label style="flex:2 1 240px">Position<select id="fac-pos">${TEAM_ORDER.map(t=>{const ps=posList.filter(p=>RANKS[p.id].t===t);return ps.length?`<optgroup label="${TEAMS[t]}">${ps.map(p=>`<option value="${p.id}" ${p.id==='instructor'?'selected':''}>${esc(p.n)}</option>`).join('')}</optgroup>`:''}).join('')}</select></label>
   <button type="submit" style="flex:0 0 auto">Add to Faculty</button></div></form>`:''}
+ ${may('staff')&&S.staff.length?(()=>{const sel=S.staff.find(p=>p.id===S.certFor)||null;return `<form id="certform" class="card" style="max-width:820px;margin-top:18px"><h3 style="margin-top:0">Certifications</h3>
+  <p class="demo">Choose a staff member, check their certifications and teams, then save. They show when someone opens the staff member's bio in the Staff Directory.</p>
+  <label>Staff member<select id="cert-who" data-certwho="1"><option value="">Choose a staff member</option>${[...S.staff].sort((a,b)=>a.n.localeCompare(b.n)).map(p=>`<option value="${esc(p.id)}" ${sel&&sel.id===p.id?'selected':''}>${esc(p.n)} (${esc(RANKS[p.rank].n)})</option>`).join('')}</select></label>
+  ${sel?`<fieldset class="certpick"><legend>Certifications for ${esc(sel.n)}</legend>${Object.entries(CERTS).map(([k,n])=>`<label><input type="checkbox" name="cert" value="${k}" ${sel.certs.includes(k)?'checked':''}> ${esc(n)}</label>`).join('')}</fieldset><button type="submit">Save Certifications</button>`:''}</form>`})():''}
  ${fac.length?`<h3 style="margin-top:22px">Added Faculty</h3><table class="stack"><thead><tr><th>Roblox</th><th>Position</th><th>Added by</th><th>Signed in</th>${canAdd?'<th><span class="sr-only">Remove</span></th>':''}</tr></thead><tbody>${fac.map(([rid,f])=>{const on=S.staff.find(p=>String(p.rid)===rid);return `<tr><td><a href="https://www.roblox.com/users/${encodeURIComponent(rid)}/profile">${esc(f.name)}</a></td><td>${tagR(f.position)}</td><td>${esc(f.added_by)} · ${esc(String(f.at).slice(0,10))}</td><td>${on&&on.seen?'Yes':'Not yet'}</td>${canAdd?`<td>${`<button class="${S.facArm===rid?'danger':'ghost'}" data-facdel="${esc(rid)}">${S.facArm===rid?'Confirm remove':'Remove'}</button>`}</td>`:''}</tr>`}).join('')}</tbody></table>`:''}
- ${TEAM_ORDER.map(t=>{const list=S.staff.filter(p=>RANKS[p.rank]?.t===t||(t==='dir'&&p.rank==='owner')).sort((a,b)=>RANKS[b.rank].lvl-RANKS[a.rank].lvl);return `<h3 style="margin-top:20px">${TEAMS[t]}</h3>${list.length?`<table class="stack"><thead><tr><th>Name</th><th>Discord</th><th>Position</th><th>How</th></tr></thead><tbody>${list.map(p=>`<tr><td>${person(p)}</td><td>${p.dc?'@'+esc(p.disc):'<span class="demo">Not connected</span>'}</td><td>${tagR(p.rank)}</td><td>${p.owner?'Owner':S.faculty?.[p.rid]?'Added faculty':'Group rank'}</td></tr>`).join('')}</tbody></table>`:'<p class="demo">No one in this team yet.</p>'}`}).join('')}`},
+ ${TEAM_ORDER.map(t=>{const list=S.staff.filter(p=>RANKS[p.rank]?.t===t||(t==='dir'&&p.rank==='owner')).sort((a,b)=>RANKS[b.rank].lvl-RANKS[a.rank].lvl);return `<h3 style="margin-top:20px">${TEAMS[t]}</h3>${list.length?`<table class="stack"><thead><tr><th>Name</th><th>Discord</th><th>Position</th><th>How</th><th>Certifications</th></tr></thead><tbody>${list.map(p=>`<tr><td>${person(p)}</td><td>${p.dc?'@'+esc(p.disc):'<span class="demo">Not connected</span>'}</td><td>${tagR(p.rank)}</td><td>${p.owner?'Owner':S.faculty?.[p.rid]?'Added faculty':'Group rank'}</td><td>${p.certs.length?p.certs.map(c=>esc(CERTS[c]||c)).join(', '):'<span class="demo">None</span>'}</td></tr>`).join('')}</tbody></table>`:'<p class="demo">No one in this team yet.</p>'}`}).join('')}`},
 roles(){
  const rows=Object.entries(S.roleMap||{});
  return `<h2>Discord Roles</h2><p>Match each Discord role to a portal position. When someone signs in, they get the highest position among their roles. To copy a role ID, turn on Developer Mode in Discord (User Settings → Advanced), then right-click the role in Server Settings → Roles and choose Copy Role ID.</p>
@@ -2527,6 +2558,7 @@ const BEHIND_MENU='#app,footer,.skip';
 function setMenu(open,focusBtn){const mb=$('.menu-btn');$('#hdr').classList.toggle('open',open);document.body.classList.toggle('noscroll',open);
  if(mb){mb.setAttribute('aria-expanded',open?'true':'false');mb.textContent=open?'Close':'Menu'}inertBehind(BEHIND_MENU,open);
  if(open)$('#mnav a,#mnav summary,#mnav button')?.focus();else if(focusBtn)mb?.focus()}
+document.addEventListener('change',e=>{if(e.target.matches('[data-certwho]')){S.certFor=e.target.value||null;rerender();setTimeout(()=>$('#cert-who')?.focus(),0)}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="rsync"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();b.disabled=true;b.textContent='Checking…';
  try{const r=await api('/api/staff?a=roles.sync',{});await reload();render();toast(r.message||'Done')}catch(x){toast(x.message);b.disabled=false;b.textContent='Re-check All Ranks Now'}},true);
 document.addEventListener('click',e=>{if(e.target.closest('#mnav a')&&document.querySelector('#hdr.open'))setMenu(false)},true);
@@ -2699,7 +2731,7 @@ async function reload(){
  S.user=p.user?{...p.user,disc:p.user.username}:null;
  S.news=p.news.map(n=>({id:n.id,t:n.title,b:n.body,d:fmtTS(n.created_at)}));
  S.cal=p.events.map(e=>({id:e.id,d:e.start_date,e:e.end_date||'',t:e.title,cat:e.category,time:e.time||'',where:e.place||'',desc:e.description||''}));
- S.staff=p.staff.map(x=>({id:x.id,n:x.name,disc:x.disc,rank:x.rank,owner:!!x.owner,bio:x.bio,rid:x.rid,dc:x.dc,seen:x.seen}));
+ S.staff=p.staff.map(x=>({id:x.id,n:x.name,disc:x.disc,rank:x.rank,owner:!!x.owner,certs:x.certs||[],bio:x.bio,rid:x.rid,dc:x.dc,seen:x.seen}));
  Object.assign(S,{open:p.open,cap:p.caps,enrolled:p.enrolled,pool:p.pool,term:p.term,enrollOpen:p.enrollOpen!==false,robloxLogin:!!p.robloxLogin,loaded:true});
  if(S.user?.staff){
   const b=await api('/api/staff?a=bootstrap');S.tools=b.tools;S.faculty=b.faculty||{};
@@ -2746,7 +2778,7 @@ document.addEventListener('click',e=>{
 
 document.addEventListener('submit',async e=>{
  const f=e.target,v=id=>($('#'+id)?.value||'').trim();
- const map={newsform:1,evform:1,enform:1,apply:1,profform:1,rolesform:1,facform:1};
+ const map={newsform:1,evform:1,enform:1,apply:1,profform:1,rolesform:1,facform:1,certform:1};
  if(!map[f.id]&&!f.dataset.capform&&!f.dataset.lotform)return;
  e.preventDefault();e.stopImmediatePropagation();
  const btn=f.querySelector('button[type=submit],button:not([type])');if(btn)btn.disabled=true;
@@ -2756,6 +2788,7 @@ document.addEventListener('submit',async e=>{
  else if(f.dataset.capform)await act('/api/staff?a=cap.set',{grade:+f.dataset.capform,cap:+f.querySelector('input').value},'Enrollment cap saved');
  else if(f.dataset.lotform){try{const r=await api('/api/staff?a=lottery.run',{grade:+f.dataset.lotform,seats:+f.querySelector('input').value});await reload();render();toast('Lottery complete · '+(r.notice||''))}catch(x){toast(x.message)}}
  else if(f.id==='profform'){if(await act('/api/submit?a=profile',{display_name:v('p-name'),roblox_id:v('p-rid'),bio:v('p-bio')},'Profile saved'))HS_CLEAR()}
+ else if(f.id==='certform'){const id=$('#cert-who').value;if(!id){toast('Choose a staff member first.');return}const certs=[...f.querySelectorAll('input[name=cert]:checked')].map(x=>x.value);try{const r=await api('/api/staff?a=certs.set',{id,certs});await reload();render();toast(r.message||'Saved')}catch(x){toast(x.message)}}
  else if(f.id==='facform'){try{const r=await api('/api/staff?a=faculty.add',{user:$('#fac-user').value.trim(),position:$('#fac-pos').value});await reload();render();toast(r.message||'Added')}catch(x){toast(x.message)}}
  else if(f.id==='rolesform'){const gm={};f.querySelectorAll('select[data-grank]').forEach(x=>{if(x.value)gm[x.dataset.grank]=x.value});await act('/api/staff?a=roles.set',{groupMap:gm},'Saved. Positions are updated.')}
  else if(f.id==='enform'){
