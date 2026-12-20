@@ -139,8 +139,28 @@ Discord only delivers a DM if the person shares your server with the bot and all
 On the **Roblox Group Ranks** page (Owner only), click **Load Sample Caseload**. It adds 16 fictional students with schedules, grades, attendance, referrals, advising meetings, nurse visits and a transfer transcript, plus sample job and enrollment applications. Every sample username starts with `sample_`. While they're loaded, sample students count toward enrollment caps. Click **Remove Sample Data** before real students enroll. It deletes only sample records.
 
 
-### 10. Assignments
-In Supabase, open **SQL Editor → New query**, paste all of `supabase/assignments.sql`, and click **Run**. Teachers then use the portal's **Assignments** tab, and students use **My Assignments**.
+### 10. Assignments and Laine Learn
+1. In Supabase, open **SQL Editor → New query**, paste all of `supabase/assignments.sql`, and click **Run**.
+2. Do the same with `supabase/learn.sql`.
+
+**Laine Learn** (`/learn`) is South Laine's learning system, laid out like Blackboard. Everyone signs in with the same Roblox or Discord account as the SIS Portal. Assignments and grading live here now; the SIS Portal's **Laine Learn** tab links to it.
+
+- **Pages:** Institution Page (welcome, due soon, announcements, school news), Activity, Courses (cards or list, with search), Calendar (due dates and school events) and Grades.
+- **Who sees which courses:**
+  - **Teachers and substitutes:** the courses they're assigned in **Courses and Teachers**. They can edit and grade them. The Executive Director and Owners can edit every course.
+  - **Students:** the courses on their schedule.
+  - **Directors and anyone with Student Records:** every course, read-only.
+- **In a course:**
+  - **Content:** folders, documents, links and assignments, each of which can be hidden from students, reordered or moved.
+  - **Announcements:** can also be sent to students on Discord.
+  - **Discussions:** threads with replies. Teachers can close or delete them.
+  - **Gradebook:** select a cell to read the submission, score it, leave feedback, send the grade on Discord, or return the work for resubmission. You can also set a course grade by hand.
+  - **Attendance:** take attendance for a class day. It's the same record as the SIS Portal and the Roblox check-in.
+  - **Roster:** a printable roster report, plus a CSV download, with grades, attendance, missing work and seats.
+  - **Seating Chart:** drag students to seats, or tap a student and then a seat. Fill A–Z, Shuffle and Clear are also there.
+  - **Students:** they submit text or a link, and see their grades, feedback and attendance.
+- **Grades everywhere:** scores feed the same course grades shown in the SIS Portal, reports and Roblox.
+- **Old assignments:** assignments made before Laine Learn show under "Assignments from the SIS gradebook" until a teacher adds them to Content.
 
 ### 10b. Banking
 In Supabase, open **SQL Editor → New query**, paste all of `supabase/banking.sql`, and click **Run**. Banking is under **Reports → Banking**.
@@ -150,7 +170,7 @@ Recording a payment does **not** move any Robux. For a real payout, send it firs
 ### 10c. Meetings
 In Supabase, open **SQL Editor → New query**, paste all of `supabase/meetings.sql`, and click **Run**. Meetings are in the portal under **General → Meetings**.
 
-### 11. Roblox game connection (Phase 3)
+### 11. Roblox game connection
 The game and the SIS Portal talk through a private **game key**. With it connected:
 - **Classroom check-in:** students check in at their classroom door. Attendance is marked Present, or Tardy if they arrive more than 2 minutes after the period starts.
 - **My SIS panel** (button or **J**): each student's classes, grades, assignments, scores, feedback and advising meetings.

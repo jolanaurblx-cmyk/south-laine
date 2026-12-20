@@ -23,5 +23,11 @@
     "api/staff.js": {
       "maxDuration": 60
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/learn",
+      "destination": "/learn.html"
+    }
+  ]
 }

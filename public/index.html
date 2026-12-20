@@ -73,7 +73,7 @@ header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5;border-
  <div class="bar"><div class="wrap hbar">
   <a class="brand" href="#home"><img src="emblem-sm.webp" width="44" height="42" alt="Laine Mustangs emblem"><span>Laine ISD<small>South Laine Middle School</small></span></a>
   <nav class="nav mainnav" id="nav" aria-label="Main"></nav>
-  <div class="hacts"><a class="hlink" href="#portal">SIS Portal</a><a class="btn hbtn" href="#enroll">Enroll</a>
+  <div class="hacts"><a class="hlink" href="/learn">Laine Learn</a><a class="hlink" href="#portal">SIS Portal</a><a class="btn hbtn" href="#enroll">Enroll</a>
    <button class="menu-btn" data-act="menu" aria-expanded="false" aria-controls="mnav">Menu</button></div>
  </div></div>
  <nav class="mpanel" id="mnav" aria-label="Site menu"></nav>
@@ -91,7 +91,7 @@ footer .bottom{border-top:1px solid #2a3f6b;margin-top:28px;padding-top:16px;col
   <div class="cols">
     <div><img src="emblem-sm.webp" width="84" height="81" alt="" style="margin-bottom:10px"><h3>Laine Independent School District</h3><p>A virtual education roleplay experience for 6th and 7th grade. Inspiring Tomorrow's Leaders.</p></div>
     <div><h3>Quick Links</h3><a href="#about">About</a><a href="#admissions">Admissions</a><a href="#life">Life at Laine</a><a href="#college">College Prep</a><a href="#giving">Giving</a><a href="#contact">Contact Us</a></div>
-    <div><h3>Students and Staff</h3><a href="#portal">SIS Portal</a><a href="#bulletin">Daily Bulletin</a><a href="#calendar">Calendar and Events</a><a href="#careers">Career Opportunities</a></div>
+    <div><h3>Students and Staff</h3><a href="#portal">SIS Portal</a><a href="/learn">Laine Learn</a><a href="#bulletin">Daily Bulletin</a><a href="#calendar">Calendar and Events</a><a href="#careers">Career Opportunities</a></div>
     <div><h3>Hours of Operation</h3><p>Monday through Thursday, 4:00 to 5:40 PM Central. Records sync between the game and the SIS Portal.</p><a class="btn" href="#enroll" style="display:inline-flex;color:#fff">Enroll Now</a></div>
   </div>
   <div class="bottom">© 2026 Laine ISD · South Laine Middle School · <a href="#terms" style="display:inline;color:inherit">Terms of Service</a> · <a href="#privacy" style="display:inline;color:inherit">Privacy Policy</a> · Not affiliated with Roblox or Discord</div>
@@ -1378,6 +1378,7 @@ privacy:`<p class="lead">Last updated December 19, 2026</p>
 
 <p><b>School records</b> for enrolled students, all part of the roleplay: class schedule, grades, attendance, transcripts and past terms, referrals (warnings, detentions and suspensions), advisor and staff notes, schedule change requests, advising meeting requests, roleplay nurse's office visits, and assignments with your scores and teacher feedback.</p>
 <p><b>Meetings:</b> when staff schedule a meeting with you, we store its title, time, place, notes, who is invited and each person's reply. We send you an invitation on Discord. Meetings you're invited to also appear in the South Laine game.</p>
+<p><b>Laine Learn:</b> when you use Laine Learn, we store the work you submit (your answer and any link), your replies in course discussions, and the grades, feedback and attendance your teachers record. Teachers in the course, school leaders and staff with access to student records can see them. Teachers may also keep a seating chart for their class.</p>
 <p><b>Payments:</b> if Laine ISD records a Robux payment for you (a group payout or roleplay pay), we store the amount, what it was for and who recorded it. We also send you a notice on Discord. You can see your own payments under My Payments, and leadership can see the payment ledger.</p>
 <p><b>In the Roblox game:</b> the South Laine game sends your Roblox user ID and username to the SIS Portal to find your record. It then shows you your own classes, grades, assignments, scores, feedback and advising meetings. When you check in at a classroom, your attendance is recorded. When you request advising at the kiosk, your request is saved like one from the website. Staff with a linked Roblox account can file referrals in the game, and these are saved to the student's record. Text typed in the game goes through Roblox's text filter first.</p>
 <p><b>Discord messages:</b> the Laine SIS bot sends you a direct message about your enrollment form (received, lottery, accepted, declined or waitlisted), and staff can send reports and notices (such as a grade report or a detention notice). We keep a record of what was sent, to whom and when.</p>
@@ -1592,7 +1593,7 @@ const rootOf=id=>{const it=IDX[id];return it?(it.sec?it.sec.id:it.p?it.p.id:id):
 const navHTML=list=>list.map(s=>`<div class="dd"><a href="#${s.id}" data-root="${s.id}">${s.n}</a>${s.k?`<div class="menu">${s.i?`<p class="mdesc">${s.i}</p>`:''}${s.k.map(([k,n])=>`<a href="#${k}">${n}</a>`).join('')}</div>`:''}</div>`).join('');
 // "More" holds the old top-strip links (Calendar, Students, Staff, Alumni, Contact) in one clean panel.
 const moreHTML=()=>`<div class="dd more"><a href="#calendar" data-root="more" aria-haspopup="true">More</a><div class="menu mega">${UTIL.map(s=>`<div><a class="mh" href="#${s.id}">${s.n}</a>${(s.k||[]).filter(([k])=>k!=='portal'&&k!=='calendar').map(([k,n])=>`<a href="#${k}">${n}</a>`).join('')}</div>`).join('')}</div></div>`;
-const mobileNavHTML=()=>`<div class="wrap">${[...MENU,...UTIL].map(s=>s.k?`<details><summary>${s.n}</summary><a href="#${s.id}">${s.n} overview</a>${s.k.map(([k,n])=>`<a href="#${k}">${n}</a>`).join('')}</details>`:`<a class="mtop" href="#${s.id}">${s.n}</a>`).join('')}<div class="mcta"><a class="btn" href="#enroll">Enroll</a><a class="btn ghost" href="#portal">SIS Portal</a></div></div>`;
+const mobileNavHTML=()=>`<div class="wrap">${[...MENU,...UTIL].map(s=>s.k?`<details><summary>${s.n}</summary><a href="#${s.id}">${s.n} overview</a>${s.k.map(([k,n])=>`<a href="#${k}">${n}</a>`).join('')}</details>`:`<a class="mtop" href="#${s.id}">${s.n}</a>`).join('')}<div class="mcta"><a class="btn" href="#enroll">Enroll</a><a class="btn ghost" href="#portal">SIS Portal</a><a class="btn ghost" href="/learn">Laine Learn</a></div></div>`;
 
 /* ---------- PORTAL ---------- */
 function login(){return `<section class="page-head"><div class="wrap">${crumb([['home','Home'],['portal','SIS Portal']])}<h1>SIS Portal</h1><p>Grades, schedules, attendance and staff tools for South Laine Middle School.</p></div></section><div class="login"><div class="card">
@@ -1605,6 +1606,7 @@ function login(){return `<section class="page-head"><div class="wrap">${crumb([[
 const tl=t=>typeof t.n==='function'?t.n():t.n;
 const TABS=[
  {id:'overview',n:'Overview',g:'General',ok:()=>true},
+ {id:'learn',n:'Laine Learn',g:'General',ok:()=>!!S.mystu||S.user.staff},
  {id:'meet',n:'Meetings',g:'General',ok:()=>!!S.meet&&(S.meet.canSchedule||(S.meet.meetings||[]).length>0)},
  {id:'myapps',n:'My Applications',g:'General',ok:()=>!S.user.staff},
  {id:'mypay',n:'My Payments',g:'General',ok:()=>!!S.mine?.payments?.length},
@@ -1612,11 +1614,8 @@ const TABS=[
  {id:'schedule',n:'My Schedule',g:'Student',ok:()=>!!S.mystu},
  {id:'grades',n:'My Grades',g:'Student',ok:()=>!!S.mystu},
  {id:'myatt',n:'My Attendance',g:'Student',ok:()=>!!S.mystu},
- {id:'myasg',n:'My Assignments',g:'Student',ok:()=>!!S.mystu},
  {id:'advising',n:'Academic Advising',g:'Student',ok:()=>!!S.mystu},
  {id:'attendance',n:'Take Attendance',g:'Teaching',ok:()=>may('attendance')},
- {id:'assignments',n:'Assignments',g:'Teaching',ok:()=>may('gradebook')},
- {id:'gradebook',n:'Gradebook',g:'Teaching',ok:()=>may('gradebook')},
  {id:'refs',n:'Referrals',g:'Student Support',ok:()=>may('refs')},
  {id:'meetings',n:()=>{const c=(S.mtg||[]).filter(m=>m.st==='Requested').length;return 'Meeting Requests'+(c?` (${c})`:'')},g:'Student Support',ok:()=>may('meetings')},
  {id:'files',n:'Student Files',g:'Student Support',ok:()=>may('files')},
@@ -2398,11 +2397,17 @@ function dashCards(){
  if(may('meetings'))add('meetings','chat','Advising requests',(S.mtg||[]).filter(m=>m.st==='Requested').length,'Need a time');
  if(may('gradebook')&&typeof SECTIONS==='function'){const cs=myCourseList?.()||[],today=todayIso();
   const toScore=(S.asg||[]).filter(a=>cs.includes(a.course)&&a.due&&a.due<today&&courseRoster(a.course).some(s=>{const sc=ascore(a.id,s);return!counted(sc)&&sc?.status!=='Excused'})).length;
-  add('assignments','clipboard','Assignments to score',toScore,'Past due, not fully scored');add('gradebook','book','My classes',cs.length,'Courses you teach',false)}
+  add('learn','clipboard','Assignments to score',toScore,'Grade them in Laine Learn');add('learn','book','My classes',cs.length,'Courses you teach',false)}
  if(may('refs'))add('refs','flag','Referrals this week',(S.refs||[]).filter(r=>r.at&&Date.now()-Date.parse(r.at)<7*864e5).length,'Last 7 days',false);
  if(may('health')&&(S.health||[]).length)add('health','heart','Nurse visits',(S.health||[]).filter(h=>h.at&&Date.now()-Date.parse(h.at)<7*864e5).length,'Last 7 days',false);
  if(may('banking'))add('reports','coins','Paid in 30 days',(S.payments||[]).filter(p=>p.status!=='Voided'&&Date.now()-Date.parse(p.created_at)<30*864e5).reduce((a,p)=>a+p.amount,0),'Robux recorded',false);
  return c}
+V.learn=function(){
+ const stu=!!S.mystu,teach=may('gradebook');
+ return `<h2>Laine Learn</h2>
+ <div class="card" style="max-width:820px"><p style="margin-top:0">${stu?'Your courses, assignments, discussions and grades are in Laine Learn, South Laine\'s learning system. Submit your work there and see feedback from your teachers.':teach?'Post content and assignments, grade submissions, take attendance, run roster reports and arrange seating charts for your courses in Laine Learn.':'Look at every course\'s content, gradebook and attendance in Laine Learn (view only).'}</p>
+ <div class="row"><a class="btn" href="/learn">Open Laine Learn</a>${stu?'<a class="btn ghost" href="/learn#/activity">What\'s due</a><a class="btn ghost" href="/learn#/grades">My grades</a>':'<a class="btn ghost" href="/learn#/courses">My courses</a><a class="btn ghost" href="/learn#/grades">Gradebooks</a>'}</div>
+ <p class="demo" style="margin-bottom:0">Assignments and grading now live in Laine Learn. Course grades still show here in the SIS Portal and in Roblox.</p></div>`};
 V.overview=function(){
  const u=S.user,pos=RANKS[u.rank]||{},hour=centralParts().h,greet=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening',first=String(u.name).split(/[\s/]+/)[0];
  const cards=u.staff?dashCards():[],s=S.mystu?MYSTU():null;
@@ -2412,7 +2417,7 @@ V.overview=function(){
   const mt=(S.mtg||[]).find(m=>m.stu===s&&(m.st==='Scheduled'||m.st==='Requested'));
   student=`<p class="dsec">Your school day</p><div class="dgrid">
    <button type="button" class="dcard" data-tab="grades"><span class="top">Average${ic('book')}</span><b>${avg(s)}%</b><span>${esc(S.term)}</span></button>
-   <button type="button" class="dcard${todo.length?' hot':''}" data-tab="myasg"><span class="top">Assignments to do${ic('clipboard')}</span><b>${todo.length}</b><span>${todo[0]?`Next: ${esc(todo[0].title)}${todo[0].due?' · due '+esc(fmtDue(todo[0].due)):''}`:'All caught up'}</span></button>
+   <button type="button" class="dcard${todo.length?' hot':''}" data-tab="learn"><span class="top">Assignments to do${ic('clipboard')}</span><b>${todo.length}</b><span>${todo[0]?`Next: ${esc(todo[0].title)}${todo[0].due?' · due '+esc(fmtDue(todo[0].due)):''}`:'All caught up'}</span></button>
    <button type="button" class="dcard" data-tab="advising"><span class="top">Advising${ic('chat')}</span><b style="font-size:20px;line-height:1.3">${mt?(mt.st==='Scheduled'?'Scheduled':'Requested'):'None'}</b><span>${mt?.st==='Scheduled'?esc(String(mt.when||'').replace('T',' ')):'Request a meeting anytime'}</span></button></div>
    <div class="card" style="margin-bottom:24px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">My classes</h3><button class="ghost" data-tab="schedule">Full schedule</button></div>
    <div class="clist" style="margin-top:12px">${(S.sched[s]||[]).map((c,i)=>{const g=gr(s,sec(c,i));return `<div class="crow"><span><b>P${i+1}</b> · ${esc(c)}<br><small>${esc(teacherOf(c))}</small></span><span class="g">${g}% ${letter(g)}</span></div>`}).join('')}</div></div>`}
@@ -2857,7 +2862,8 @@ async function boot(){
  const q=new URLSearchParams(location.search).get('login');
  if(q){history.replaceState(null,'',location.pathname+location.hash);toast({notmember:'Join the Laine ISD Discord server first, then sign in again.',robloxlinked:'Roblox account linked.',robloxtaken:'That Roblox account is already linked to someone else.',robloxfailed:'Roblox sign-in did not finish. Please try again.',discordlinked:'Discord connected. You\'ll now get reports and notices as Discord messages.',discordtaken:'That Discord account is already connected to a different Roblox account.',nodiscord:'Discord sign-in isn\'t set up on this site.',noroblox:'Roblox sign-in is not set up yet. Ask the Owner.'}[q]||'Discord sign-in did not finish. Please try again.')}
  let ret=null;try{ret=sessionStorage.getItem('sl_return');sessionStorage.removeItem('sl_return')}catch(x){}
- if(ret&&S.user&&ret!==location.hash){location.hash=ret;return}
+ if(ret&&S.user&&ret.startsWith('/learn')){location.replace(ret);return}
+ if(ret&&S.user&&ret.startsWith('#')&&ret!==location.hash){location.hash=ret;return}
  render();
 }
 boot();

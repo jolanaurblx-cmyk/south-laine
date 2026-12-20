@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laine Learn · South Laine Middle School</title>
+<meta name="description" content="Laine Learn: course sites, assignments, discussions and grades for South Laine Middle School (Laine ISD).">
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#13233f;--navy2:#1d3260;--ink:#13233f;--ink2:#3c4656;--mute:#5b6577;--hair:#e3e6ec;--soft:#f5f6f8;--bg:#ffffff;--page:#f7f8fa;--sage:#6f8f73;--sage-d:#4f6f54;--sage-l:#edf2ea;--link:#1f56b5;--warn:#8f5c00;--warn-bg:#fff6e0;--bad:#b42318;--bad-bg:#fdecea;--good:#157a4d;--good-bg:#e7f5ee;--focus:#1f56b5;--radius:14px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 'Google Sans',system-ui,sans-serif}
+h1,h2,h3,h4{font-family:Montserrat,system-ui,sans-serif;line-height:1.15;margin:0 0 .4em;font-weight:700;color:var(--ink)}
+h1{font-size:clamp(26px,3.4vw,34px)}h2{font-size:22px}h3{font-size:18px}h4{font-size:16px}
+a{color:var(--link)}
+p{margin:0 0 .8em}
+button,.btn{font:600 15px 'Google Sans',system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--navy);cursor:pointer;background:var(--navy);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap}
+button:hover,.btn:hover{background:var(--navy2)}
+.ghost{background:#fff;color:var(--ink);border-color:var(--hair)}.ghost:hover{background:var(--soft)}
+.danger{background:var(--bad);border-color:var(--bad);color:#fff}.danger:hover{background:#8f1c13}
+.small{min-height:36px;padding:0 14px;font-size:14px}
+.icon-btn{min-width:44px;padding:0;border-radius:999px;background:transparent;color:var(--ink);border-color:transparent}.icon-btn:hover{background:var(--soft)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+input,select,textarea{font:16px 'Google Sans',system-ui,sans-serif;padding:10px 12px;border:1px solid #c8cdd6;border-radius:10px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:120px;resize:vertical;line-height:1.5}
+label{font-size:14px;font-weight:600;display:grid;gap:6px;color:var(--ink2)}
+label.check{display:flex;align-items:center;gap:10px;font-weight:500}
+input[type=checkbox]{width:20px;height:20px;flex:none}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.row>*{flex:1 1 180px}.row>button,.row>.btn{flex:0 0 auto}
+.demo,.mute{color:var(--mute);font-size:14px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:12px;top:-60px;background:#fff;color:var(--ink);padding:10px 16px;border-radius:10px;z-index:100;font-weight:700}.skip:focus{top:12px}
+
+/* Layout: navy rail + main */
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.rail{background:var(--navy);color:#fff;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;padding:18px 14px;gap:6px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px;color:#fff;text-decoration:none}
+.brand img{width:40px;height:40px;border-radius:50%;background:#fff}
+.brand b{display:block;font:700 18px/1.1 Montserrat,sans-serif}.brand small{display:block;font-size:12px;color:#c7d0e0}
+.me{display:flex;align-items:center;gap:10px;padding:10px 8px;margin-bottom:8px;border-top:1px solid rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.14)}
+.avatar{width:36px;height:36px;border-radius:50%;background:#2c4a7f;display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
+.me div{line-height:1.25}.me b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.me small{font-size:12px;color:#c7d0e0}
+.rail nav ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.rail nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#e6ebf4;text-decoration:none;font-weight:600;font-size:15px;min-height:44px}
+.rail nav a:hover{background:rgba(255,255,255,.08)}
+.rail nav a[aria-current=page]{background:#fff;color:var(--navy)}
+.rail nav a .nb{margin-left:auto;background:#d8e4d9;color:#1f3a24;border-radius:999px;font-size:12px;padding:1px 8px}
+.rail .sep{height:1px;background:rgba(255,255,255,.14);margin:10px 0}
+.rail svg,svg.i{width:20px;height:20px;flex:none}
+[tabindex="-1"]:focus{outline:none}
+.rail .foot{margin-top:auto;font-size:12px;color:#aeb9cc;padding:12px 8px 0}
+main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1280px;width:100%}
+main:focus{outline:none}
+.topbar{display:none}
+
+/* Cards and lists */
+.card{background:#fff;border:1px solid var(--hair);border-radius:var(--radius);padding:20px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.head h1{margin:0}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--soft);color:var(--ink2);border:1px solid var(--hair);white-space:nowrap}
+.tag.good{background:var(--good-bg);color:var(--good);border-color:#bfe3cf}
+.tag.warn{background:var(--warn-bg);color:var(--warn);border-color:#f1d9a6}
+.tag.bad{background:var(--bad-bg);color:var(--bad);border-color:#f5c2bd}
+.tag.hid{background:#eef0f4;color:#4b5565}
+.empty{padding:28px;text-align:center;color:var(--mute);background:#fff;border:1px dashed #cfd4dc;border-radius:var(--radius)}
+
+/* Institution page hero */
+.hero{border-radius:20px;color:#fff;padding:32px clamp(20px,4vw,40px);background:linear-gradient(120deg,#13233f 0%,#1d3260 55%,#3d5a45 100%);background-color:#13233f;position:relative;overflow:hidden;margin-bottom:22px}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.06)}
+.hero h1{color:#fff;margin-bottom:6px}.hero p{color:#dfe6f2;margin:0}
+.hero .stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px;position:relative;z-index:1}
+.hero .stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 16px;min-width:130px}
+.hero .stat b{display:block;font:700 24px/1.1 Montserrat,sans-serif}.hero .stat span{font-size:13px;color:#dfe6f2}
+.qlinks{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.qlinks a{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--hair);border-radius:12px;text-decoration:none;color:var(--ink);font-weight:600;background:#fff;min-height:48px}
+.qlinks a:hover{background:var(--soft)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--hair)}
+.list li:last-child{border-bottom:0}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;margin-top:8px}
+
+/* Course cards */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.toolbar input{max-width:320px}
+.seg{display:inline-flex;border:1px solid var(--hair);border-radius:999px;background:#fff;padding:3px}
+.seg button{background:transparent;color:var(--ink2);border:0;min-height:38px;padding:0 14px}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.ccard{background:#fff;border:1px solid var(--hair);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:var(--ink);transition:box-shadow .15s,transform .15s}
+.ccard:hover{box-shadow:0 8px 24px rgba(19,35,63,.10);transform:translateY(-2px)}
+.ccard .ban{height:96px;position:relative}
+.ccard .ban span{position:absolute;left:14px;bottom:10px;font:700 12px/1 'Google Sans',sans-serif;letter-spacing:.06em;color:#fff;background:rgba(10,20,40,.6);padding:5px 9px;border-radius:999px}
+.ccard .bd{padding:14px 16px 16px;display:grid;gap:4px}
+.ccard h2{margin:0;font-size:17px}
+.tscroll td a,.tscroll th a{display:inline-block;padding:3px 0;min-height:24px}
+.ccard .mute{font-size:14px}
+.ccard .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.clist .ccard{flex-direction:row;align-items:center}
+.clist .ccard .ban{width:14px;height:auto;align-self:stretch}.clist .ccard .ban span{display:none}
+.clist{grid-template-columns:1fr}
+
+/* Course page */
+.cban{border-radius:18px;color:#fff;padding:22px 24px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.cban h1{color:#fff;margin:4px 0 0}.cban .code{font-size:13px;font-weight:700;letter-spacing:.06em;opacity:.9}
+.cban .btn{background:rgba(8,16,32,.38);border-color:rgba(255,255,255,.45)}
+.cban .btn:hover{background:rgba(8,16,32,.52)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--hair);margin-bottom:20px;overflow-x:auto;scrollbar-width:thin}
+.tabs a{flex:none;padding:12px 16px;text-decoration:none;color:var(--ink2);font-weight:600;border-bottom:3px solid transparent;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--sage-d)}
+.tabs a:hover{color:var(--ink)}
+.tabs .nb{background:var(--warn-bg);color:var(--warn);border-radius:999px;font-size:12px;padding:0 7px}
+.cbody{display:grid;grid-template-columns:260px 1fr;gap:22px;align-items:start}
+.details{display:grid;gap:12px}
+.details .card{padding:16px}
+.details h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:10px}
+.details dl{margin:0;display:grid;gap:10px}
+.details dt{font-size:13px;color:var(--mute)}.details dd{margin:0;font-weight:600}
+.details a.act{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:600;padding:8px 0;min-height:40px}
+.details a.act:hover{color:var(--link)}
+
+/* Content outline */
+.outline{background:#fff;border:1px solid var(--hair);border-radius:var(--radius);padding:6px 0}
+.outline ul{list-style:none;margin:0;padding:0}
+.outline ul ul{margin-left:28px;border-left:2px solid var(--hair);padding-left:6px}
+.oi{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:56px;border-radius:10px;margin:0 6px}
+.oi:hover{background:var(--soft)}
+.oi .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none}
+.oi .ic svg{width:20px;height:20px}
+.ic.folder{background:#eef1f6;color:#33456b}.ic.document{background:#e8f1fb;color:#1f56b5}.ic.link{background:#eef6ee;color:#2f6b3a}.ic.assignment{background:#fdf0e4;color:#9a4a12}
+.oi .tx{flex:1;display:grid;gap:2px}
+.oi .tx a,.oi .tx button.lnk{font-weight:700;color:var(--ink);text-decoration:none;text-align:left}
+.oi .tx a:hover,.oi .tx button.lnk:hover{color:var(--link);text-decoration:underline}
+.oi .tx .meta{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+button.lnk{background:none;border:0;padding:0;min-height:0;color:var(--link);font:inherit;cursor:pointer;white-space:normal;display:inline}
+button.lnk:hover{background:none;text-decoration:underline}
+.oi .acts{display:flex;gap:4px;align-items:center}
+.addbar{display:flex;justify-content:center;padding:6px}
+.addbar button{min-height:34px;font-size:13px}
+.menu{position:relative}
+.menu ul{position:absolute;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--hair);border-radius:12px;box-shadow:0 10px 30px rgba(19,35,63,.14);padding:6px;list-style:none;margin:0;min-width:200px;z-index:30}
+.menu ul button{width:100%;justify-content:flex-start;background:#fff;color:var(--ink);border:0;border-radius:8px;min-height:40px;font-weight:500}
+.menu ul button:hover,.menu ul button:focus-visible{background:var(--soft)}
+.menu ul button.del{color:var(--bad)}
+
+/* Tables */
+.tscroll{overflow-x:auto;background:#fff;border:1px solid var(--hair);border-radius:var(--radius)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:700;background:#fafbfc;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.gb th,.gb td{text-align:center;white-space:nowrap}
+.gb th:first-child,.gb td:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:1;box-shadow:1px 0 0 var(--hair)}
+.gb th:first-child{background:#fafbfc}
+.gb td button{min-height:36px;padding:0 10px;border-radius:8px;background:transparent;color:var(--ink);border:1px solid transparent;font-weight:600}
+.gb td button:hover{background:var(--soft);border-color:var(--hair)}
+.gb td button.need{background:var(--warn-bg);color:var(--warn);border-color:#f1d9a6}
+
+/* Peek panel (Blackboard-style side panel) */
+.scrim{position:fixed;inset:0;background:rgba(10,20,40,.36);z-index:60}
+.peek{position:fixed;top:0;right:0;bottom:0;width:min(720px,100vw);background:#fff;z-index:61;display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(10,20,40,.18)}
+.peek header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--hair)}
+.peek header h2{margin:0;font-size:20px;flex:1}
+.peek .pbody{padding:20px 22px 40px;overflow-y:auto;flex:1}
+.peek form{display:grid;gap:14px}
+.md{line-height:1.65}
+.md h1,.md h2,.md h3{margin-top:1em}.md ul,.md ol{padding-left:24px}.md code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:.92em}
+.md>*:first-child{margin-top:0}
+.box{border:1px solid var(--hair);border-radius:12px;padding:14px 16px;background:var(--soft)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 16px;font-size:14px;color:var(--ink2)}
+.facts b{color:var(--ink)}
+.subrow{border:1px solid var(--hair);border-radius:12px;padding:14px;margin-bottom:12px}
+.subrow summary{cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700;min-height:32px}
+.subrow[open] summary{margin-bottom:10px}
+.post{border:1px solid var(--hair);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.post .by{display:flex;gap:10px;align-items:center;margin-bottom:6px;font-size:14px}
+.post .by b{font-size:15px}
+
+/* Calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dow{font-size:12px;font-weight:700;color:var(--mute);text-align:center;padding:4px 0}
+.cal button{min-height:84px;height:auto;padding:8px;border-radius:12px;background:#fff;border:1px solid var(--hair);color:var(--ink);display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;font-weight:500;white-space:normal;text-align:left}
+.cal button:hover{background:var(--soft)}
+.cal button.out{opacity:.45}
+.cal button.today{border-color:var(--sage-d);box-shadow:inset 0 0 0 1px var(--sage-d)}
+.cal button[aria-pressed=true]{background:#eef3fb;border-color:#9db7e2}
+.cal .n{font-weight:700;font-size:14px}
+.cal .chip{font-size:11px;line-height:1.25;padding:2px 6px;border-radius:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}
+.cal .more{font-size:11px;color:var(--mute)}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;z-index:90;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:min(560px,calc(100vw - 32px))}
+.signin{max-width:440px;margin:10vh auto;text-align:center}
+.signin img{width:84px;height:84px;border-radius:50%;margin-bottom:12px}
+.signin .btn{width:100%;margin-top:10px}
+.loading{color:var(--mute);padding:40px 0;text-align:center}
+
+@media (max-width:980px){
+ .cbody{grid-template-columns:1fr}
+ .details{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));order:2}
+}
+@media (max-width:860px){
+ .app{grid-template-columns:1fr}
+ .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--navy);color:#fff;padding:10px 14px;position:sticky;top:0;z-index:40}
+ .topbar .brand{padding:0}
+ .topbar button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}
+ .rail{display:none;position:fixed;inset:0;height:100dvh;z-index:70;padding-top:14px}
+ .rail.open{display:flex}
+ .rail .close{display:inline-flex!important}
+ main{padding:20px 14px 60px}
+ #calwrap{grid-template-columns:1fr!important}
+ .cal{gap:4px}
+ .cal button{min-height:52px;padding:4px}
+ .cal .chip{display:none}
+ .cal .cnt{display:block!important}
+ .oi{padding:10px 8px;margin:0 2px}
+ .outline ul ul{margin-left:12px}
+}
+.rail .close{display:none;align-self:flex-end;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}
+.cal .cnt{display:none;font-size:11px;color:var(--ink2);font-weight:700}
+/* Attendance, seating chart, roster report */
+.attpick{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.attpick label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--hair);border-radius:999px;padding:4px 12px 4px 8px;font-weight:600;font-size:14px;min-height:36px;cursor:pointer;color:var(--ink2)}
+.attpick input{width:18px;height:18px}
+.attpick label:has(input:checked){background:#eef3fb;border-color:#9db7e2;color:var(--ink)}
+.seatwrap{background:#fff;border:1px solid var(--hair);border-radius:var(--radius);padding:16px}
+.front{text-align:center;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);background:var(--soft);border:1px dashed #cfd4dc;border-radius:10px;padding:8px;margin:0 0 14px}
+.seats+.front{margin:14px 0 0}
+.seats{display:grid;gap:10px}
+.seat{min-height:76px;height:auto;border-radius:12px;border:1px dashed #c3c9d3;background:#fafbfc;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 6px;font-weight:500;white-space:normal;text-align:center;font-size:13px}
+.seat.full{border:1px solid #b9c6dc;background:#f1f5fb;color:var(--ink)}
+.seat b{font-size:14px;line-height:1.2;overflow-wrap:break-word;hyphens:auto}
+.seat small{font-size:11px;color:var(--mute)}
+button.seat:hover{background:#eaf0f8}
+.seat.sel,.chip-st.sel{outline:3px solid var(--sage-d);outline-offset:1px;background:var(--sage-l)}
+.seat.over,[data-unseated].over{box-shadow:inset 0 0 0 3px #9db7e2}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip-st{background:#fff;color:var(--ink);border:1px solid var(--hair);min-height:40px;font-weight:600}
+.chip-st:hover{background:var(--soft)}
+.printhead{display:none}
+@media print{
+ .rail,.topbar,.tabs,.details,.cban,.head .row,#toast,.skip,#layer{display:none!important}
+ .app{display:block}.cbody{display:block}main{padding:0;max-width:none}
+ body{background:#fff;font-size:12px}
+ .printhead{display:block;margin-bottom:12px}.printhead h2{font-size:18px;margin:0 0 4px}
+ .tscroll{border:0;overflow:visible}th,td{padding:5px 6px}.tag{border:0;padding:0;background:none}
+}
+@media (max-width:640px){.seat .ln{display:none}.seat{min-height:60px;font-size:12px}.seat b{font-size:12px}.seats{gap:6px}.seatwrap{padding:10px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="topbar">
+ <a class="brand" href="#/home"><img src="/emblem.png" alt=""><span><b>Laine Learn</b><small>South Laine MS</small></span></a>
+ <button type="button" id="railbtn" aria-controls="rail" aria-expanded="false">Menu</button>
+</div>
+<div class="app">
+ <aside class="rail" id="rail" aria-label="Laine Learn"></aside>
+ <main id="main" tabindex="-1"><p class="loading">Loading Laine Learn…</p></main>
+</div>
+<div id="layer"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+'use strict';
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={home:null,course:null,courseName:null,thread:null,open:{},filter:'all',view:'cards',q:'',calMonth:null,calDay:null,courseCal:null};
+const ICON={
+ home:'<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+ activity:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+ courses:'<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h12v4H6a2 2 0 0 1-2-2z"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ grades:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ portal:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h4"/>',
+ site:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+ out:'<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/>',
+ folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ document:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8 13h8M8 17h6"/>',
+ link:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
+ assignment:'<path d="M9 4h6v3H9z"/><path d="M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="m9 14 2 2 4-4"/>',
+ announce:'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M17 8a5 5 0 0 1 0 8"/>',
+ discuss:'<path d="M4 5h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M20 9v8a1 1 0 0 1-1 1h-1v3l-3-3"/>',
+ people:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14a5 5 0 0 1 5 5"/>',
+ more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+ eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ eyeoff:'<path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3.2 3.8M6.6 6.6C3.9 8.4 2 12 2 12s4 6 10 6a9.5 9.5 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+ x:'<path d="M6 6l12 12M18 6 6 18"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ chev:'<path d="m9 6 6 6-6 6"/>',
+ back:'<path d="m15 6-6 6 6 6"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'
+};
+const ic=(n,label)=>`<svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${label?`role="img" aria-label="${esc(label)}"`:'aria-hidden="true" focusable="false"'}>${ICON[n]||''}</svg>`;
+const PALETTE=['#1f3a68','#4f6f54','#0f6b7a','#6a3f73','#9a4a2a','#4a5568','#2b5d8a','#7a5c1e','#5a3e8e','#2f6b5a','#8a3b52','#3b4f8a'];
+const COURSE_ORDER=['Foundations for Pre-Algebra','Pre-Algebra','Concepts of Studio Building','Social Studies','World History','Foundations for MS French','English Language Arts (6th)','English Language Arts (7th)','Visual Art','Science (6th)','Earth and Space Science','Psychology'];
+const colorOf=c=>PALETTE[Math.max(0,COURSE_ORDER.indexOf(c))%PALETTE.length];
+const bannerOf=c=>{const k=colorOf(c);return `background:linear-gradient(135deg,${k} 0%,${k}cc 60%,${k}99 100%),repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 10px,transparent 10px 20px);background-blend-mode:overlay;background-color:${k}`};
+const fmtDate=d=>{if(!d)return'';const x=new Date(String(d).length===10?d+'T12:00:00':d);return x.toLocaleDateString([], {month:'short',day:'numeric',year:x.getFullYear()!==new Date().getFullYear()?'numeric':undefined})};
+const fmtDay=d=>new Date(d+'T12:00:00').toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'});
+const fmtWhen=d=>{const x=new Date(d),n=Date.now(),m=Math.round((n-x)/60000);if(m<1)return'just now';if(m<60)return m+' min ago';if(m<1440)return Math.round(m/60)+' hr ago';return fmtDate(d)};
+const pct=(s,p)=>p?Math.round(Number(s)/p*100):null;
+const letter=g=>g===null||g===undefined?'—':g>=90?'A':g>=80?'B':g>=70?'C':g>=60?'D':'F';
+const initials=n=>String(n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const enc=encodeURIComponent;
+// Small, safe Markdown: headings, bold, italic, code, links, lists and paragraphs.
+function md(src){
+ const lines=esc(src||'').split('\n'),out=[];let list=null;
+ const inline=t=>t.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<i>$2</i>')
+  .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')
+  .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g,'$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+ const close=()=>{if(list){out.push(`</${list}>`);list=null}};
+ let para=[];const flush=()=>{if(para.length){out.push(`<p>${para.map(inline).join('<br>')}</p>`);para=[]}};
+ for(const l of lines){
+  let m;
+  if(m=l.match(/^(#{1,3})\s+(.*)/)){flush();close();const n=m[1].length+2;out.push(`<h${n}>${inline(m[2])}</h${n}>`);continue}
+  if(m=l.match(/^\s*[-*]\s+(.*)/)){flush();if(list!=='ul'){close();out.push('<ul>');list='ul'}out.push(`<li>${inline(m[1])}</li>`);continue}
+  if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){flush();if(list!=='ol'){close();out.push('<ol>');list='ol'}out.push(`<li>${inline(m[1])}</li>`);continue}
+  if(!l.trim()){flush();close();continue}
+  close();para.push(l);
+ }
+ flush();close();return out.join('');
+}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,4500)}
+async function api(q,body){
+ const r=await fetch('/api/learn?'+q,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+ let j={};try{j=await r.json()}catch{}
+ if(!r.ok){const e=new Error(j.error||'Something went wrong. Please try again.');e.status=r.status;throw e}
+ return j;
+}
+const roleName={teacher:'Teaching',student:'Enrolled',viewer:'Viewing'};
+
+/* ---------- navigation rail ---------- */
+const NAV=[['home','Institution Page','home'],['activity','Activity','activity'],['courses','Courses','courses'],['calendar','Calendar','calendar'],['grades','Grades','grades']];
+function rail(){
+ const h=S.home,cur=(location.hash.split('/')[1]||'home');const sel=cur==='course'?'courses':cur;
+ const due=h?h.activity.filter(a=>a.type==='due'&&!a.submitted).length:0;
+ $('#rail').innerHTML=`<button type="button" class="close small" data-railclose aria-label="Close menu">${ic('x')} Close</button>
+ <a class="brand" href="#/home"><img src="/emblem.png" alt=""><span><b>Laine Learn</b><small>South Laine Middle School</small></span></a>
+ ${h?`<div class="me"><div class="avatar" aria-hidden="true">${esc(initials(h.me.student?.name||h.me.name))}</div><div><b>${esc(h.me.student?.name||h.me.name)}</b><small>${esc(h.me.student?`Student · Grade ${h.me.student.grade}`:h.me.rankName)}</small></div></div>`:''}
+ <nav aria-label="Laine Learn"><ul>${NAV.map(([id,n,i])=>`<li><a href="#/${id}" ${sel===id?'aria-current="page"':''}>${ic(i)}${n}${id==='activity'&&due?`<span class="nb" aria-label="${due} due soon">${due}</span>`:''}${id==='grades'&&h?.needsGrading?`<span class="nb" aria-label="${h.needsGrading} to grade">${h.needsGrading}</span>`:''}</a></li>`).join('')}</ul>
+ <div class="sep" role="separator"></div>
+ <ul><li><a href="/#portal">${ic('portal')}SIS Portal</a></li><li><a href="/">${ic('site')}Laine ISD Website</a></li>${h?`<li><a href="/api/auth?a=logout">${ic('out')}Sign Out</a></li>`:''}</ul></nav>
+ <p class="foot">Laine ISD · Inspiring Tomorrow's Leaders</p>`;
+}
+
+/* ---------- pages ---------- */
+const page=(title,html)=>{document.title=`${title} · Laine Learn`;$('#main').innerHTML=html};
+function signin(){
+ rail();
+ page('Sign In',`<div class="signin card"><img src="/emblem.png" alt="South Laine Middle School emblem"><h1>Laine Learn</h1><p class="mute">Course sites, assignments, discussions and grades for South Laine Middle School.</p>
+ <a class="btn" href="/api/auth?a=roblox-login" data-signin>Sign in with Roblox</a>
+ <a class="btn ghost" href="/api/auth?a=login" data-signin>Sign in with Discord</a>
+ <p class="demo" style="margin-top:14px">Use the same account as the SIS Portal. By signing in, you agree to the <a href="/#terms">Terms of Service</a> and <a href="/#privacy">Privacy Policy</a>.</p></div>`);
+}
+function setupNeeded(msg){page('Setup',`<div class="card" style="max-width:640px"><h1>Laine Learn isn't set up yet</h1><p>${esc(msg)}</p><p class="mute">An Owner opens Supabase → SQL Editor → New query, pastes the contents of <code>supabase/learn.sql</code> from GitHub, and clicks Run.</p></div>`)}
+
+function institution(){
+ const h=S.home,now=new Date();
+ const hr=now.getHours(),greet=hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
+ const dueSoon=h.activity.filter(a=>a.type==='due').sort((a,b)=>a.due.localeCompare(b.due));
+ const teaching=h.courses.filter(c=>c.role==='teacher').length;
+ const anns=h.activity.filter(a=>a.type==='announcement').slice(0,4);
+ page('Institution Page',`<section class="hero" aria-labelledby="h1"><h1 id="h1">${greet}, ${esc(h.me.student?.name||h.me.name)}</h1><p>Welcome to Laine Learn · ${esc(h.term)}</p>
+ <div class="stats"><div class="stat"><b>${h.courses.length}</b><span>${h.courses.length===1?'Course':'Courses'}</span></div>
+ ${h.me.student?`<div class="stat"><b>${dueSoon.filter(a=>!a.submitted).length}</b><span>Due in the next 2 weeks</span></div>`:''}
+ ${teaching?`<div class="stat"><b>${h.needsGrading||0}</b><span>Submissions to grade</span></div>`:''}
+ <div class="stat"><b>Mon–Thu</b><span>4:00–5:40 PM Central</span></div></div></section>
+ <div class="grid g2">
+  <section class="card" aria-labelledby="dsh"><h2 id="dsh">Due Soon</h2>${dueSoon.length?`<ul class="list">${dueSoon.slice(0,6).map(a=>`<li><span class="dot" style="background:${colorOf(a.course)}"></span><div style="flex:1"><a href="#/course/${enc(a.course)}/asg/${a.id}"><b>${esc(a.title)}</b></a><div class="mute">${esc(a.course)} · due ${fmtDate(a.due)}</div></div>${a.submitted?`<span class="tag good">${esc(a.submitted)}</span>`:''}</li>`).join('')}</ul>`:'<p class="mute">Nothing due in the next two weeks.</p>'}</section>
+  <section class="card" aria-labelledby="nh"><h2 id="nh">Course Announcements</h2>${anns.length?`<ul class="list">${anns.map(a=>`<li><span class="dot" style="background:${colorOf(a.course)}"></span><div style="flex:1"><a href="#/course/${enc(a.course)}/announcements"><b>${esc(a.title)}</b></a><div class="mute">${esc(a.course)} · ${fmtWhen(a.at)}</div></div></li>`).join('')}</ul>`:'<p class="mute">No new announcements.</p>'}</section>
+  <section class="card" aria-labelledby="sch"><h2 id="sch">School News</h2><div id="news"><p class="mute">Loading…</p></div></section>
+  <section class="card" aria-labelledby="ql"><h2 id="ql">Quick Links</h2><div class="qlinks">
+   <a href="#/courses">${ic('courses')}My Courses</a><a href="#/calendar">${ic('calendar')}Calendar</a><a href="#/grades">${ic('grades')}Grades</a>
+   <a href="/#portal">${ic('portal')}SIS Portal</a><a href="/#block">${ic('calendar')}Bell Schedule</a><a href="/#calendar">${ic('site')}School Calendar</a></div></section>
+ </div>`);
+ fetch('/api/public').then(r=>r.json()).then(p=>{const n=(p.news||[]).slice(0,3);$('#news')&&($('#news').innerHTML=n.length?`<ul class="list">${n.map(x=>`<li><div><b>${esc(x.title||x.t)}</b><div class="mute">${esc(String(x.body||x.b||'').slice(0,140))}</div></div></li>`).join('')}</ul><a href="/#news">All school news</a>`:'<p class="mute">No school news yet.</p>')}).catch(()=>{$('#news')&&($('#news').innerHTML='<p class="mute">School news is unavailable right now.</p>')});
+}
+
+function activity(){
+ const h=S.home,a=h.activity;
+ const important=a.filter(x=>x.type==='needs-grading'||(x.type==='due'&&!x.submitted));
+ const recent=a.filter(x=>!important.includes(x));
+ const row=x=>{
+  const c=`<span class="mute">${esc(x.course)}</span>`;
+  if(x.type==='needs-grading')return `<li><span class="dot" style="background:${colorOf(x.course)}"></span><div style="flex:1"><a href="#/course/${enc(x.course)}/gradebook"><b>${x.count} submission${x.count===1?'':'s'} to grade</b></a><div>${c}</div></div><span class="tag warn">Needs grading</span></li>`;
+  if(x.type==='due')return `<li><span class="dot" style="background:${colorOf(x.course)}"></span><div style="flex:1"><a href="#/course/${enc(x.course)}/asg/${x.id}"><b>${esc(x.title)}</b></a><div>${c} · due ${fmtDate(x.due)}</div></div>${x.submitted?`<span class="tag good">${esc(x.submitted)}</span>`:'<span class="tag warn">Due soon</span>'}</li>`;
+  if(x.type==='announcement')return `<li><span class="dot" style="background:${colorOf(x.course)}"></span><div style="flex:1"><a href="#/course/${enc(x.course)}/announcements"><b>${esc(x.title)}</b></a><div>${c} · announcement from ${esc(x.by||'your teacher')} · ${fmtWhen(x.at)}</div><div class="md mute">${md(String(x.body||'').slice(0,240))}</div></div></li>`;
+  if(x.type==='content')return `<li><span class="dot" style="background:${colorOf(x.course)}"></span><div style="flex:1"><a href="#/course/${enc(x.course)}/item/${x.id}"><b>${esc(x.title)}</b></a><div>${c} · new ${esc(x.kind)} · ${fmtWhen(x.at)}</div></div></li>`;
+  if(x.type==='graded')return `<li><span class="dot" style="background:${colorOf(x.course)}"></span><div style="flex:1"><a href="#/course/${enc(x.course)}/asg/${x.id}"><b>${esc(x.title)}</b></a><div>${c} · graded ${fmtWhen(x.at)}</div></div><span class="tag good">${x.status==='Excused'?'Excused':x.status==='Missing'?'Missing':`${x.score} / ${x.points}`}</span></li>`;
+  return '';
+ };
+ page('Activity',`<div class="head"><h1>Activity</h1></div>
+ <section class="card" aria-labelledby="ih" style="margin-bottom:18px"><h2 id="ih">Important</h2>${important.length?`<ul class="list">${important.map(row).join('')}</ul>`:'<p class="mute">You are all caught up.</p>'}</section>
+ <section class="card" aria-labelledby="rh"><h2 id="rh">Recent</h2>${recent.length?`<ul class="list">${recent.map(row).join('')}</ul>`:'<p class="mute">Nothing new in the last two weeks.</p>'}</section>`);
+}
+
+function courses(){
+ const h=S.home;
+ const roles=[...new Set(h.courses.map(c=>c.role))];
+ let list=h.courses.filter(c=>(S.filter==='all'||c.role===S.filter)&&(!S.q||(c.course+' '+c.code+' '+(c.teacher||'')).toLowerCase().includes(S.q.toLowerCase())));
+ const card=c=>`<a class="ccard" href="#/course/${enc(c.course)}"><div class="ban" style="${bannerOf(c.course)}"><span>${esc(c.code)}</span></div><div class="bd"><h2>${esc(c.course)}</h2><div class="mute">${c.teacher?`Instructor: ${esc(c.teacher)}`:'No instructor assigned yet'}${c.sub?` · Substitute: ${esc(c.sub)}`:''}</div><div class="mute">${esc(h.term)} · Grade ${c.grades.join(' and ')}</div><div class="tags"><span class="tag">${roleName[c.role]}</span>${c.honors?'<span class="tag">Honors</span>':''}</div></div></a>`;
+ page('Courses',`<div class="head"><h1>Courses</h1><span class="mute">${esc(h.term)}</span></div>
+ ${h.courses.length?`<div class="toolbar"><label class="sr-only" for="csearch">Search your courses</label><input id="csearch" type="search" placeholder="Search your courses" value="${esc(S.q)}">
+ ${roles.length>1?`<div class="seg" role="group" aria-label="Show">${[['all','All'],...roles.map(r=>[r,roleName[r]])].map(([k,n])=>`<button type="button" data-filter="${k}" aria-pressed="${S.filter===k}">${n}</button>`).join('')}</div>`:''}
+ <div class="seg" role="group" aria-label="Layout"><button type="button" data-view="cards" aria-pressed="${S.view==='cards'}">Cards</button><button type="button" data-view="list" aria-pressed="${S.view==='list'}">List</button></div></div>
+ <div class="cgrid ${S.view==='list'?'clist':''}" id="cgrid">${list.length?list.map(card).join(''):'<p class="empty">No courses match your search.</p>'}</div>`
+ :`<div class="empty"><p><b>You aren't in any courses yet.</b></p><p>Students see their classes here once they're enrolled. Teachers see the courses they're assigned in the SIS Portal's Courses tab.</p><a class="btn" href="/#enroll">Enroll at South Laine</a></div>`}`);
+}
+
+function grades(){
+ const h=S.home;
+ if(h.me.student&&h.grades){
+  page('Grades',`<div class="head"><h1>Grades</h1><span class="mute">${esc(h.term)}</span></div>
+  <div class="tscroll"><table><caption class="sr-only">Your grades this term</caption><thead><tr><th scope="col">Course</th><th scope="col">Overall grade</th><th scope="col">Graded work</th></tr></thead><tbody>
+  ${h.grades.map(g=>`<tr><th scope="row" style="background:#fff;font-size:15px;color:var(--ink)"><a href="#/course/${enc(g.course)}/grades">${esc(g.course)}</a></th><td>${g.grade===null?'<span class="mute">No grade yet</span>':`<b>${g.grade}%</b> (${letter(g.grade)})`}</td><td>${g.graded} of ${g.total} assignments</td></tr>`).join('')}</tbody></table></div>`);
+  return;
+ }
+ const t=h.courses.filter(c=>c.role!=='student');
+ page('Grades',`<div class="head"><h1>Grades</h1><span class="mute">${esc(h.term)}</span></div>
+ ${t.length?`<div class="cgrid">${t.map(c=>{const n=h.activity.find(a=>a.type==='needs-grading'&&a.course===c.course)?.count||0;return `<a class="ccard" href="#/course/${enc(c.course)}/gradebook"><div class="ban" style="${bannerOf(c.course)}"><span>${esc(c.code)}</span></div><div class="bd"><h2>${esc(c.course)}</h2><div class="mute">Open the gradebook</div><div class="tags">${n?`<span class="tag warn">${n} to grade</span>`:'<span class="tag good">All graded</span>'}</div></div></a>`}).join('')}</div>`:'<p class="empty">No courses to show.</p>'}`);
+}
+
+function calendarView(items,{title='Calendar',heading=true}={}){
+ const now=new Date(S.home.today+'T12:00:00');
+ const m=S.calMonth||new Date(now.getFullYear(),now.getMonth(),1);S.calMonth=m;
+ const first=new Date(m.getFullYear(),m.getMonth(),1),start=new Date(first);start.setDate(1-first.getDay());
+ const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+ const on=k=>items.filter(x=>x.date===k||(x.end&&x.date<=k&&x.end>=k));
+ const sel=S.calDay||S.home.today;
+ let cells='';
+ for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=key(d),its=on(k),out=d.getMonth()!==m.getMonth();
+  cells+=`<button type="button" data-day="${k}" class="${out?'out':''} ${k===S.home.today?'today':''}" aria-pressed="${k===sel}" aria-label="${fmtDay(k)}${its.length?`, ${its.length} item${its.length>1?'s':''}`:''}"><span class="n" aria-hidden="true">${d.getDate()}</span>${its.slice(0,2).map(x=>`<span class="chip" aria-hidden="true" style="background:${x.kind==='event'?'#4a5568':colorOf(x.course)}">${esc(x.title)}</span>`).join('')}${its.length>2?`<span class="more" aria-hidden="true">+${its.length-2} more</span>`:''}${its.length?`<span class="cnt" aria-hidden="true">${its.length} item${its.length>1?'s':''}</span>`:''}</button>`}
+ const day=on(sel);
+ return `${heading?`<div class="head"><h1>${title}</h1></div>`:''}
+ <div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(260px,1fr);align-items:start" id="calwrap">
+ <section class="card" aria-labelledby="mh"><div class="head" style="margin-bottom:12px"><h2 id="mh" style="margin:0">${m.toLocaleDateString([], {month:'long',year:'numeric'})}</h2><div class="row" style="gap:6px"><button type="button" class="ghost small" data-cal="-1" aria-label="Previous month">${ic('back')}</button><button type="button" class="ghost small" data-cal="0">Today</button><button type="button" class="ghost small" data-cal="1" aria-label="Next month">${ic('chev')}</button></div></div>
+ <div class="cal">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="dow" aria-hidden="true">${d}</div>`).join('')}${cells}</div></section>
+ <section class="card" aria-live="polite" aria-labelledby="dh"><h2 id="dh">${fmtDay(sel)}</h2>${day.length?`<ul class="list">${day.map(x=>x.kind==='event'?`<li><span class="dot" style="background:#4a5568"></span><div><b>${esc(x.title)}</b><div class="mute">School calendar · ${esc(x.category||'')}${x.time?` · ${esc(x.time)}`:''}${x.place?` · ${esc(x.place)}`:''}</div></div></li>`:`<li><span class="dot" style="background:${colorOf(x.course)}"></span><div style="flex:1"><a href="#/course/${enc(x.course)}/asg/${x.id}"><b>${esc(x.title)}</b></a><div class="mute">${esc(x.course)} · due · ${x.points} points</div></div>${x.submitted?`<span class="tag good">${esc(x.submitted)}</span>`:''}</li>`).join('')}</ul>`:'<p class="mute">Nothing scheduled.</p>'}</section></div>`;
+}
+function calendar(){page('Calendar',calendarView(S.home.calendar))}
+
+/* ---------- course ---------- */
+const TABS=c=>c.role==='student'?[['content','Content'],['calendar','Calendar'],['announcements','Announcements'],['discussions','Discussions'],['grades','My Grades'],['attendance','My Attendance']]
+ :[['content','Content'],['calendar','Calendar'],['announcements','Announcements'],['discussions','Discussions'],['gradebook','Gradebook'],['attendance','Attendance'],['roster','Roster'],['seating','Seating Chart']];
+async function loadCourse(name,force){
+ if(!force&&S.course&&S.courseName===name&&Date.now()-S.courseAt<30000)return S.course;
+ S.course=await api('a=course&c='+enc(name));S.courseName=name;S.courseAt=Date.now();if(S.seat&&!S.seat.dirty)S.seat=null;return S.course;
+}
+const asgItem=(c,id)=>c.assignments.find(x=>String(x.id)===String(id));
+const subOf=(c,aid,sid)=>(c.role==='student'?c.mySubmissions:c.submissions).find(s=>String(s.assignment_id)===String(aid)&&(c.role==='student'||String(s.student_id)===String(sid)));
+const scoreOf=(c,aid,sid)=>(c.role==='student'?c.myScores:c.scores).find(s=>String(s.assignment_id)===String(aid)&&(c.role==='student'||String(s.student_id)===String(sid)));
+const scoreText=(sc,x)=>!sc?null:sc.status==='Excused'?'Excused':sc.status==='Missing'?`Missing (0/${x.points})`:`${sc.score} / ${x.points}${sc.status==='Late'?' · Late':''}`;
+
+function coursePage(tab){
+ const c=S.course,isT=c.role==='teacher';
+ const needs=isT?c.submissions.filter(s=>s.status==='Submitted').length:0;
+ const tabs=TABS(c).map(([id,n])=>`<a href="#/course/${enc(c.course)}/${id}" ${tab===id?'aria-current="page"':''}>${n}${id==='gradebook'&&needs?`<span class="nb" aria-label="${needs} to grade">${needs}</span>`:''}</a>`).join('');
+ const det=`<aside class="details" aria-label="Details and actions"><section class="card"><h2>Details &amp; Actions</h2><dl>
+  <div><dt>Instructor</dt><dd>${esc(c.teacher||'Not assigned yet')}</dd></div>${c.sub?`<div><dt>Substitute</dt><dd>${esc(c.sub)}</dd></div>`:''}
+  <div><dt>Term</dt><dd>${esc(c.term)}</dd></div><div><dt>Grade level</dt><dd>${c.grades.join(' and ')}${c.honors?' · Honors':''}</dd></div>
+  ${c.role==='student'?`<div><dt>Your grade</dt><dd>${c.myGrade===null?'No grade yet':`${c.myGrade}% (${letter(c.myGrade)})`}</dd></div>`:''}
+  <div><dt>Your role</dt><dd>${roleName[c.role]}${c.role==='viewer'?' (read-only)':''}</dd></div></dl></section>
+  <section class="card">${c.roster?`<a class="act" href="#/course/${enc(c.course)}/roster">${ic('people')} Roster (${c.roster.length})</a>`:''}
+  <a class="act" href="#/course/${enc(c.course)}/announcements">${ic('announce')} Announcements (${c.announcements.length})</a>
+  <a class="act" href="#/course/${enc(c.course)}/discussions">${ic('discuss')} Discussions (${c.threads.length})</a>
+  ${c.roster?`<a class="act" href="#/course/${enc(c.course)}/attendance">${ic('calendar')} Attendance</a><a class="act" href="#/course/${enc(c.course)}/seating">${ic('people')} Seating Chart</a>`:''}</section></aside>`;
+ let body='';
+ if(tab==='content')body=contentTab(c);
+ else if(tab==='calendar')body=calendarView(c.assignments.filter(x=>x.due_date).map(x=>({date:x.due_date,title:x.title,course:c.course,kind:'due',id:x.id,points:x.points,submitted:c.role==='student'?subOf(c,x.id)?.status||null:null})),{heading:false});
+ else if(tab==='announcements')body=annTab(c);
+ else if(tab==='discussions')body=discTab(c);
+ else if(tab==='gradebook'&&c.role!=='student')body=gradebookTab(c);
+ else if(tab==='grades'&&c.role==='student')body=myGradesTab(c);
+ else if(tab==='roster'&&c.roster)body=rosterTab(c);
+ else if(tab==='attendance')body=c.role==='student'?myAttTab(c):attTab(c);
+ else if(tab==='seating'&&c.roster)body=seatTab(c);
+ else body=contentTab(c);
+ page(c.course,`<div class="cban" style="${bannerOf(c.course)}"><div><div class="code">${esc(c.code)} · ${esc(c.term)}</div><h1>${esc(c.course)}</h1></div><a class="btn small" href="#/courses">${ic('back')} All Courses</a></div>
+ <nav class="tabs" aria-label="Course">${tabs}</nav>
+ <div class="cbody">${det}<div>${body}</div></div>`);
+ $('.tabs [aria-current]')?.scrollIntoView({inline:'center',block:'nearest'});
+}
+
+function contentTab(c){
+ const isT=c.role==='teacher';
+ const kids=pid=>c.items.filter(i=>String(i.parent_id??'')===String(pid??'')).sort((a,b)=>(a.position||0)-(b.position||0));
+ const placed=new Set(c.items.filter(i=>i.kind==='assignment').map(i=>String(i.assignment_id)));
+ const loose=c.assignments.filter(x=>!placed.has(String(x.id)));
+ const meta=i=>{
+  if(i.kind==='folder'){const n=c.items.filter(x=>String(x.parent_id)===String(i.id)).length;return `${n} item${n===1?'':'s'}`}
+  if(i.kind==='assignment'){const x=asgItem(c,i.assignment_id);if(!x)return 'From an earlier term';
+   let s=`${esc(x.category)} · ${x.points} points${x.due_date?` · Due ${fmtDate(x.due_date)}`:''}`;
+   if(c.role==='student'){const sb=subOf(c,x.id),sc=scoreOf(c,x.id);s+=sc?` <span class="tag good">${esc(scoreText(sc,x))}</span>`:sb?` <span class="tag ${sb.status==='Returned'?'warn':'good'}">${sb.status==='Returned'?'Returned to you':'Submitted'}</span>`:(x.due_date&&x.due_date<c.today?' <span class="tag bad">Past due</span>':'')}
+   else if(c.submissions){const n=c.submissions.filter(s=>String(s.assignment_id)===String(x.id)&&s.status==='Submitted').length;if(n)s+=` <span class="tag warn">${n} to grade</span>`}
+   return s}
+  if(i.kind==='link')return esc((i.url||'').replace(/^https?:\/\//,'').slice(0,50));
+  return 'Document';
+ };
+ const open=i=>i.kind==='folder'?`<button type="button" class="lnk" data-fold="${i.id}" aria-expanded="${!!S.open[i.id]}">${esc(i.title)}</button>`:i.kind==='assignment'&&i.assignment_id?`<a href="#/course/${enc(c.course)}/asg/${i.assignment_id}">${esc(i.title)}</a>`:`<a href="#/course/${enc(c.course)}/item/${i.id}">${esc(i.title)}</a>`;
+ const acts=i=>isT?`<div class="acts"><button type="button" class="icon-btn" data-vis="${i.id}" aria-label="${i.visible?'Visible to students. Hide':'Hidden from students. Show'} ${esc(i.title)}" title="${i.visible?'Visible to students':'Hidden from students'}">${ic(i.visible?'eye':'eyeoff')}</button>
+  <div class="menu"><button type="button" class="icon-btn" data-menu="${i.id}" aria-haspopup="true" aria-expanded="false" aria-label="More options for ${esc(i.title)}">${ic('more')}</button><ul hidden>
+  <li><button type="button" data-edit="${i.id}">Edit</button></li><li><button type="button" data-move="${i.id}" data-dir="-1">Move up</button></li><li><button type="button" data-move="${i.id}" data-dir="1">Move down</button></li><li><button type="button" data-movefolder="${i.id}">Move to folder…</button></li><li><button type="button" class="del" data-del="${i.id}">Delete</button></li></ul></div></div>`:'';
+ const addbar=pid=>isT?`<li class="addbar"><div class="menu"><button type="button" class="ghost small" data-menu="add-${pid??'top'}" aria-haspopup="true" aria-expanded="false">${ic('plus')} Add content${pid?' to this folder':''}</button><ul hidden>
+  <li><button type="button" data-create="folder" data-parent="${pid??''}">Folder</button></li><li><button type="button" data-create="document" data-parent="${pid??''}">Document</button></li><li><button type="button" data-create="link" data-parent="${pid??''}">Link</button></li><li><button type="button" data-create="assignment" data-parent="${pid??''}">Assignment</button></li></ul></div></li>`:'';
+ const tree=pid=>{const ks=kids(pid);return `<ul>${ks.map(i=>`<li><div class="oi"><span class="ic ${i.kind}">${ic(i.kind)}</span><div class="tx">${open(i)}<span class="meta">${meta(i)}${isT&&!i.visible?' <span class="tag hid">Hidden from students</span>':''}</span></div>${acts(i)}</div>${i.kind==='folder'&&S.open[i.id]?tree(i.id):''}</li>`).join('')}${(pid?S.open[pid]:true)?addbar(pid):''}</ul>`};
+ const empty=!c.items.length&&!loose.length;
+ return `<h2 class="sr-only">Course Content</h2>
+ ${empty&&!isT?'<p class="empty">Your teacher hasn\'t added anything to this course yet.</p>':`<div class="outline">${tree(null)}</div>`}
+ ${loose.length?`<section style="margin-top:20px" aria-labelledby="lh"><h3 id="lh">Assignments from the SIS gradebook</h3><p class="mute">${isT?'These were posted in the SIS Portal. Add them to Content to put them in a folder.':'Assignments your teacher posted.'}</p><div class="outline"><ul>${loose.map(x=>`<li><div class="oi"><span class="ic assignment">${ic('assignment')}</span><div class="tx"><a href="#/course/${enc(c.course)}/asg/${x.id}">${esc(x.title)}</a><span class="meta">${meta({kind:'assignment',assignment_id:x.id})}</span></div>${isT?`<button type="button" class="ghost small" data-place="${x.id}">Add to Content</button>`:''}</div></li>`).join('')}</ul></div></section>`:''}`;
+}
+
+function annTab(c){
+ const isT=c.role==='teacher';
+ return `<div class="head"><h2 style="margin:0">Announcements</h2>${isT?'<button type="button" data-newann>Create Announcement</button>':''}</div>
+ ${c.announcements.length?c.announcements.map(n=>`<article class="card" style="margin-bottom:14px"><div class="head" style="margin-bottom:8px"><h3 style="margin:0">${esc(n.title)}</h3>${isT?`<button type="button" class="ghost small" data-delann="${n.id}" aria-label="Delete announcement ${esc(n.title)}">Delete</button>`:''}</div><p class="mute">${esc(n.created_by||'')} · ${fmtWhen(n.created_at)}</p><div class="md">${md(n.body)}</div></article>`).join(''):'<p class="empty">No announcements yet.</p>'}`;
+}
+function discTab(c){
+ const can=c.role!=='viewer';
+ return `<div class="head"><h2 style="margin:0">Discussions</h2>${can?'<button type="button" data-newthr>Start a Discussion</button>':''}</div>
+ ${c.threads.length?`<div class="outline"><ul>${c.threads.map(t=>`<li><div class="oi"><span class="ic document">${ic('discuss')}</span><div class="tx"><a href="#/course/${enc(c.course)}/thread/${t.id}">${esc(t.title)}</a><span class="meta">Started by ${esc(t.author_name)} · ${t.replies} repl${t.replies===1?'y':'ies'} · last activity ${fmtWhen(t.lastAt)}${t.locked?' <span class="tag">Closed</span>':''}</span></div></div></li>`).join('')}</ul></div>`:'<p class="empty">No discussions yet.</p>'}`;
+}
+function gradebookTab(c){
+ const isT=c.role==='teacher',A=c.assignments;
+ if(!c.roster.length)return '<h2>Gradebook</h2><p class="empty">No students are enrolled in this course yet.</p>';
+ const head=`<tr><th scope="col">Student</th>${A.map(x=>`<th scope="col"><a href="#/course/${enc(c.course)}/asg/${x.id}">${esc(x.title)}</a><div class="mute" style="font-weight:500">${x.points} pts${x.due_date?` · ${fmtDate(x.due_date)}`:''}</div></th>`).join('')}<th scope="col">Course grade</th></tr>`;
+ const rows=c.roster.map(st=>{
+  const g=c.courseGrades.find(r=>String(r.student_id)===String(st.id));
+  return `<tr><th scope="row" style="background:#fff;color:var(--ink);font-size:15px">${esc(st.name)}<div class="mute" style="font-weight:500">${esc(st.roblox)} · Grade ${st.grade}</div></th>${A.map(x=>{const sc=scoreOf(c,x.id,st.id),sb=subOf(c,x.id,st.id);
+   const label=sc?(sc.status==='Excused'?'Excused':sc.status==='Missing'?'Missing':`${sc.score}`):sb?(sb.status==='Submitted'?'Needs grading':sb.status==='Returned'?'Returned':'—'):'—';
+   const need=sb&&sb.status==='Submitted';
+   return `<td>${isT?`<button type="button" class="${need?'need':''}" data-grade="${x.id}" data-st="${st.id}" aria-label="${esc(st.name)}, ${esc(x.title)}: ${esc(label)}. Open grading">${esc(label)}</button>`:esc(label)}</td>`}).join('')}<td>${isT?`<button type="button" data-cgrade="${st.id}" aria-label="${esc(st.name)} course grade: ${g?g.grade+'%':'none'}. Change"><b>${g?`${g.grade}%`:'—'}</b>${g?` ${letter(g.grade)}`:''}</button>`:`<b>${g?`${g.grade}%`:'—'}</b>${g?` ${letter(g.grade)}`:''}`}</td></tr>`}).join('');
+ return `<div class="head"><h2 style="margin:0">Gradebook</h2>${isT?'<button type="button" class="ghost small" data-create="assignment" data-parent="">Add Assignment</button>':''}</div>
+ ${A.length?`<div class="tscroll"><table class="gb"><caption class="sr-only">Gradebook for ${esc(c.course)}</caption><thead>${head}</thead><tbody>${rows}</tbody></table></div><p class="mute" style="margin-top:10px">${isT?'Select a cell to see the submission and grade it. ':''}Course grades update from assignment scores and appear in the SIS Portal and in Roblox.</p>`:'<p class="empty">No assignments yet this term.</p>'}`;
+}
+function myGradesTab(c){
+ const A=c.assignments;
+ return `<div class="head"><h2 style="margin:0">My Grades</h2><span class="tag ${c.myGrade===null?'':'good'}">${c.myGrade===null?'No grade yet':`Overall: ${c.myGrade}% (${letter(c.myGrade)})`}</span></div>
+ ${A.length?`<div class="tscroll"><table><caption class="sr-only">Your grades in ${esc(c.course)}</caption><thead><tr><th scope="col">Assignment</th><th scope="col">Due</th><th scope="col">Status</th><th scope="col">Score</th><th scope="col">Feedback</th></tr></thead><tbody>
+ ${A.map(x=>{const sc=scoreOf(c,x.id),sb=subOf(c,x.id);return `<tr><td><a href="#/course/${enc(c.course)}/asg/${x.id}">${esc(x.title)}</a><div class="mute">${esc(x.category)}</div></td><td>${x.due_date?fmtDate(x.due_date):'—'}</td><td>${sc?'<span class="tag good">Graded</span>':sb?`<span class="tag ${sb.status==='Returned'?'warn':''}">${sb.status==='Returned'?'Returned':'Submitted'}</span>`:x.due_date&&x.due_date<c.today?'<span class="tag bad">Past due</span>':'<span class="tag">Not submitted</span>'}</td><td>${sc?`<b>${esc(scoreText(sc,x))}</b>${sc.score!==null&&sc.score!==undefined?` <span class="mute">(${pct(sc.score,x.points)}%)</span>`:''}`:`<span class="mute">— / ${x.points}</span>`}</td><td>${sc?.feedback?esc(sc.feedback):'<span class="mute">—</span>'}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">No assignments yet this term.</p>'}`;
+}
+function rosterTab(c){
+ return `<div class="head"><h2 style="margin:0">Roster</h2><span class="mute">${c.roster.length} student${c.roster.length===1?'':'s'}</span></div>
+ ${c.roster.length?`<div class="tscroll"><table><caption class="sr-only">Students in ${esc(c.course)}</caption><thead><tr><th scope="col">Student</th><th scope="col">Roblox</th><th scope="col">Grade level</th><th scope="col">Discord</th><th scope="col">Course grade</th></tr></thead><tbody>${c.roster.map(st=>{const g=c.courseGrades.find(r=>String(r.student_id)===String(st.id));return `<tr><td><b>${esc(st.name)}</b></td><td>${esc(st.roblox)}</td><td>${st.grade}</td><td>${st.discord?'Connected':'<span class="mute">Not connected</span>'}</td><td>${g?`${g.grade}% (${letter(g.grade)})`:'—'}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">No students are enrolled in this course yet.</p>'}`;
+}
+
+/* ---------- attendance ---------- */
+const ATT={P:'Present',T:'Tardy',A:'Absent'};
+const attStats=rows=>{const n={P:0,T:0,A:0};rows.forEach(r=>n[r.status]!==undefined&&n[r.status]++);const tot=n.P+n.T+n.A;return {...n,tot,rate:tot?Math.round((n.P+n.T)/tot*100):null}};
+function attTab(c){
+ const isT=c.role==='teacher',d=S.attDate||c.today;
+ const day=st=>c.attendance.find(r=>String(r.student_id)===String(st.id)&&r.date===d);
+ const dates=[...new Set(c.attendance.map(r=>r.date))].sort().reverse();
+ if(!c.roster.length)return '<h2>Attendance</h2><p class="empty">No students are enrolled in this course yet.</p>';
+ return `<div class="head"><h2 style="margin:0">Attendance</h2><span class="mute">Saved to the same attendance records as the SIS Portal and Roblox check-in.</span></div>
+ <form id="attform" class="card" style="margin-bottom:18px"><div class="row" style="margin-bottom:12px"><label style="flex:0 1 220px">Class date<input type="date" name="date" value="${esc(d)}" max="${esc(c.today)}" data-attdate></label>${isT?'<button type="button" class="ghost" data-allp>Mark Everyone Present</button>':''}</div>
+ <div class="tscroll"><table><caption class="sr-only">Attendance on ${fmtDay(d)}</caption><thead><tr><th scope="col">Student</th><th scope="col">Status</th><th scope="col">Term so far</th></tr></thead><tbody>
+ ${c.roster.map(st=>{const r=day(st),s=attStats(c.attendance.filter(x=>String(x.student_id)===String(st.id)));
+  return `<tr><th scope="row" style="background:#fff;color:var(--ink);font-size:15px">${esc(st.name)}<div class="mute" style="font-weight:500">${esc(st.roblox)}</div></th><td>${isT?`<fieldset class="attpick"><legend class="sr-only">${esc(st.name)}</legend>${['P','T','A',''].map(k=>`<label><input type="radio" name="s-${st.id}" value="${k}" ${(r?.status||'')===k?'checked':''}><span>${k?ATT[k]:'Not taken'}</span></label>`).join('')}</fieldset>`:r?`<span class="tag ${r.status==='P'?'good':r.status==='T'?'warn':'bad'}">${ATT[r.status]}</span>`:'<span class="mute">Not taken</span>'}</td><td>${s.tot?`${s.rate}% attended <span class="mute">(${s.P} present, ${s.T} tardy, ${s.A} absent)</span>`:'<span class="mute">No records yet</span>'}</td></tr>`}).join('')}</tbody></table></div>
+ ${isT?'<div style="margin-top:14px"><button type="submit">Save Attendance</button></div>':''}</form>
+ <section class="card" aria-labelledby="ahh"><h3 id="ahh">Class Days This Term</h3>${dates.length?`<ul class="list">${dates.slice(0,20).map(x=>{const s=attStats(c.attendance.filter(r=>r.date===x));return `<li><div style="flex:1"><button type="button" class="lnk" data-attpick="${x}"><b>${fmtDay(x)}</b></button><div class="mute">${s.P} present · ${s.T} tardy · ${s.A} absent</div></div></li>`}).join('')}</ul>`:'<p class="mute">No attendance taken yet this term.</p>'}</section>`;
+}
+function myAttTab(c){
+ const rows=[...(c.myAttendance||[])].sort((a,b)=>b.date.localeCompare(a.date)),s=attStats(rows);
+ return `<div class="head"><h2 style="margin:0">My Attendance</h2>${s.tot?`<span class="tag ${s.rate>=90?'good':s.rate>=75?'warn':'bad'}">${s.rate}% attended</span>`:''}</div>
+ ${rows.length?`<div class="tscroll"><table><caption class="sr-only">Your attendance in ${esc(c.course)}</caption><thead><tr><th scope="col">Date</th><th scope="col">Status</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${fmtDay(r.date)}</td><td><span class="tag ${r.status==='P'?'good':r.status==='T'?'warn':'bad'}">${ATT[r.status]}</span></td></tr>`).join('')}</tbody></table></div><p class="mute" style="margin-top:10px">${s.P} present · ${s.T} tardy · ${s.A} absent this term.</p>`:'<p class="empty">No attendance has been taken for you in this course yet.</p>'}`;
+}
+
+/* ---------- roster report ---------- */
+function rosterRows(c){
+ return c.roster.map(st=>{const s=attStats(c.attendance.filter(r=>String(r.student_id)===String(st.id))),g=c.courseGrades.find(r=>String(r.student_id)===String(st.id));
+  const missing=c.assignments.filter(x=>{const sc=scoreOf(c,x.id,st.id);return sc?.status==='Missing'||(!sc&&!subOf(c,x.id,st.id)&&x.due_date&&x.due_date<c.today)}).length;
+  const seat=c.seating?Object.entries(c.seating.seats||{}).find(([k,v])=>String(v)===String(st.id)):null;
+  return {st,s,g,missing,seat:seat?`Row ${+seat[0].split('-')[0]+1}, Seat ${+seat[0].split('-')[1]+1}`:''}});
+}
+function rosterTab(c){
+ const rows=rosterRows(c);
+ return `<div class="head"><h2 style="margin:0">Roster</h2><div class="row" style="gap:8px">${c.roster.length?'<button type="button" class="ghost small" data-csv>Download CSV</button><button type="button" class="small" data-print>Print Roster Report</button>':''}</div></div>
+ <div class="printhead"><h2>${esc(c.course)} · Roster Report</h2><p>${esc(c.code)} · ${esc(c.term)} · Instructor: ${esc(c.teacher||'Not assigned')} · Printed ${fmtDay(c.today)}</p></div>
+ ${c.roster.length?`<div class="tscroll"><table><caption class="sr-only">Students in ${esc(c.course)}</caption><thead><tr><th scope="col">Student</th><th scope="col">Roblox</th><th scope="col">Grade level</th><th scope="col">Course grade</th><th scope="col">Attendance</th><th scope="col">Missing work</th><th scope="col">Seat</th><th scope="col">Discord</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr><td><b>${esc(r.st.name)}</b></td><td>${esc(r.st.roblox)}</td><td>${r.st.grade}</td><td>${r.g?`${r.g.grade}% (${letter(r.g.grade)})`:'—'}</td><td>${r.s.tot?`${r.s.rate}% <span class="mute">(${r.s.P}P ${r.s.T}T ${r.s.A}A)</span>`:'—'}</td><td>${r.missing?`<span class="tag bad">${r.missing}</span>`:'0'}</td><td>${esc(r.seat||'—')}</td><td>${r.st.discord?'Connected':'<span class="mute">No</span>'}</td></tr>`).join('')}</tbody></table></div>
+ <p class="mute" style="margin-top:10px">${c.roster.length} student${c.roster.length===1?'':'s'} · class average ${(()=>{const gs=rows.filter(r=>r.g).map(r=>r.g.grade);return gs.length?Math.round(gs.reduce((a,b)=>a+b,0)/gs.length)+'%':'—'})()} · attendance ${(()=>{const s=attStats(c.attendance);return s.tot?s.rate+'%':'—'})()}</p>`:'<p class="empty">No students are enrolled in this course yet.</p>'}`;
+}
+function rosterCSV(c){
+ const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+ const lines=[['Student','Roblox username','Grade level','Course grade (%)','Letter','Attendance (%)','Present','Tardy','Absent','Missing work','Seat','Discord connected']];
+ for(const r of rosterRows(c))lines.push([r.st.name,r.st.roblox,r.st.grade,r.g?r.g.grade:'',r.g?letter(r.g.grade):'',r.s.rate??'',r.s.P,r.s.T,r.s.A,r.missing,r.seat,r.st.discord?'Yes':'No']);
+ const blob=new Blob([lines.map(l=>l.map(q).join(',')).join('\r\n')],{type:'text/csv'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${c.code} Roster ${c.today}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+
+/* ---------- seating chart ---------- */
+function seatState(c){
+ if(!S.seat||S.seat.course!==c.course){const sv=c.seating||{rows:4,cols:6,seats:{},front:'top'};S.seat={course:c.course,rows:sv.rows,cols:sv.cols,front:sv.front||'top',seats:{...(sv.seats||{})},pick:null,dirty:false}}
+ // Drop seats for students no longer in the course
+ for(const [k,v] of Object.entries(S.seat.seats))if(!c.roster.some(s=>String(s.id)===String(v)))delete S.seat.seats[k];
+ return S.seat;
+}
+function seatTab(c){
+ const isT=c.role==='teacher',z=seatState(c),name=id=>c.roster.find(s=>String(s.id)===String(id))?.name||'';
+ const nm=id=>{const p=name(id).split(' ');return `${esc(p[0])}<span class="ln"> ${esc(p.slice(1).join(' '))}</span>`};
+ const seated=new Set(Object.values(z.seats).map(String)),free=c.roster.filter(s=>!seated.has(String(s.id)));
+ if(!c.roster.length)return '<h2>Seating Chart</h2><p class="empty">No students are enrolled in this course yet.</p>';
+ let grid='';
+ for(let r=0;r<z.rows;r++)for(let k=0;k<z.cols;k++){const key=`${r}-${k}`,id=z.seats[key];const sel=z.pick&&((z.pick.seat===key)||(id&&String(z.pick.st)===String(id)));
+  grid+=isT?`<button type="button" class="seat ${id?'full':''} ${sel?'sel':''}" data-seat="${key}" draggable="${id?'true':'false'}" aria-label="Row ${r+1}, seat ${k+1}: ${id?esc(name(id)):'empty'}${z.pick?'. Place selected student here':''}">${id?`<b aria-hidden="true">${nm(id)}</b>`:'<span aria-hidden="true">Empty</span>'}<small aria-hidden="true">R${r+1}·S${k+1}</small></button>`
+   :`<div class="seat ${id?'full':''}" role="img" aria-label="Row ${r+1}, seat ${k+1}: ${id?esc(name(id)):'empty'}">${id?`<b aria-hidden="true">${nm(id)}</b>`:'<span aria-hidden="true">Empty</span>'}<small aria-hidden="true">R${r+1}·S${k+1}</small></div>`}
+ const front=`<div class="front" aria-hidden="true">Front of the room</div>`;
+ return `<div class="head"><h2 style="margin:0">Seating Chart</h2>${isT?`<span class="mute" id="seatstatus" aria-live="polite">${z.dirty?'Unsaved changes':c.seating?`Saved${c.seating.updated_by?' by '+esc(c.seating.updated_by):''}`:'Not saved yet'}</span>`:''}</div>
+ ${isT?`<div class="card" style="margin-bottom:16px"><div class="row"><label style="flex:0 1 130px">Rows<select data-seatrows>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option ${n===z.rows?'selected':''}>${n}</option>`).join('')}</select></label><label style="flex:0 1 150px">Seats per row<select data-seatcols>${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option ${n===z.cols?'selected':''}>${n}</option>`).join('')}</select></label><label style="flex:0 1 190px">Front of the room<select data-seatfront><option value="top" ${z.front==='top'?'selected':''}>At the top</option><option value="bottom" ${z.front==='bottom'?'selected':''}>At the bottom</option></select></label>
+ <button type="button" class="ghost small" data-seatfill="az">Fill A–Z</button><button type="button" class="ghost small" data-seatfill="shuffle">Shuffle</button><button type="button" class="ghost small" data-seatfill="clear">Clear</button><button type="button" data-seatsave ${z.dirty?'':'disabled'}>Save Seating Chart</button></div>
+ <p class="demo" style="margin:10px 0 0">Drag a student onto a seat, or select a student and then select a seat. Dropping on a taken seat swaps the two students. ${z.pick?'<b>A student is selected:</b> choose a seat, or <button type="button" class="lnk" data-seatunseat>move them to Unseated</button>.':''}</p></div>`:''}
+ <div class="seatwrap">${z.front==='top'?front:''}<div class="seats" style="grid-template-columns:repeat(${z.cols},minmax(0,1fr))">${grid}</div>${z.front==='bottom'?front:''}</div>
+ <section class="card" style="margin-top:16px" aria-labelledby="unh" data-unseated><h3 id="unh">Unseated (${free.length})</h3>${free.length?`<div class="chips">${free.map(s=>isT?`<button type="button" class="chip-st ${z.pick&&String(z.pick.st)===String(s.id)&&!z.pick.seat?'sel':''}" data-pickst="${s.id}" draggable="true" aria-pressed="${!!(z.pick&&String(z.pick.st)===String(s.id)&&!z.pick.seat)}">${esc(s.name)}</button>`:`<span class="tag">${esc(s.name)}</span>`).join('')}</div>`:'<p class="mute">Everyone has a seat.</p>'}</section>`;
+}
+function seatRender(focusSel){coursePage('seating');if(focusSel){const f=$(focusSel);f?.focus()}}
+function seatPlace(st,key){
+ const z=S.seat;const from=Object.keys(z.seats).find(k=>String(z.seats[k])===String(st));const other=z.seats[key];
+ if(from===key)return;
+ z.seats[key]=Number(st);
+ if(from){if(other!==undefined)z.seats[from]=other;else delete z.seats[from]}
+ z.dirty=true;z.pick=null;
+ const nm=S.course.roster.find(s=>String(s.id)===String(st))?.name;
+ seatRender(`[data-seat="${key}"]`);toast(`${nm} is now in row ${+key.split('-')[0]+1}, seat ${+key.split('-')[1]+1}${other!==undefined&&from?' (swapped)':''}.`);
+}
+let dragSt=null;
+document.addEventListener('dragstart',e=>{const b=e.target.closest('[data-pickst],[data-seat]');if(!b||!S.seat)return;dragSt=b.dataset.pickst||S.seat.seats[b.dataset.seat];if(!dragSt){e.preventDefault();return}e.dataTransfer.setData('text/plain',String(dragSt));e.dataTransfer.effectAllowed='move'});
+document.addEventListener('dragover',e=>{if(dragSt&&e.target.closest('[data-seat],[data-unseated]')){e.preventDefault();e.target.closest('[data-seat],[data-unseated]').classList.add('over')}});
+document.addEventListener('dragleave',e=>{e.target.closest?.('[data-seat],[data-unseated]')?.classList.remove('over')});
+document.addEventListener('drop',e=>{const t=e.target.closest('[data-seat],[data-unseated]');if(!dragSt||!t)return;e.preventDefault();const st=dragSt;dragSt=null;
+ if(t.dataset.seat)seatPlace(st,t.dataset.seat);else{const z=S.seat,k=Object.keys(z.seats).find(k=>String(z.seats[k])===String(st));if(k){delete z.seats[k];z.dirty=true;seatRender()}}});
+document.addEventListener('dragend',()=>{dragSt=null;$$('.over').forEach(x=>x.classList.remove('over'))});
+
+/* ---------- side panel (peek) ---------- */
+let peekReturn=null;
+function peek(title,html,{wide}={}){
+ if(!peekReturn){const a=document.activeElement;peekReturn=a?.closest('.menu ul')?a.closest('.menu').querySelector('[data-menu]'):a}
+ $('#layer').innerHTML=`<div class="scrim" data-peekclose></div><div class="peek" role="dialog" aria-modal="true" aria-labelledby="pk-t" style="${wide?'width:min(900px,100vw)':''}"><header><h2 id="pk-t">${title}</h2><button type="button" class="icon-btn" data-peekclose aria-label="Close">${ic('x')}</button></header><div class="pbody">${html}</div></div>`;
+ document.body.style.overflow='hidden';
+ for(const el of [$('.app'),$('.topbar')])el.setAttribute('inert','');
+ setTimeout(()=>{($('.peek [autofocus]')||$('.peek header button')).focus()},0);
+}
+function closePeek(fromRoute){
+ if(!$('#layer').innerHTML)return;
+ $('#layer').innerHTML='';document.body.style.overflow='';
+ for(const el of [$('.app'),$('.topbar')])el.removeAttribute('inert');
+ const r=peekReturn;peekReturn=null;
+ if(!fromRoute&&/\/(item|asg|thread)\//.test(location.hash)){history.replaceState(null,'',location.hash.replace(/\/(item|asg|thread)\/.*$/,'')) ;route(true);return}
+ if(r&&document.contains(r)&&r.offsetParent!==null)r.focus();else{const h1=$('#main h1');(h1||$('#main')).focus()}
+}
+
+function itemPeek(c,id){
+ const i=c.items.find(x=>String(x.id)===String(id));
+ if(!i)return peek('Not found','<p>This item was removed or is hidden.</p>');
+ if(i.kind==='assignment'&&i.assignment_id){location.hash=`#/course/${enc(c.course)}/asg/${i.assignment_id}`;return}
+ const isT=c.role==='teacher';
+ const body=i.kind==='link'?`${i.body?`<div class="md">${md(i.body)}</div>`:''}<p><a class="btn" href="${esc(i.url)}" target="_blank" rel="noopener">Open link<span class="sr-only"> (opens in a new tab)</span></a></p><p class="mute">${esc(i.url)}</p>`
+  :i.kind==='folder'?'<p>Folders hold course content.</p>':`<div class="md">${i.body?md(i.body):'<p class="mute">This document is empty.</p>'}</div>`;
+ peek(esc(i.title),`<p class="facts"><span><b>${i.kind==='link'?'Link':i.kind==='folder'?'Folder':'Document'}</b></span><span>Added ${fmtDate(i.created_at)}${i.created_by?` by ${esc(i.created_by)}`:''}</span>${isT&&!i.visible?'<span class="tag hid">Hidden from students</span>':''}</p>${body}${isT?`<p style="margin-top:20px"><button type="button" class="ghost" data-edit="${i.id}">Edit</button></p>`:''}`);
+}
+
+function asgPeek(c,aid,focusSt){
+ const x=asgItem(c,aid);
+ if(!x)return peek('Not found','<p>This assignment was removed, is hidden, or belongs to an earlier term.</p>');
+ const isT=c.role==='teacher',isS=c.role==='student';
+ const facts=`<p class="facts"><span><b>Due</b> ${x.due_date?fmtDate(x.due_date):'No due date'}</span><span><b>Points</b> ${x.points}</span><span><b>Category</b> ${esc(x.category)}</span>${x.created_by?`<span><b>Posted by</b> ${esc(x.created_by)}</span>`:''}</p>`;
+ const ins=`<section aria-labelledby="insh"><h3 id="insh">Instructions</h3><div class="md">${x.description?md(x.description):'<p class="mute">No instructions.</p>'}</div></section>`;
+ let extra='';
+ if(isS){
+  const sb=subOf(c,x.id),sc=scoreOf(c,x.id);
+  const canSubmit=!sc&&(!sb||sb.status!=='Graded');
+  extra=`<section style="margin-top:22px" aria-labelledby="ysh"><h3 id="ysh">Your Work</h3>
+  ${sc?`<div class="box" style="margin-bottom:14px"><b>Grade:</b> ${esc(scoreText(sc,x))}${sc.score!==null&&sc.score!==undefined?` (${pct(sc.score,x.points)}%)`:''}${sc.feedback?`<div style="margin-top:8px"><b>Feedback from your teacher</b><div class="md">${md(sc.feedback)}</div></div>`:''}</div>`:''}
+  ${sb?`<div class="box" style="margin-bottom:14px"><b>${sb.status==='Returned'?'Returned to you. You can submit again.':'Submitted'}</b> ${fmtWhen(sb.submitted_at)}${sb.late?' <span class="tag warn">Late</span>':''} · attempt ${sb.attempt}${sb.body?`<div class="md" style="margin-top:8px">${md(sb.body)}</div>`:''}${sb.url?`<p><a href="${esc(sb.url)}" target="_blank" rel="noopener">${esc(sb.url)}</a></p>`:''}</div>`:''}
+  ${canSubmit?`<form id="subform" data-asg="${x.id}"><label>Your answer<textarea name="body" maxlength="10000" ${!sb?'autofocus':''}>${sb&&sb.status==='Submitted'?esc(sb.body||''):''}</textarea></label><label>Link to your work (optional)<input name="url" type="url" inputmode="url" placeholder="https://" value="${sb&&sb.status==='Submitted'?esc(sb.url||''):''}"></label>
+  ${x.due_date&&x.due_date<c.today?'<p class="demo">This assignment was due on '+fmtDate(x.due_date)+'. If you submit now, it will be marked late.</p>':''}<div><button type="submit">${sb&&sb.status==='Submitted'?'Update Submission':'Submit'}</button></div></form>`:'<p class="mute">This assignment has been graded.</p>'}</section>`;
+ } else {
+  const roster=c.roster||[];
+  const list=focusSt?roster.filter(s=>String(s.id)===String(focusSt)):roster;
+  const subd=roster.filter(s=>subOf(c,x.id,s.id)).length,grd=roster.filter(s=>scoreOf(c,x.id,s.id)).length;
+  extra=`${isT?`<p class="row" style="margin-top:18px"><button type="button" class="ghost" data-editasg="${x.id}">Edit Assignment</button>${!c.items.some(i=>String(i.assignment_id)===String(x.id))?`<button type="button" class="ghost" data-place="${x.id}">Add to Content</button>`:''}</p>`:''}
+  <section style="margin-top:22px" aria-labelledby="sbh"><h3 id="sbh">Submissions</h3><p class="mute">${subd} of ${roster.length} submitted · ${grd} graded${focusSt?` · <button type="button" class="lnk" data-allsubs="${x.id}">Show all students</button>`:''}</p>
+  ${list.map(st=>{const sb=subOf(c,x.id,st.id),sc=scoreOf(c,x.id,st.id);
+   const state=sc?`<span class="tag good">${esc(scoreText(sc,x))}</span>`:sb?`<span class="tag ${sb.status==='Submitted'?'warn':''}">${sb.status==='Submitted'?'Needs grading':sb.status}</span>`:'<span class="tag">Not submitted</span>';
+   return `<details class="subrow" ${focusSt||(sb&&sb.status==='Submitted'&&list.length<=12)?'open':''}><summary>${esc(st.name)} <span class="mute" style="font-weight:500">${esc(st.roblox)}</span> ${state}${sb?.late?' <span class="tag warn">Late</span>':''}</summary>
+   ${sb?`<div class="box" style="margin-bottom:12px"><div class="mute">Submitted ${fmtWhen(sb.submitted_at)} · attempt ${sb.attempt}</div>${sb.body?`<div class="md" style="margin-top:6px">${md(sb.body)}</div>`:''}${sb.url?`<p><a href="${esc(sb.url)}" target="_blank" rel="noopener">${esc(sb.url)}</a></p>`:''}</div>`:''}
+   ${isT?`<form class="gradeform" data-asg="${x.id}" data-st="${st.id}"><div class="row"><label>Score (out of ${x.points})<input name="score" type="number" inputmode="decimal" min="0" max="${x.points*2}" step="0.5" value="${sc&&sc.score!==null&&sc.score!==undefined?esc(sc.score):''}"></label>
+   <label>Status<select name="status">${['Graded','Late','Missing','Excused'].map(s=>`<option ${((sc?.status)||(sb?.late?'Late':'Graded'))===s?'selected':''}>${s}</option>`).join('')}</select></label></div>
+   <label>Feedback<textarea name="feedback" maxlength="2000" style="min-height:80px">${esc(sc?.feedback||'')}</textarea></label>
+   ${st.discord?'<label class="check"><input type="checkbox" name="notify" checked> Send the grade to the student on Discord</label>':''}
+   <div class="row"><button type="submit">Save Grade</button>${sb&&sb.status!=='Returned'?`<button type="button" class="ghost" data-return="${x.id}" data-st="${st.id}">Return for Resubmission</button>`:''}</div></form>`:''}</details>`}).join('')||(focusSt?`<p class="mute">That student isn't in this course. <button type="button" class="lnk" data-allsubs="${x.id}">Show all students</button></p>`:'<p class="mute">No students are enrolled yet.</p>')}</section>`;
+ }
+ peek(esc(x.title),facts+ins+extra,{wide:!isS});
+}
+
+async function threadPeek(c,id){
+ let t;try{t=await api('a=thread&id='+enc(id))}catch(e){return peek('Not found',`<p>${esc(e.message)}</p>`)}
+ const isT=c.role==='teacher',canPost=c.role!=='viewer'&&(!t.thread.locked||isT);
+ const mine=p=>p.author_id===t.me;
+ peek(esc(t.thread.title),`<article class="post"><div class="by"><span class="avatar" aria-hidden="true" style="width:30px;height:30px;font-size:12px">${esc(initials(t.thread.author_name))}</span><span><b>${esc(t.thread.author_name)}</b> <span class="mute">started this · ${fmtWhen(t.thread.created_at)}</span></span></div>${t.thread.body?`<div class="md">${md(t.thread.body)}</div>`:''}</article>
+ ${isT||(mine(t.thread)&&!t.posts.length)?`<p class="row">${isT?`<button type="button" class="ghost small" data-lock="${t.thread.id}" data-locked="${t.thread.locked?1:0}">${t.thread.locked?'Reopen Discussion':'Close Discussion'}</button>`:''}<button type="button" class="ghost small" data-delthr="${t.thread.id}">Delete Discussion</button></p>`:''}
+ <h3>${t.posts.length} repl${t.posts.length===1?'y':'ies'}</h3>
+ ${t.posts.map(p=>`<article class="post"><div class="by"><span class="avatar" aria-hidden="true" style="width:30px;height:30px;font-size:12px">${esc(initials(p.author_name))}</span><span><b>${esc(p.author_name)}</b> <span class="mute">${fmtWhen(p.created_at)}</span></span>${isT||mine(p)?`<button type="button" class="ghost small" style="margin-left:auto" data-delpost="${p.id}" data-thr="${t.thread.id}" aria-label="Delete reply from ${esc(p.author_name)}">Delete</button>`:''}</div><div class="md">${md(p.body)}</div></article>`).join('')}
+ ${canPost?`<form id="replyform" data-thr="${t.thread.id}"><label>Your reply<textarea name="body" required maxlength="4000"></textarea></label><div><button type="submit">Post Reply</button></div></form>`:t.thread.locked?'<p class="mute">This discussion is closed.</p>':''}`);
+}
+
+/* ---------- editors ---------- */
+function folderOptions(c,sel,skip){
+ const out=['<option value="">Top level of Content</option>'];
+ const walk=(pid,depth)=>c.items.filter(i=>i.kind==='folder'&&String(i.parent_id??'')===String(pid??'')&&String(i.id)!==String(skip)).sort((a,b)=>a.position-b.position).forEach(f=>{out.push(`<option value="${f.id}" ${String(sel??'')===String(f.id)?'selected':''}>${'— '.repeat(depth)}${esc(f.title)}</option>`);walk(f.id,depth+1)});
+ walk(null,1);return out.join('');
+}
+function itemEditor(c,kind,parent,item){
+ const it=item||{},isNew=!item;
+ const name={folder:'Folder',document:'Document',link:'Link',assignment:'Assignment'}[kind];
+ if(kind==='assignment'){
+  const x=item?asgItem(c,item.assignment_id||item.id)||{}:{};
+  return peek(`${isNew?'Create':'Edit'} Assignment`,`<form id="asgform" data-id="${x.id||''}" data-parent="${esc(parent??'')}">
+  <label>Title<input name="title" required maxlength="120" value="${esc(x.title||'')}" autofocus></label>
+  <label>Instructions<textarea name="description" maxlength="5000" placeholder="What should students do? You can use **bold**, lists and links.">${esc(x.description||'')}</textarea></label>
+  <div class="row"><label>Due date<input name="due_date" type="date" value="${esc(x.due_date||'')}"></label><label>Points<input name="points" type="number" min="1" max="1000" required value="${esc(x.points||100)}"></label>
+  <label>Category<select name="category">${['Classwork','Homework','Quiz','Test','Project'].map(k=>`<option ${x.category===k?'selected':''}>${k}</option>`).join('')}</select></label></div>
+  ${isNew?`<label>Folder<select name="parent_id">${folderOptions(c,parent)}</select></label>`:''}
+  <label class="check"><input type="checkbox" name="visible" ${(item?(c.items.find(i=>String(i.assignment_id)===String(x.id))?.visible!==false):true)?'checked':''}> Visible to students</label>
+  <p class="demo">Scores go into the SIS gradebook and the course grade, and students can see the assignment in Roblox.</p>
+  <div class="row"><button type="submit">${isNew?'Create Assignment':'Save Changes'}</button>${!isNew?`<button type="button" class="danger" data-delasg="${x.id}">Delete Assignment</button>`:''}</div></form>`);
+ }
+ peek(`${isNew?'Create':'Edit'} ${name}`,`<form id="itemform" data-kind="${kind}" data-id="${it.id||''}">
+ <label>Title<input name="title" required maxlength="140" value="${esc(it.title||'')}" autofocus></label>
+ ${kind==='link'?`<label>Link<input name="url" type="url" inputmode="url" required placeholder="https://" value="${esc(it.url||'')}"></label>`:''}
+ ${kind!=='folder'?`<label>${kind==='document'?'Text':'Description (optional)'}<textarea name="body" maxlength="${kind==='document'?20000:1000}" style="min-height:${kind==='document'?'260px':'100px'}" placeholder="${kind==='document'?'Write your lesson. Use # for headings, **bold**, *italics*, - for bullet lists, and paste links.':''}">${esc(it.body||'')}</textarea></label>`:''}
+ <label>Folder<select name="parent_id">${folderOptions(c,isNew?parent:it.parent_id,it.id)}</select></label>
+ <label class="check"><input type="checkbox" name="visible" ${it.visible===false?'':'checked'}> Visible to students</label>
+ <div><button type="submit">${isNew?`Create ${name}`:'Save Changes'}</button></div></form>`);
+}
+
+/* ---------- router ---------- */
+async function route(keepPeek){
+ const parts=location.hash.replace(/^#\/?/,'').split('/').map(decodeURIComponent);
+ const view=parts[0]||'home';
+ $('#rail').classList.remove('open');$('#railbtn').setAttribute('aria-expanded','false');
+ if(!S.home)return;
+ if(!keepPeek)closePeek(true);
+ rail();
+ if(view==='course'&&parts[1]){
+  const name=parts[1];
+  try{await loadCourse(name)}catch(e){if(e.status===503)return setupNeeded(e.message);page('Course',`<p class="empty">${esc(e.message)}</p><p><a href="#/courses">Back to Courses</a></p>`);return}
+  const sub=parts[2]||'content';
+  const tab=['item','asg','thread'].includes(sub)?(sub==='thread'?'discussions':S.lastTab||'content'):sub;
+  if(!['item','asg','thread'].includes(sub))S.lastTab=sub;
+  coursePage(tab);
+  if(sub==='item')itemPeek(S.course,parts[3]);
+  else if(sub==='asg')asgPeek(S.course,parts[3],parts[4]);
+  else if(sub==='thread')threadPeek(S.course,parts[3]);
+  else focusMain();
+  return;
+ }
+ S.course=null;S.courseName=null;
+ ({home:institution,activity,courses,calendar,grades}[view]||institution)();
+ focusMain();
+}
+function focusMain(){const h=$('#main h1');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:false})}}
+async function refreshCourse(keep){
+ const name=S.courseName;S.course=null;
+ await loadCourse(name,true);
+ try{S.home=await api('a=home')}catch{}
+ if(keep){const parts=location.hash.split('/');coursePage(S.lastTab||'content');rail();return}
+ route(true);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;
+ if(d.signin!==undefined){try{sessionStorage.setItem('sl_return','/learn'+location.hash)}catch{}return}
+ if(d.peekclose!==undefined){closePeek();return}
+ if(d.railclose!==undefined){$('#rail').classList.remove('open');$('#railbtn').setAttribute('aria-expanded','false');$('#railbtn').focus();return}
+ if(b.id==='railbtn'){const o=$('#rail').classList.toggle('open');b.setAttribute('aria-expanded',o);if(o)$('#rail a, #rail button')?.focus();return}
+ if(d.menu){const ul=b.nextElementSibling,open=ul.hidden;$$('.menu ul').forEach(u=>{u.hidden=true;u.previousElementSibling.setAttribute('aria-expanded','false')});ul.hidden=!open;b.setAttribute('aria-expanded',open);if(open)ul.querySelector('button')?.focus();return}
+ if(b.closest('.menu ul'))b.closest('.menu ul').hidden=true;
+ if(d.filter){S.filter=d.filter;courses();$(`[data-filter="${d.filter}"]`)?.focus();return}
+ if(d.view){S.view=d.view;courses();$(`[data-view="${d.view}"]`)?.focus();return}
+ if(d.day){S.calDay=d.day;rerenderCal(d.day);return}
+ if(d.cal!==undefined){const n=+d.cal;if(n===0){const t=new Date(S.home.today+'T12:00:00');S.calMonth=new Date(t.getFullYear(),t.getMonth(),1);S.calDay=S.home.today}else{const m=S.calMonth;S.calMonth=new Date(m.getFullYear(),m.getMonth()+n,1)}rerenderCal(null,d.cal);return}
+ const c=S.course;if(!c)return;
+ const run=async(fn,msg)=>{b.disabled=true;try{const r=await fn();await refreshCourse(true);if(msg!==false)toast(r?.message||msg||'Saved')}catch(x){toast(x.message);b.disabled=false}};
+ if(b.hasAttribute('data-csv')){rosterCSV(c);toast('Roster downloaded');return}
+ if(b.hasAttribute('data-print')){window.print();return}
+ if(b.hasAttribute('data-allp')){$$('#attform input[type=radio][value=P]').forEach(r=>r.checked=true);toast('Everyone is marked present. Select Save Attendance to keep it.');return}
+ if(d.attpick){S.attDate=d.attpick;coursePage('attendance');$('[data-attdate]')?.focus();return}
+ if(d.cgrade){const st=c.roster.find(s=>String(s.id)===d.cgrade),g=c.courseGrades.find(r=>String(r.student_id)===d.cgrade);peek('Course Grade',`<form id="cgform" data-st="${st.id}"><p>Set <b>${esc(st.name)}</b>'s course grade by hand. It shows in the SIS Portal and Roblox. Grading any assignment in this course recalculates it from assignment scores.</p><label>Course grade (%)<input name="grade" type="number" min="0" max="100" required value="${g?g.grade:''}" autofocus></label><div><button type="submit">Save Course Grade</button></div></form>`);return}
+ if(d.pickst){const z=S.seat;z.pick=z.pick&&String(z.pick.st)===d.pickst&&!z.pick.seat?null:{st:d.pickst};seatRender(`[data-pickst="${d.pickst}"]`);return}
+ if(d.seat){const z=S.seat,id=z.seats[d.seat];if(z.pick){seatPlace(z.pick.st,d.seat);return}if(id){z.pick={st:String(id),seat:d.seat};seatRender(`[data-seat="${d.seat}"]`)}return}
+ if(b.hasAttribute('data-seatunseat')){const z=S.seat,k=Object.keys(z.seats).find(k=>String(z.seats[k])===String(z.pick?.st));if(k)delete z.seats[k];z.pick=null;z.dirty=true;seatRender('[data-unseated] h3');return}
+ if(d.seatfill){const z=S.seat,ids=[...c.roster].sort((a,b)=>a.name.localeCompare(b.name)).map(s=>s.id);if(d.seatfill==='shuffle')for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}z.seats={};if(d.seatfill!=='clear'){let n=0;for(let r=0;r<z.rows;r++)for(let k=0;k<z.cols;k++)if(n<ids.length)z.seats[`${r}-${k}`]=ids[n++]}z.pick=null;z.dirty=true;seatRender(`[data-seatfill="${d.seatfill}"]`);if(d.seatfill!=='clear'&&ids.length>z.rows*z.cols)toast(`There are more students than seats. ${ids.length-z.rows*z.cols} student(s) are unseated.`);return}
+ if(b.hasAttribute('data-seatsave')){const z=S.seat;b.disabled=true;try{const r=await api('a=seat.save',{course:c.course,rows:z.rows,cols:z.cols,front:z.front,seats:z.seats});z.dirty=false;await loadCourse(c.course,true);S.seat=null;seatRender('[data-seatsave]');toast(r.message)}catch(x){toast(x.message);b.disabled=false}return}
+ if(d.fold){S.open[d.fold]=!S.open[d.fold];coursePage('content');$(`[data-fold="${d.fold}"]`)?.focus();return}
+ if(d.vis){const it=c.items.find(i=>String(i.id)===d.vis);await run(()=>api('a=item.edit',{id:it.id,visible:!it.visible}),it.visible?`"${it.title}" is hidden from students`:`"${it.title}" is visible to students`);$(`[data-vis="${d.vis}"]`)?.focus();return}
+ if(d.move){await run(()=>api('a=item.move',{id:d.move,dir:+d.dir}),false);$(`[data-menu="${d.move}"]`)?.focus();return}
+ if(d.del){const it=c.items.find(i=>String(i.id)===d.del);
+  const n=it.kind==='folder'?c.items.filter(x=>String(x.parent_id)===d.del).length:0;
+  peek('Delete?',`<p>Delete <b>${esc(it.title)}</b>${n?` and the ${n} item${n>1?'s':''} inside it`:''}? ${it.kind==='assignment'||n?'Assignments are deleted with their grades. ':''}This can't be undone.</p><div class="row"><button type="button" class="danger" data-confirmdel="${it.id}" autofocus>Delete</button><button type="button" class="ghost" data-peekclose>Cancel</button></div>`);return}
+ if(d.confirmdel){await run(()=>api('a=item.del',{id:d.confirmdel}),'Deleted');closePeek();return}
+ if(d.create){const k=d.create;itemEditor(c,k,d.parent||null);return}
+ if(d.edit){const it=c.items.find(i=>String(i.id)===d.edit);if(it.kind==='assignment'){itemEditor(c,'assignment',null,{assignment_id:it.assignment_id})}else itemEditor(c,it.kind,null,it);return}
+ if(d.editasg){itemEditor(c,'assignment',null,{assignment_id:d.editasg});return}
+ if(d.movefolder){const it=c.items.find(i=>String(i.id)===d.movefolder);peek('Move to Folder',`<form id="moveform" data-id="${it.id}"><label>Move <b>${esc(it.title)}</b> to<select name="parent_id" autofocus>${folderOptions(c,it.parent_id,it.id)}</select></label><div><button type="submit">Move</button></div></form>`);return}
+ if(d.place){await run(()=>api('a=asg.place',{id:d.place}),'Added to Content');return}
+ if(d.delasg){peek('Delete Assignment?',`<p>Delete this assignment with all of its submissions and grades? Course grades will be recalculated. This can't be undone.</p><div class="row"><button type="button" class="danger" data-confirmdelasg="${d.delasg}" autofocus>Delete Assignment</button><button type="button" class="ghost" data-peekclose>Cancel</button></div>`);return}
+ if(d.confirmdelasg){await run(()=>api('a=asg.del',{id:d.confirmdelasg}),'Assignment deleted');closePeek();return}
+ if(d.grade){location.hash=`#/course/${enc(c.course)}/asg/${d.grade}/${d.st}`;return}
+ if(d.allsubs){location.hash=`#/course/${enc(c.course)}/asg/${d.allsubs}`;return}
+ if(d.return){await run(()=>api('a=sub.return',{assignment_id:d.return,student_id:d.st}));asgPeek(S.course,d.return,d.st);return}
+ if(b.hasAttribute('data-newann')){peek('Create Announcement',`<form id="annform"><label>Title<input name="title" required maxlength="140" autofocus></label><label>Message<textarea name="body" required maxlength="4000"></textarea></label>${c.roster&&c.roster.some(s=>s.discord)?'<label class="check"><input type="checkbox" name="notify"> Also send it to students on Discord</label>':''}<div><button type="submit">Post Announcement</button></div></form>`);return}
+ if(d.delann){peek('Delete Announcement?',`<p>Delete this announcement? This can't be undone.</p><div class="row"><button type="button" class="danger" data-confirmdelann="${d.delann}" autofocus>Delete</button><button type="button" class="ghost" data-peekclose>Cancel</button></div>`);return}
+ if(d.confirmdelann){await run(()=>api('a=ann.del',{id:d.confirmdelann}),'Deleted');closePeek();return}
+ if(b.hasAttribute('data-newthr')){peek('Start a Discussion',`<form id="thrform"><label>Title<input name="title" required maxlength="140" autofocus></label><label>Message<textarea name="body" maxlength="4000"></textarea></label><div><button type="submit">Start Discussion</button></div></form>`);return}
+ if(d.lock){await run(()=>api('a=thr.lock',{id:d.lock,locked:d.locked!=='1'}),d.locked==='1'?'Discussion reopened':'Discussion closed');threadPeek(S.course,d.lock);return}
+ if(d.delthr){await run(()=>api('a=thr.del',{id:d.delthr}),'Discussion deleted');closePeek();return}
+ if(d.delpost){await run(()=>api('a=post.del',{id:d.delpost}),'Reply deleted');threadPeek(S.course,d.thr);return}
+});
+function rerenderCal(day,btn){
+ const inCourse=!!S.course;
+ if(inCourse)coursePage('calendar');else calendar();
+ const f=day?$(`[data-day="${day}"]`):btn!==undefined?$(`[data-cal="${btn}"]`):null;f?.focus();
+}
+document.addEventListener('change',e=>{const t=e.target;if(t.matches('[data-attdate]')&&t.value){S.attDate=t.value;coursePage('attendance');$('[data-attdate]').focus()}
+ if(t.matches('[data-seatrows],[data-seatcols],[data-seatfront]')){const z=S.seat;if(t.matches('[data-seatfront]'))z.front=t.value;else{if(t.matches('[data-seatrows]'))z.rows=+t.value;else z.cols=+t.value;for(const k of Object.keys(z.seats)){const [r,cc]=k.split('-').map(Number);if(r>=z.rows||cc>=z.cols)delete z.seats[k]}}z.dirty=true;const sel=t.matches('[data-seatrows]')?'[data-seatrows]':t.matches('[data-seatcols]')?'[data-seatcols]':'[data-seatfront]';seatRender(sel)}});
+document.addEventListener('input',e=>{if(e.target.id==='csearch'){S.q=e.target.value;const pos=e.target.selectionStart;courses();const i=$('#csearch');i.focus();i.setSelectionRange(pos,pos)}});
+document.addEventListener('submit',async e=>{
+ const f=e.target;
+ if(f.id==='attform'){e.preventDefault();const c=S.course,btn=f.querySelector('button[type=submit]');if(!btn)return;btn.disabled=true;
+  const records=c.roster.map(st=>({student_id:st.id,status:(f.querySelector(`input[name="s-${st.id}"]:checked`)||{}).value||''}));
+  try{const r=await api('a=att.save',{course:c.course,date:f.elements.date.value,records});S.attDate=f.elements.date.value;await loadCourse(c.course,true);coursePage('attendance');toast(r.message);$('#attform button[type=submit]')?.focus()}catch(x){toast(x.message);btn.disabled=false}return}
+ if(!f.matches('.peek form'))return;e.preventDefault();
+ const c=S.course,v=n=>f.elements[n]?.value,btn=f.querySelector('button[type=submit]');
+ const go=async(fn,msg,after)=>{btn.disabled=true;try{const r=await fn();await refreshCourse(true);toast(r?.message||msg);after?after(r):closePeek()}catch(x){toast(x.message);btn.disabled=false}};
+ if(f.id==='itemform'){const id=f.dataset.id,body={title:v('title'),body:v('body'),url:v('url'),parent_id:v('parent_id')||null,visible:f.elements.visible.checked};
+  if(id)await go(()=>api('a=item.edit',{id,...body}),'Saved');else await go(()=>api('a=item.add',{course:c.course,kind:f.dataset.kind,...body}),'Added',r=>{if(body.parent_id)S.open[body.parent_id]=true;closePeek();coursePage('content')});return}
+ if(f.id==='asgform'){const id=f.dataset.id,body={title:v('title'),description:v('description'),due_date:v('due_date')||null,points:+v('points'),category:v('category'),visible:f.elements.visible.checked};
+  if(id)await go(()=>api('a=asg.edit',{id,...body}),'Saved');else await go(()=>api('a=asg.add',{course:c.course,parent_id:v('parent_id')||null,...body}),'Assignment created',()=>{if(v('parent_id'))S.open[v('parent_id')]=true;closePeek();coursePage(S.lastTab||'content')});return}
+ if(f.id==='moveform'){await go(()=>api('a=item.edit',{id:f.dataset.id,parent_id:v('parent_id')||null}),'Moved');return}
+ if(f.id==='subform'){const aid=f.dataset.asg;await go(()=>api('a=sub.submit',{assignment_id:aid,body:v('body'),url:v('url')||null}),'Submitted',()=>asgPeek(S.course,aid));return}
+ if(f.classList.contains('gradeform')){const aid=f.dataset.asg,sid=f.dataset.st;await go(()=>api('a=grade.set',{assignment_id:aid,student_id:sid,score:v('score'),status:v('status'),feedback:v('feedback'),notify:!!f.elements.notify?.checked}),'Saved',()=>{const focus=location.hash.replace(/^#\/?/,'').split('/')[4];asgPeek(S.course,aid,focus);toast('Grade saved')});return}
+ if(f.id==='cgform'){await go(()=>api('a=cgrade.set',{course:c.course,student_id:f.dataset.st,grade:+v('grade')}),'Saved');return}
+ if(f.id==='annform'){await go(()=>api('a=ann.add',{course:c.course,title:v('title'),body:v('body'),notify:!!f.elements.notify?.checked}),'Posted');return}
+ if(f.id==='thrform'){await go(()=>api('a=thr.add',{course:c.course,title:v('title'),body:v('body')}),'Discussion started',r=>{location.hash=`#/course/${enc(c.course)}/thread/${r.id}`});return}
+ if(f.id==='replyform'){const tid=f.dataset.thr;await go(()=>api('a=post.add',{thread_id:tid,body:v('body')}),'Reply posted',()=>threadPeek(S.course,tid));return}
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+  const m=$$('.menu ul').find(u=>!u.hidden);if(m){m.hidden=true;m.previousElementSibling.setAttribute('aria-expanded','false');m.previousElementSibling.focus();return}
+  if($('#layer').innerHTML){closePeek();return}
+  if($('#rail').classList.contains('open')){$('#rail').classList.remove('open');$('#railbtn').setAttribute('aria-expanded','false');$('#railbtn').focus()}
+ }
+ if(e.key==='Tab'&&$('.peek')){const f=$$('.peek button,.peek a[href],.peek input,.peek select,.peek textarea,.peek summary').filter(x=>!x.disabled&&x.offsetParent!==null);if(f.length){const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}}
+});
+document.addEventListener('click',e=>{if(!e.target.closest('.menu'))$$('.menu ul').forEach(u=>{if(!u.hidden){u.hidden=true;u.previousElementSibling.setAttribute('aria-expanded','false')}})},true);
+window.addEventListener('hashchange',()=>route());
+// Coming back to the tab: get the latest submissions, grades and posts (unless a form or panel is open).
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!S.home)return;
+ if(Date.now()-(S.courseAt||0)<30000||$('#layer').innerHTML||S.seat?.dirty||document.activeElement?.matches('input,textarea,select'))return;
+ try{S.home=await api('a=home');if(S.courseName){await loadCourse(S.courseName,true)}route(true)}catch{}});
+window.addEventListener('beforeunload',e=>{if(S.seat?.dirty){e.preventDefault();e.returnValue=''}});
+
+/* ---------- start ---------- */
+(async function boot(){
+ if(!location.hash)history.replaceState(null,'','#/home');
+ try{S.home=await api('a=home')}catch(e){
+  if(e.status===401||e.status===403){signin();return}
+  if(e.status===503){rail();setupNeeded(e.message);return}
+  rail();page('Error',`<p class="empty">${esc(e.message)}</p>`);return}
+ route();
+})();
+</script>
+</body>
+</html>

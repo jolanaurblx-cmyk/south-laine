@@ -24,6 +24,7 @@ http.createServer(async (req, res) => {
   let p = path.join(root, decodeURIComponent(url.pathname));
   if (!p.startsWith(root)) { res.statusCode = 403; return res.end(); }
   if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html');
+  if (!fs.existsSync(p) && fs.existsSync(p + '.html')) p += '.html'; // /learn → learn.html (vercel.json rewrite)
   if (!fs.existsSync(p)) { res.statusCode = 404; return res.end('Not found'); }
   res.setHeader('content-type', types[path.extname(p)] || 'application/octet-stream');
   fs.createReadStream(p).pipe(res);
