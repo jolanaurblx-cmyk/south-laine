@@ -175,6 +175,8 @@ In Supabase, open **SQL Editor → New query**, paste all of `supabase/referrals
   - **Behavior Contract, Removal from Activities, In-School or Out-of-School Suspension:** the student's teachers and substitutes get a heads-up.
   - **Office or Guidance Referral resolved:** the staff member who filed it gets the outcome.
   - Nobody is messaged about a referral they filed themselves.
+  - Only people who **connected Discord** get messages. Staff who sign in with Roblox only can connect it under **Overview → Connect Discord**. After filing or resolving a referral, the portal says who was messaged, who hasn't connected Discord, and any Discord error.
+  - **Overview → Discord Messages → Send Me a Test Message** checks that the bot can reach you. The bot needs `DISCORD_BOT_TOKEN` in Vercel, and it can only message people who are in the Laine ISD Discord server and allow direct messages from server members.
 - **Reports:** the Discipline Report counts teacher and administrative referrals. **Referral Notice** sends the student a notice for any referral on file.
 - **In Roblox,** the staff panel lists only the types that staff member can file. Re-paste both Roblox scripts from GitHub to get the new list.
 

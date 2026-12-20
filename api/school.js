@@ -12,7 +12,7 @@ import { sendDM } from '../lib/discord.js';
 import { caps, enrolledCounts } from '../lib/enroll.js';
 import { CATEGORIES, STATUSES, recalc, forStudent } from '../lib/assignments.js';
 import { refType, checkAllowed, canAdmin, canGuidance, GUIDANCE_OUTCOMES, allowedTypes, setupHint } from '../lib/referrals.js';
-import { notifyReferral, notifyResolved, sentLine } from '../lib/refNotify.js';
+import { notifyReferral, notifyResolved, sentLine, resolvedLine } from '../lib/refNotify.js';
 import { siteOf } from '../lib/notify.js';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -291,7 +291,7 @@ export default handler(async (req, res) => {
         }
         await audit(who, `followed up on a Guidance Referral for ${gst.roblox_user}: ${outcome.toLowerCase()}`);
         const told = await notifyResolved(r, gst, outcome, gnote, me, siteOf(req)).catch(() => null);
-        return done({ message: `Resolved: ${outcome}.${told?.sent ? ' The staff member who filed it was told on Discord.' : ''}${sentLine(extra)}` });
+        return done({ message: `Resolved: ${outcome}.${resolvedLine(told)}${sentLine(extra)}` });
       }
       if (!canAdmin(me)) throw new HttpError(403, 'Only the administrative team resolves Office Referrals.');
       if (outcome !== 'No further action') {
@@ -312,7 +312,7 @@ export default handler(async (req, res) => {
       }
       await audit(who, `resolved an Office Referral for ${st.roblox_user}: ${outcome === 'No further action' ? 'no further action' : refType(outcome).n}`);
       const told = await notifyResolved(r, st, outcome, note, me, siteOf(req)).catch(() => null);
-      return done({ message: `Resolved: ${outcome === 'No further action' ? 'no further action' : refType(outcome).n}.${told?.sent ? ' The staff member who filed it was told on Discord.' : ''}${sentLine(extra)}` });
+      return done({ message: `Resolved: ${outcome === 'No further action' ? 'no further action' : refType(outcome).n}.${resolvedLine(told)}${sentLine(extra)}` });
     }
     case 'ref.del': {
       if (!(isLeader(me) || me.rank === 'dir-life')) throw new HttpError(403, 'Only the Executive Director or Director of Campus Life can remove referrals.');

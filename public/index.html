@@ -1328,7 +1328,7 @@ function def(){
  }};
 let S;
 const save=()=>{};
-const toast=m=>{const t=$('#toast');t.hidden=false;t.textContent='';setTimeout(()=>t.textContent=m,30);clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)};
+const toast=m=>{const t=$('#toast');t.hidden=false;t.textContent='';setTimeout(()=>t.textContent=m,30);clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,Math.min(12000,2600+String(m||'').length*45))};
 const IS=(...r)=>!!S.user&&r.includes(S.user.rank);
 const can=min=>S.user&&RANKS[S.user.rank].lvl>=RANKS[min].lvl;
 const logIt=()=>{};
@@ -1727,6 +1727,7 @@ refs(){
   <p class="demo" style="margin:0" id="r-desc">${esc(ct.d)}${ct.lv==='admin'?' <b>Administrative referral.</b>':''}</p>
   <label>Reason<input id="r-why" required maxlength="300" placeholder="What happened"></label>
   <div><button type="submit">${ct.office?'Send to Administration':ct.guidance?'Send to Guidance':'File Referral'}</button></div></form>
+ ${S.refMsg?`<p class="card" role="status" style="margin-top:12px;padding:12px 16px"><b>Last referral:</b> ${esc(S.refMsg)}</p>`:''}
  ${admin?'':'<p class="demo">Teachers file teacher referrals. For anything more serious, send an Office Referral and administration will decide the outcome. To get a student support from a counselor or academic advisor, send a Guidance Referral.</p>'}
  ${guide&&gopen.length?`<section class="card" style="margin-top:16px;border-color:var(--sage-d)" aria-labelledby="ogh"><h3 id="ogh" style="margin-top:0">Open Guidance Referrals (${gopen.length})</h3>
   ${gopen.map(r=>`<form class="resform" data-res="${r.id}" style="border-top:1px solid var(--hair);padding-top:12px;margin-top:12px;display:grid;gap:10px">
@@ -2082,7 +2083,8 @@ const robloxCard=()=>{const u=S.user;if(!u)return'';
  const rb=u.roblox_linked?`<div class="card"><h3>Roblox Account</h3><p>Linked to <b>${esc(u.roblox_username||u.roblox_id)}</b>${u.group_rank?` · group rank ${u.group_rank}`:' · not in the South Laine MS group'}. Your position comes from your group rank.</p>${u.discord_linked?'<a class="btn ghost" href="/api/auth?a=roblox">Re-check or Change</a>':'<a class="btn ghost" href="/api/auth?a=roblox-login">Re-check Group Rank</a>'}</div>`
  :`<div class="card" style="border-color:var(--warn)"><h3>Link Your Roblox Account</h3><p><b>Required for staff:</b> your position comes from your rank in the South Laine MS Roblox group.</p><a class="btn" href="/api/auth?a=roblox">Link Roblox Account</a></div>`;
  const dc=u.discord_linked?'':`<div class="card"><h3>Connect Discord <span class="mini">Optional</span></h3><p>Connect Discord to get reports, enrollment updates, meeting invitations and payment notices as direct messages from the Laine SIS bot. You need to be in the Laine ISD Discord server.</p><a class="btn ghost" href="/api/auth?a=discord-link">Connect Discord</a></div>`;
- return rb+dc};
+ const dt=u.staff&&u.discord_linked?`<div class="card"><h3>Discord Messages</h3><p>The Laine SIS bot messages you about referrals to review, grades and other school business. Send yourself a test to make sure it can reach you.</p><button type="button" class="ghost" data-dmtest="1">Send Me a Test Message</button><p class="demo" id="dmres" role="status" style="margin:10px 0 0"></p></div>`:'';
+ return rb+dc+dt};
 
 
 /* ---------- LIVE SITE: Assignments ---------- */
@@ -2619,8 +2621,9 @@ function setMenu(open,focusBtn){const mb=$('.menu-btn');$('#hdr').classList.togg
  if(mb){mb.setAttribute('aria-expanded',open?'true':'false');mb.textContent=open?'Close':'Menu'}inertBehind(BEHIND_MENU,open);
  if(open)$('#mnav a,#mnav summary,#mnav button')?.focus();else if(focusBtn)mb?.focus()}
 document.addEventListener('submit',async e=>{const f=e.target.closest('.resform');if(!f)return;e.preventDefault();e.stopImmediatePropagation();const b=f.querySelector('button[type=submit]');b.disabled=true;
- try{const r=await api('/api/school?a=ref.resolve',{id:+f.dataset.res,outcome:f.elements.outcome.value,note:f.elements.note.value.trim()});await loadSchool();rerender();toast(r.message||'Resolved');$('#ofh, .content h2')?.focus?.()}catch(x){toast(x.message);b.disabled=false}},true);
+ try{const r=await api('/api/school?a=ref.resolve',{id:+f.dataset.res,outcome:f.elements.outcome.value,note:f.elements.note.value.trim()});S.refMsg=r.message||'Resolved.';await loadSchool();rerender();toast(r.message||'Resolved');$('#ofh, .content h2')?.focus?.()}catch(x){toast(x.message);b.disabled=false}},true);
 document.addEventListener('change',e=>{if(e.target.matches('[data-refact]')){S.refAct=e.target.value;const t=refT(S.refAct),d=$('#r-desc'),btn=$('#refform button[type=submit]');if(d)d.innerHTML=esc(t.d)+(t.lv==='admin'?' <b>Administrative referral.</b>':'');if(btn)btn.textContent=t.office?'Send to Administration':t.guidance?'Send to Guidance':'File Referral'}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-dmtest]');if(!b)return;b.disabled=true;const out=$('#dmres');try{const r=await api('/api/staff?a=dm.test',{});if(out)out.textContent=r.message}catch(x){if(out)out.textContent=x.message}b.disabled=false});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-reff]');if(!b)return;S.refF=b.dataset.reff;rerender();$(`[data-reff="${b.dataset.reff}"]`)?.focus()});
 document.addEventListener('change',e=>{if(e.target.matches('[data-certwho]')){S.certFor=e.target.value||null;rerender();setTimeout(()=>$('#cert-who')?.focus(),0)}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act="rsync"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();b.disabled=true;b.textContent='Checking…';
@@ -2903,7 +2906,7 @@ document.addEventListener('submit',async e=>{
  const ids={refform:1,noteform:1,schedform:1,mform:1,hform:1,termform:1,coursesform:1};
  if(!ids[f.id]&&!f.dataset.msched&&!f.dataset.mdone)return;
  e.preventDefault();e.stopImmediatePropagation();
- if(f.id==='refform'){S.refAct=v('r-act');await act('/api/school?a=ref.add',{student_id:S.sid[v('r-stu')],reason:v('r-why'),action:v('r-act')},refT(v('r-act')).office?'Office Referral sent to administration':refT(v('r-act')).guidance?'Guidance Referral sent to the guidance team':'Referral filed')}
+ if(f.id==='refform'){S.refAct=v('r-act');try{const r=await api('/api/school?a=ref.add',{student_id:S.sid[v('r-stu')],reason:v('r-why'),action:v('r-act')});S.refMsg=r.message||'Referral filed.';await loadSchool();rerender();toast(S.refMsg)}catch(x){toast(x.message)}}
  else if(f.id==='noteform')await act('/api/school?a=rv.add',{kind:'note',student_id:S.sid[curStu()],text:v('nt')},IS('principal','owner')?'Note added':'Sent to the Executive Director for review');
  else if(f.id==='schedform'){const chg=S.chg;S.chg=null;if(!await act('/api/school?a=rv.add',{kind:'schedule',student_id:S.sid[curStu()],period:+v('s-p')+1,to_course:v('s-to').replace(' (Honors)',''),reason:v('s-why')},IS('principal','owner')?'Schedule updated':'Sent to the Executive Director for review'))S.chg=chg}
  else if(f.id==='mform')await act('/api/school?a=mtg.request',{topic:v('m-topic'),detail:v('m-detail'),preferred_time:v('m-pref'),place:v('m-mode'),advisor:v('m-adv')},'Meeting requested');

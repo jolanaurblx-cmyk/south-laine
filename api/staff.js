@@ -288,6 +288,12 @@ export default handler(async (req, res) => {
 
     /* ---- Owner: Discord role → position map ---- */
     /* ---- Game connection (Owner only) ---- */
+    // Send yourself a test message, to check that the Laine SIS bot can reach you.
+    case 'dm.test': {
+      if (!/^\d{15,20}$/.test(String(me.id))) throw new HttpError(400, "Your account isn't connected to Discord yet. Use Connect Discord on the Overview page, then try again.");
+      const r = await sendDM(me.id, `## South Laine Middle School · Test Message\nHi ${who}! This is a test from the Laine SIS bot. You'll get referrals to review, grade notices and other school messages here.\n-# Laine SIS`, 'test.txt');
+      return done({ message: r.ok ? 'Sent! Check your Discord direct messages.' : `${r.status}.`, delivered: r.ok });
+    }
     case 'game.test': {
       if (!hasFullAccess(me.rank)) throw new HttpError(403, 'Only an Owner or the Executive Director can change the game connection.');
       await setSetting('game_test_mode', !!b.on);
