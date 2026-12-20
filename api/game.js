@@ -11,6 +11,8 @@
 //   POST /api/game?a=advising   { userId, username, topic, detail, preferredTime, place }
 
 import { refType, checkAllowed, allowedTypes, setupHint } from '../lib/referrals.js';
+import { notifyReferral } from '../lib/refNotify.js';
+import { siteOf } from '../lib/notify.js';
 import crypto from 'node:crypto';
 import { json, query, readBody, handler, HttpError, str, oneOf } from '../lib/http.js';
 import { list, get, insert, upsert, setting, setSetting, audit } from '../lib/db.js';
@@ -206,6 +208,7 @@ export default handler(async (req, res) => {
       if (refType(action).office || refType(action).guidance) row.status = 'Open';
       try { await insert('referrals', row); } catch (e) { const h = setupHint(e); if (h) return no(h); throw e; }
       await audit(who, `filed ${/^[AEIOU]/i.test(refType(action).n) ? 'an' : 'a'} ${refType(action).n.toLowerCase()} for ${st.roblox_user} in the game`);
+      await notifyReferral(row, st, staffUser, siteOf(req)).catch(() => null);
       return ok(refType(action).office ? `Office Referral sent to administration for ${st.character || st.roblox_user}.` : refType(action).guidance ? `Guidance Referral sent to the guidance team for ${st.character || st.roblox_user}.` : `${refType(action).n} filed for ${st.character || st.roblox_user}.`);
     }
 

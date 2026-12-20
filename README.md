@@ -169,6 +169,12 @@ In Supabase, open **SQL Editor → New query**, paste all of `supabase/referrals
 - **Administrative referrals** (Executive Director, Associate Director, Directors and the Coordinator of Student Support): Administrative Warning, Restorative Conference, Behavior Contract, Removal from Activities and In-School Suspension. **Out-of-School Suspension** is Executive Director only.
 - **Guidance Referral** (anyone who files referrals): refers a student to the guidance team for counseling or academic advising. It isn't a discipline referral and doesn't count in discipline totals. It stays **Open** until someone on the guidance team (Coordinator of Student Support, academic advisors, the Associate or Executive Director) records a follow-up: met with student, check-ins scheduled, guardian contacted, referred to administration (this opens an Office Referral), or no further action. Academic Advisors can now open the Referrals page.
 - **Office Referrals** send the student to administration. They stay **Open** on the Referrals page, and show as a card on the administrator's Overview, until an administrator picks the outcome. The outcome is filed as its own referral.
+- **Discord messages** (from the Laine SIS bot, to staff with Discord connected):
+  - **Office Referral filed:** administrators (Executive Director, Associate Director, Directors, Coordinator of Student Support) are asked to review it.
+  - **Guidance Referral filed:** counselors (Coordinator of Student Support and academic advisors) are asked to follow up. If there are none, it goes to the Executive and Associate Directors.
+  - **Behavior Contract, Removal from Activities, In-School or Out-of-School Suspension:** the student's teachers and substitutes get a heads-up.
+  - **Office or Guidance Referral resolved:** the staff member who filed it gets the outcome.
+  - Nobody is messaged about a referral they filed themselves.
 - **Reports:** the Discipline Report counts teacher and administrative referrals. **Referral Notice** sends the student a notice for any referral on file.
 - **In Roblox,** the staff panel lists only the types that staff member can file. Re-paste both Roblox scripts from GitHub to get the new list.
 

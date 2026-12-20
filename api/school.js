@@ -12,6 +12,8 @@ import { sendDM } from '../lib/discord.js';
 import { caps, enrolledCounts } from '../lib/enroll.js';
 import { CATEGORIES, STATUSES, recalc, forStudent } from '../lib/assignments.js';
 import { refType, checkAllowed, canAdmin, canGuidance, GUIDANCE_OUTCOMES, allowedTypes, setupHint } from '../lib/referrals.js';
+import { notifyReferral, notifyResolved, sentLine } from '../lib/refNotify.js';
+import { siteOf } from '../lib/notify.js';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TERM_DEFAULT = 'Term 1 · Winter 2026–27';
@@ -264,7 +266,8 @@ export default handler(async (req, res) => {
       if (refType(action).office || refType(action).guidance) row.status = 'Open';
       try { await insert('referrals', row); } catch (e) { const h = setupHint(e); if (h) throw new HttpError(503, h); throw e; }
       await audit(who, `filed ${/^[AEIOU]/i.test(refType(action).n) ? 'an' : 'a'} ${refType(action).n.toLowerCase()} for ${st.roblox_user}`);
-      return done({ message: refType(action).office ? 'Office Referral sent to administration.' : refType(action).guidance ? 'Guidance Referral sent to the guidance team.' : `${refType(action).n} filed.` });
+      const sent = await notifyReferral(row, st, me, siteOf(req)).catch(() => null);
+      return done({ message: (refType(action).office ? 'Office Referral sent to administration.' : refType(action).guidance ? 'Guidance Referral sent to the guidance team.' : `${refType(action).n} filed.`) + sentLine(sent) });
     }
     // An administrator decides what happens with an Office Referral.
     case 'ref.resolve': {
@@ -280,9 +283,15 @@ export default handler(async (req, res) => {
         const gst = await studentById(r.student_id);
         try { await update('referrals', { id: r.id }, { status: 'Resolved', outcome, resolution: gnote, resolved_by: who, resolved_at: new Date().toISOString() }); }
         catch (e) { const h = setupHint(e); if (h) throw new HttpError(503, h); throw e; }
-        if (outcome === 'Referred to administration') await insert('referrals', { student_id: gst.id, action: 'Office Referral', status: 'Open', reason: `From the guidance team: ${r.reason}${gnote ? ` (${gnote})` : ''}`.slice(0, 300), source: 'Guidance Referral', created_by: who });
+        let extra = null;
+        if (outcome === 'Referred to administration') {
+          const orow = { student_id: gst.id, action: 'Office Referral', status: 'Open', reason: `From the guidance team: ${r.reason}${gnote ? ` (${gnote})` : ''}`.slice(0, 300), source: 'Guidance Referral', created_by: who };
+          await insert('referrals', orow);
+          extra = await notifyReferral(orow, gst, me, siteOf(req)).catch(() => null);
+        }
         await audit(who, `followed up on a Guidance Referral for ${gst.roblox_user}: ${outcome.toLowerCase()}`);
-        return done({ message: `Resolved: ${outcome}.` });
+        const told = await notifyResolved(r, gst, outcome, gnote, me, siteOf(req)).catch(() => null);
+        return done({ message: `Resolved: ${outcome}.${told?.sent ? ' The staff member who filed it was told on Discord.' : ''}${sentLine(extra)}` });
       }
       if (!canAdmin(me)) throw new HttpError(403, 'Only the administrative team resolves Office Referrals.');
       if (outcome !== 'No further action') {
@@ -295,9 +304,15 @@ export default handler(async (req, res) => {
       try {
         await update('referrals', { id: r.id }, { status: 'Resolved', outcome, resolution: note, resolved_by: who, resolved_at: new Date().toISOString() });
       } catch (e) { const h = setupHint(e); if (h) throw new HttpError(503, h); throw e; }
-      if (outcome !== 'No further action') await insert('referrals', { student_id: st.id, action: outcome, reason: `Outcome of an Office Referral from ${r.created_by || 'a teacher'}: ${r.reason}${note ? ` (${note})` : ''}`.slice(0, 300), source: 'Office Referral', created_by: who });
+      let extra = null;
+      if (outcome !== 'No further action') {
+        const orow = { student_id: st.id, action: outcome, reason: `Outcome of an Office Referral from ${r.created_by || 'a teacher'}: ${r.reason}${note ? ` (${note})` : ''}`.slice(0, 300), source: 'Office Referral', created_by: who };
+        await insert('referrals', orow);
+        extra = await notifyReferral(orow, st, me, siteOf(req)).catch(() => null);
+      }
       await audit(who, `resolved an Office Referral for ${st.roblox_user}: ${outcome === 'No further action' ? 'no further action' : refType(outcome).n}`);
-      return done({ message: `Resolved: ${outcome === 'No further action' ? 'no further action' : refType(outcome).n}.` });
+      const told = await notifyResolved(r, st, outcome, note, me, siteOf(req)).catch(() => null);
+      return done({ message: `Resolved: ${outcome === 'No further action' ? 'no further action' : refType(outcome).n}.${told?.sent ? ' The staff member who filed it was told on Discord.' : ''}${sentLine(extra)}` });
     }
     case 'ref.del': {
       if (!(isLeader(me) || me.rank === 'dir-life')) throw new HttpError(403, 'Only the Executive Director or Director of Campus Life can remove referrals.');
