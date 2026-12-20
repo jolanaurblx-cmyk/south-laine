@@ -878,8 +878,10 @@ input[type=checkbox],input[type=radio]{flex:none;width:20px;height:20px;min-widt
 /* Header: one line, everything centered on the same line */
 header.hdr2 .mainnav{align-items:center;align-self:center}
 header.hdr2 .mainnav .dd{display:flex;align-items:center}
-header.hdr2 .mainnav a,header.hdr2 .mainnav button,header.hdr2 .hacts a{white-space:nowrap}
+header.hdr2 .mainnav>.dd>a,header.hdr2 .mainnav>a,header.hdr2 .hacts>a{white-space:nowrap}
+header.hdr2 .mainnav .menu a,header.hdr2 .mainnav .menu h3,header.hdr2 .mainnav .menu b{white-space:normal}
 header.hdr2 .hacts{flex:none}
+.mega .singles{display:flex;flex-direction:column;gap:6px}
 </style>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
@@ -1597,7 +1599,10 @@ function pageFor(id){
 const rootOf=id=>{const it=IDX[id];return it?(it.sec?it.sec.id:it.p?it.p.id:id):'home'};
 const navHTML=list=>list.map(s=>`<div class="dd"><a href="#${s.id}" data-root="${s.id}">${s.n}</a>${s.k?`<div class="menu">${s.i?`<p class="mdesc">${s.i}</p>`:''}${s.k.map(([k,n])=>`<a href="#${k}">${n}</a>`).join('')}</div>`:''}</div>`).join('');
 // "More" holds the old top-strip links (Calendar, Students, Staff, Alumni, Contact) in one clean panel.
-const moreHTML=()=>`<div class="dd more"><a href="#calendar" data-root="more" aria-haspopup="true">More</a><div class="menu mega">${UTIL.map(s=>`<div><a class="mh" href="#${s.id}">${s.n}</a>${(s.k||[]).filter(([k])=>k!=='portal'&&k!=='calendar').map(([k,n])=>`<a href="#${k}">${n}</a>`).join('')}</div>`).join('')}</div></div>`;
+const subOf=s=>(s.k||[]).filter(([k])=>k!=='portal'&&k!=='calendar');
+// Sections without sub-pages (Calendar and Events, Contact) share the first column; the rest get a column each.
+const moreHTML=()=>{const single=UTIL.filter(s=>!subOf(s).length),groups=UTIL.filter(s=>subOf(s).length);
+ return `<div class="dd more"><a href="#calendar" data-root="more" aria-haspopup="true">More</a><div class="menu mega">${single.length?`<div class="singles">${single.map(s=>`<a class="mh" href="#${s.id}">${s.n}</a>`).join('')}</div>`:''}${groups.map(s=>`<div><a class="mh" href="#${s.id}">${s.n}</a>${subOf(s).map(([k,n])=>`<a href="#${k}">${n}</a>`).join('')}</div>`).join('')}</div></div>`};
 const mobileNavHTML=()=>`<div class="wrap">${[...MENU,...UTIL].map(s=>s.k?`<details><summary>${s.n}</summary><a href="#${s.id}">${s.n} overview</a>${s.k.map(([k,n])=>`<a href="#${k}">${n}</a>`).join('')}</details>`:`<a class="mtop" href="#${s.id}">${s.n}</a>`).join('')}<div class="mcta"><a class="btn" href="#enroll">Enroll</a><a class="btn ghost" href="#portal">SIS Portal</a><a class="btn ghost" href="/learn">Laine Learn</a></div></div>`;
 
 /* ---------- PORTAL ---------- */
