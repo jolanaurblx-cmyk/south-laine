@@ -647,9 +647,10 @@ end
 
 local getSessions, setSessions = toggles(enBody, "Sessions you can attend (pick at least two)", 4)
 local getClubs, setClubs = toggles(enBody, "Clubs (optional)", 5)
-local getHeard, setHeard = chooser(enBody, "How did you hear about us?", { "A friend" }, 6)
-local enBg = textBox(enBody, "Character background", "A few sentences about your character", 7, true)
-local getAgree, setAgree = toggles(enBody, "Agreements (tap all three)", 8)
+local getPrograms, setPrograms = toggles(enBody, "Academic programs (optional): Honors, Special Education, Alternative Education", 6)
+local getHeard, setHeard = chooser(enBody, "How did you hear about us?", { "A friend" }, 7)
+local enBg = textBox(enBody, "Character background", "A few sentences about your character", 8, true)
+local getAgree, setAgree = toggles(enBody, "Agreements (tap all three)", 9)
 local AGREEMENTS = {
 	"I'll follow the Roblox Community Standards.",
 	"I'll follow South Laine's core values and the school rules.",
@@ -663,6 +664,7 @@ openEnrollForm = function(info)
 	enAllElectives = o.electives or {}
 	setSessions(o.days or { "Monday", "Tuesday", "Wednesday", "Thursday" })
 	setClubs(o.clubs or {})
+	setPrograms(o.programs or { "Honors", "Special Education", "Alternative Education" })
 	setHeard(o.heard or { "A friend" })
 	setAgree(AGREEMENTS)
 	local list = {}
@@ -688,7 +690,7 @@ enSend.Activated:Connect(function()
 	local ok, r = pcall(function()
 		return SubmitEnroll:InvokeServer({
 			character = enName.Text, grade = getGrade() == "7th grade" and 7 or 6, elective = getElective(),
-			sessions = getSessions(), clubs = getClubs(), heard = getHeard(), background = enBg.Text,
+			sessions = getSessions(), clubs = getClubs(), programs = getPrograms(), heard = getHeard(), background = enBg.Text,
 			agree1 = #agreed >= 3, agree2 = #agreed >= 3, agree3 = #agreed >= 3,
 		})
 	end)

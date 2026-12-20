@@ -1,6 +1,7 @@
 // Staff tools. GET /api/staff?a=bootstrap returns everything this staff member may see.
 // POST /api/staff?a=<action> performs one action after checking the member's position.
 
+import { cleanPrograms, appPrograms, programNames } from '../lib/programs.js';
 import { json, query, readBody, handler, checkOrigin, HttpError, str, oneOf, int } from '../lib/http.js';
 import { list, get, insert, update, upsert, remove, setting, setSetting, audit } from '../lib/db.js';
 import { requireUser } from '../lib/session.js';
@@ -32,6 +33,8 @@ export default handler(async (req, res) => {
         list('enroll_apps', { order: 'created_at.desc' }), list('lotteries', { order: 'created_at.desc' }),
         list('alerts', { where: { done: false } }), list('students', { order: 'enrolled_at.desc' }),
       ]);
+      const ep = await setting('enroll_programs', {});
+      out.enroll = out.enroll.map(x => ({ ...x, programs: ep[x.id] || [] }));
       out.enrollOpen = await setting('enroll_open', true);
       out.enrollChannel = await setting('enroll_channel', '');
       out.enrollNotes = (await list('reports_sent', { order: 'created_at.desc', limit: 300 })).filter(x => String(x.title).startsWith('Enrollment')).slice(0, 60);
@@ -196,9 +199,11 @@ export default handler(async (req, res) => {
       if (b.decision === 'Accepted') {
         if ((await seatsOpen(app.grade)) === 0) throw new HttpError(400, 'This grade is full. Raise the cap or use the lottery.');
         if (await get('students', { roblox_user: app.roblox_user })) throw new HttpError(409, `${app.roblox_user} is already enrolled.`);
-        await enrollFromApp(app);
+        const placed = Array.isArray(b.programs) ? cleanPrograms(b.programs) : await appPrograms(app.id);
+        await enrollFromApp(app, placed);
+        app.placed = placed;
         await update('enroll_apps', { id: app.id }, { status: 'Accepted', waitlist: null, decided_by: who });
-        await audit(who, `accepted ${app.roblox_user} (${app.character}) into ${app.grade}th grade`);
+        await audit(who, `accepted ${app.roblox_user} (${app.character}) into ${app.grade}th grade${placed.length ? ` (${programNames(placed).join(', ')})` : ''}`);
         b.sent = await notifyApplicant(app.status === 'Waitlisted' ? 'accepted-waitlist' : 'accepted', app, { note: str(b.note || '', { max: 400, field: 'Note' }), site: siteOf(req), by: who });
         if ((await seatsOpen(app.grade)) === 0 && (await list('enroll_apps', { where: { grade: app.grade, status: 'Lottery pool' } })).length) await raiseAlert(app.grade);
       } else {

@@ -9,6 +9,7 @@
 //   student  a student with the course on their schedule: sees visible content, submits work, posts in discussions
 //   viewer   staff with access to student records and directors: can look at every course, can't change anything
 
+import { studentProgramMap } from '../lib/programs.js';
 import { json, query, readBody, handler, checkOrigin, HttpError, str, oneOf, int } from '../lib/http.js';
 import { list, get, insert, update, upsert, remove, setting, setSetting, audit } from '../lib/db.js';
 import { requireUser } from '../lib/session.js';
@@ -197,7 +198,7 @@ export default handler(async (req, res) => {
       ]);
       out.mySubmissions = subs; out.myScores = scores; out.myGrade = g[0]?.grade ?? null;
       out.myAttendance = (await list('attendance', { where: { student_id: ctx.st.id, course } })).filter(r => !r.term || r.term === term).map(r => ({ date: String(r.date).slice(0, 10), status: r.status }));
-      out.me = { studentId: ctx.st.id, name: ctx.st.character || ctx.st.roblox_user };
+      out.me = { studentId: ctx.st.id, name: ctx.st.character || ctx.st.roblox_user, programs: (await studentProgramMap())[ctx.st.id] || [] };
     } else {
       const roster = rosterOf(await list('students', { order: 'roblox_user.asc' }), course);
       const [subs, scores, g] = await Promise.all([
@@ -205,7 +206,8 @@ export default handler(async (req, res) => {
         ids.length ? list('assignment_scores', { where: { assignment_id: ids } }) : [],
         list('grades', { where: { term, course } }),
       ]);
-      out.roster = roster.map(s => ({ id: s.id, name: s.character || s.roblox_user, roblox: s.roblox_user, grade: s.grade, discord: /^\d{15,20}$/.test(String(s.discord_id || '')) }));
+      const pmap = await studentProgramMap();
+      out.roster = roster.map(s => ({ id: s.id, name: s.character || s.roblox_user, roblox: s.roblox_user, grade: s.grade, discord: /^\d{15,20}$/.test(String(s.discord_id || '')), programs: pmap[s.id] || [] }));
       out.submissions = subs.filter(s => roster.some(r => String(r.id) === String(s.student_id)));
       out.scores = scores;
       out.courseGrades = g.filter(r => roster.some(s => String(s.id) === String(r.student_id))).map(r => ({ student_id: r.student_id, grade: r.grade }));

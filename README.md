@@ -180,6 +180,13 @@ In Supabase, open **SQL Editor → New query**, paste all of `supabase/referrals
 - **Reports:** the Discipline Report counts teacher and administrative referrals. **Referral Notice** sends the student a notice for any referral on file.
 - **In Roblox,** the staff panel lists only the types that staff member can file. Re-paste both Roblox scripts from GitHub to get the new list.
 
+### 10a-2. Academic programs
+South Laine has three academic programs: **Honors**, **Special Education** and **Alternative Education**. Nothing needs to be set up.
+- **Enrollment form** (website and Roblox): applicants can ask to be considered for any of the programs.
+- **Enrollment tab:** staff see what was requested and choose the placement before accepting. The welcome message names the program.
+- **Student Records:** the Executive Director and staff with access to Student Records, Students and Terms or Enrollment can change a student's programs anytime.
+- **Where programs show:** the student's Overview, and in Laine Learn on the gradebook, roster, roster report and CSV, so teachers know who needs accommodations or advanced work.
+
 ### 10b. Banking
 In Supabase, open **SQL Editor → New query**, paste all of `supabase/banking.sql`, and click **Run**. Banking is under **Reports → Banking**.
 

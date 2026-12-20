@@ -222,6 +222,9 @@ tr:last-child td{border-bottom:0}
 }
 .rail .close{display:none;align-self:flex-end;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}
 .cal .cnt{display:none;font-size:11px;color:var(--ink2);font-weight:700}
+/* Academic program tags */
+.ptag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;border:1px solid;white-space:nowrap;line-height:1.5}
+.ptag.p-honors{background:#eef1fb;color:#2b3f86;border-color:#cbd3f0}.ptag.p-sped{background:#edf2ea;color:#2f5236;border-color:#c9dcc6}.ptag.p-alted{background:#f6effa;color:#5a2f73;border-color:#dfcbeb}
 /* Attendance, seating chart, roster report */
 .attpick{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .attpick label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--hair);border-radius:999px;padding:4px 12px 4px 8px;font-weight:600;font-size:14px;min-height:36px;cursor:pointer;color:var(--ink2)}
@@ -335,6 +338,9 @@ async function api(q,body){
  return j;
 }
 const roleName={teacher:'Teaching',student:'Enrolled',viewer:'Viewing'};
+const PROGRAMS={honors:'Honors',sped:'Special Education',alted:'Alternative Education'};
+const progTags=ids=>(ids||[]).filter(p=>PROGRAMS[p]).map(p=>`<span class="ptag p-${p}">${PROGRAMS[p]}</span>`).join(' ');
+const progText=ids=>(ids||[]).filter(p=>PROGRAMS[p]).map(p=>PROGRAMS[p]).join(', ');
 
 /* ---------- navigation rail ---------- */
 const NAV=[['home','Institution Page','home'],['activity','Activity','activity'],['courses','Courses','courses'],['calendar','Calendar','calendar'],['grades','Grades','grades']];
@@ -465,6 +471,7 @@ function coursePage(tab){
  const det=`<aside class="details" aria-label="Details and actions"><section class="card"><h2>Details &amp; Actions</h2><dl>
   <div><dt>Instructor</dt><dd>${esc(c.teacher||'Not assigned yet')}</dd></div>${c.sub?`<div><dt>Substitute</dt><dd>${esc(c.sub)}</dd></div>`:''}
   <div><dt>Term</dt><dd>${esc(c.term)}</dd></div><div><dt>Grade level</dt><dd>${c.grades.join(' and ')}${c.honors?' · Honors':''}</dd></div>
+  ${c.role==='student'&&c.me?.programs?.length?`<div><dt>Your program${c.me.programs.length>1?'s':''}</dt><dd>${progTags(c.me.programs)}</dd></div>`:''}
   ${c.role==='student'?`<div><dt>Your grade</dt><dd>${c.myGrade===null?'No grade yet':`${c.myGrade}% (${letter(c.myGrade)})`}</dd></div>`:''}
   <div><dt>Your role</dt><dd>${roleName[c.role]}${c.role==='viewer'?' (read-only)':''}</dd></div></dl></section>
   <section class="card">${c.roster?`<a class="act" href="#/course/${enc(c.course)}/roster">${ic('people')} Roster (${c.roster.length})</a>`:''}
@@ -532,7 +539,7 @@ function gradebookTab(c){
  const head=`<tr><th scope="col">Student</th>${A.map(x=>`<th scope="col"><a href="#/course/${enc(c.course)}/asg/${x.id}">${esc(x.title)}</a><div class="mute" style="font-weight:500">${x.points} pts${x.due_date?` · ${fmtDate(x.due_date)}`:''}</div></th>`).join('')}<th scope="col">Course grade</th></tr>`;
  const rows=c.roster.map(st=>{
   const g=c.courseGrades.find(r=>String(r.student_id)===String(st.id));
-  return `<tr><th scope="row" style="background:#fff;color:var(--ink);font-size:15px">${esc(st.name)}<div class="mute" style="font-weight:500">${esc(st.roblox)} · Grade ${st.grade}</div></th>${A.map(x=>{const sc=scoreOf(c,x.id,st.id),sb=subOf(c,x.id,st.id);
+  return `<tr><th scope="row" style="background:#fff;color:var(--ink);font-size:15px">${esc(st.name)}<div class="mute" style="font-weight:500">${esc(st.roblox)} · Grade ${st.grade}</div>${st.programs?.length?`<div style="margin-top:4px;white-space:normal">${progTags(st.programs)}</div>`:''}</th>${A.map(x=>{const sc=scoreOf(c,x.id,st.id),sb=subOf(c,x.id,st.id);
    const label=sc?(sc.status==='Excused'?'Excused':sc.status==='Missing'?'Missing':`${sc.score}`):sb?(sb.status==='Submitted'?'Needs grading':sb.status==='Returned'?'Returned':'—'):'—';
    const need=sb&&sb.status==='Submitted';
    return `<td>${isT?`<button type="button" class="${need?'need':''}" data-grade="${x.id}" data-st="${st.id}" aria-label="${esc(st.name)}, ${esc(x.title)}: ${esc(label)}. Open grading">${esc(label)}</button>`:esc(label)}</td>`}).join('')}<td>${isT?`<button type="button" data-cgrade="${st.id}" aria-label="${esc(st.name)} course grade: ${g?g.grade+'%':'none'}. Change"><b>${g?`${g.grade}%`:'—'}</b>${g?` ${letter(g.grade)}`:''}</button>`:`<b>${g?`${g.grade}%`:'—'}</b>${g?` ${letter(g.grade)}`:''}`}</td></tr>`}).join('');
@@ -583,14 +590,14 @@ function rosterTab(c){
  const rows=rosterRows(c);
  return `<div class="head"><h2 style="margin:0">Roster</h2><div class="row" style="gap:8px">${c.roster.length?'<button type="button" class="ghost small" data-csv>Download CSV</button><button type="button" class="small" data-print>Print Roster Report</button>':''}</div></div>
  <div class="printhead"><h2>${esc(c.course)} · Roster Report</h2><p>${esc(c.code)} · ${esc(c.term)} · Instructor: ${esc(c.teacher||'Not assigned')} · Printed ${fmtDay(c.today)}</p></div>
- ${c.roster.length?`<div class="tscroll"><table><caption class="sr-only">Students in ${esc(c.course)}</caption><thead><tr><th scope="col">Student</th><th scope="col">Roblox</th><th scope="col">Grade level</th><th scope="col">Course grade</th><th scope="col">Attendance</th><th scope="col">Missing work</th><th scope="col">Seat</th><th scope="col">Discord</th></tr></thead><tbody>
- ${rows.map(r=>`<tr><td><b>${esc(r.st.name)}</b></td><td>${esc(r.st.roblox)}</td><td>${r.st.grade}</td><td>${r.g?`${r.g.grade}% (${letter(r.g.grade)})`:'—'}</td><td>${r.s.tot?`${r.s.rate}% <span class="mute">(${r.s.P}P ${r.s.T}T ${r.s.A}A)</span>`:'—'}</td><td>${r.missing?`<span class="tag bad">${r.missing}</span>`:'0'}</td><td>${esc(r.seat||'—')}</td><td>${r.st.discord?'Connected':'<span class="mute">No</span>'}</td></tr>`).join('')}</tbody></table></div>
- <p class="mute" style="margin-top:10px">${c.roster.length} student${c.roster.length===1?'':'s'} · class average ${(()=>{const gs=rows.filter(r=>r.g).map(r=>r.g.grade);return gs.length?Math.round(gs.reduce((a,b)=>a+b,0)/gs.length)+'%':'—'})()} · attendance ${(()=>{const s=attStats(c.attendance);return s.tot?s.rate+'%':'—'})()}</p>`:'<p class="empty">No students are enrolled in this course yet.</p>'}`;
+ ${c.roster.length?`<div class="tscroll"><table><caption class="sr-only">Students in ${esc(c.course)}</caption><thead><tr><th scope="col">Student</th><th scope="col">Roblox</th><th scope="col">Grade level</th><th scope="col">Programs</th><th scope="col">Course grade</th><th scope="col">Attendance</th><th scope="col">Missing work</th><th scope="col">Seat</th><th scope="col">Discord</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr><td><b>${esc(r.st.name)}</b></td><td>${esc(r.st.roblox)}</td><td>${r.st.grade}</td><td>${r.st.programs?.length?progTags(r.st.programs):'—'}</td><td>${r.g?`${r.g.grade}% (${letter(r.g.grade)})`:'—'}</td><td>${r.s.tot?`${r.s.rate}% <span class="mute">(${r.s.P}P ${r.s.T}T ${r.s.A}A)</span>`:'—'}</td><td>${r.missing?`<span class="tag bad">${r.missing}</span>`:'0'}</td><td>${esc(r.seat||'—')}</td><td>${r.st.discord?'Connected':'<span class="mute">No</span>'}</td></tr>`).join('')}</tbody></table></div>
+ <p class="mute" style="margin-top:10px">${c.roster.length} student${c.roster.length===1?'':'s'}${Object.keys(PROGRAMS).map(k=>{const n=c.roster.filter(s=>s.programs?.includes(k)).length;return n?` · ${n} ${PROGRAMS[k]}`:''}).join('')} · class average ${(()=>{const gs=rows.filter(r=>r.g).map(r=>r.g.grade);return gs.length?Math.round(gs.reduce((a,b)=>a+b,0)/gs.length)+'%':'—'})()} · attendance ${(()=>{const s=attStats(c.attendance);return s.tot?s.rate+'%':'—'})()}</p>`:'<p class="empty">No students are enrolled in this course yet.</p>'}`;
 }
 function rosterCSV(c){
  const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
- const lines=[['Student','Roblox username','Grade level','Course grade (%)','Letter','Attendance (%)','Present','Tardy','Absent','Missing work','Seat','Discord connected']];
- for(const r of rosterRows(c))lines.push([r.st.name,r.st.roblox,r.st.grade,r.g?r.g.grade:'',r.g?letter(r.g.grade):'',r.s.rate??'',r.s.P,r.s.T,r.s.A,r.missing,r.seat,r.st.discord?'Yes':'No']);
+ const lines=[['Student','Roblox username','Grade level','Academic programs','Course grade (%)','Letter','Attendance (%)','Present','Tardy','Absent','Missing work','Seat','Discord connected']];
+ for(const r of rosterRows(c))lines.push([r.st.name,r.st.roblox,r.st.grade,progText(r.st.programs),r.g?r.g.grade:'',r.g?letter(r.g.grade):'',r.s.rate??'',r.s.P,r.s.T,r.s.A,r.missing,r.seat,r.st.discord?'Yes':'No']);
  const blob=new Blob([lines.map(l=>l.map(q).join(',')).join('\r\n')],{type:'text/csv'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${c.code} Roster ${c.today}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }

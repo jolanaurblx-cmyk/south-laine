@@ -3,6 +3,7 @@
 //   GET  /api/school?a=me                          student: their own schedule, grades, attendance, meetings
 //   POST /api/school?a=<action>                    see the switch below
 
+import { studentProgramMap, setStudentPrograms, programNames } from '../lib/programs.js';
 import { json, query, readBody, handler, checkOrigin, HttpError, str, oneOf, int } from '../lib/http.js';
 import { list, get, insert, update, upsert, remove, setting, setSetting, audit } from '../lib/db.js';
 import { requireUser } from '../lib/session.js';
@@ -77,7 +78,8 @@ export default handler(async (req, res) => {
     const advisors = (await list('users')).filter(u => ['advisor', 'senior-advisor'].includes(u.rank)).map(nameOf);
     const teachers = await setting('course_teachers', {});
     const mine = await forStudent(st, term);
-    return json(res, 200, { term, student: { ...st, schedule: scheduleOf(st) }, grades, attendance: att, meetings, history: hist, advisors, teachers, ...mine });
+    const programs = (await studentProgramMap())[st.id] || [];
+    return json(res, 200, { term, student: { ...st, schedule: scheduleOf(st), programs }, grades, attendance: att, meetings, history: hist, advisors, teachers, ...mine });
   }
 
   /* ---------------- Staff bootstrap ---------------- */
@@ -99,7 +101,9 @@ export default handler(async (req, res) => {
     out.teachers = cov.t;
     out.subs = cov.s;
     const students = await list('students', { order: 'roblox_user.asc' });
-    out.students = students.map(s => ({ ...s, schedule: scheduleOf(s) }));
+    const pmap = await studentProgramMap();
+    out.students = students.map(s => ({ ...s, schedule: scheduleOf(s), programs: pmap[s.id] || [] }));
+    tools.programs = may(me, 'records') || may(me, 'manage') || may(me, 'enroll');
     // Gradebook and attendance show only assigned courses, except for the Executive Director, Owner and Director of Campus Operations.
     const mine = isLeader(me) || me.rank === 'dir-ops' ? null : assigned;
     out.myCourses = mine;
@@ -253,6 +257,17 @@ export default handler(async (req, res) => {
       await upsert('grades', { id: `${st.id}|${term}|${p}`, student_id: st.id, term, period: p, course, grade: g, updated_by: who });
       await audit(who, `set ${st.roblox_user}'s ${course} grade to ${g}%`);
       return done();
+    }
+
+    /* ---- Academic programs (Honors, Special Education, Alternative Education) ---- */
+    case 'stu.programs': {
+      if (!(may(me, 'records') || may(me, 'manage') || may(me, 'enroll'))) throw new HttpError(403, 'Your position does not have access to this tool.');
+      const st = await studentById(b.student_id);
+      const before = (await studentProgramMap())[st.id] || [];
+      const now = await setStudentPrograms(st.id, b.programs);
+      const add = now.filter(p => !before.includes(p)), rem = before.filter(p => !now.includes(p));
+      if (add.length || rem.length) await audit(who, `changed ${st.roblox_user}'s academic programs${add.length ? ` (added ${programNames(add).join(', ')})` : ''}${rem.length ? ` (removed ${programNames(rem).join(', ')})` : ''}`);
+      return done({ message: now.length ? `${st.character || st.roblox_user}: ${programNames(now).join(', ')}.` : `${st.character || st.roblox_user} isn't in an academic program.` });
     }
 
     /* ---- Referrals ---- */

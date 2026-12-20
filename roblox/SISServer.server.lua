@@ -352,7 +352,7 @@ SubmitEnroll.OnServerInvoke = function(player, form)
 	local r = request("POST", "enroll", nil, {
 		userId = tostring(player.UserId), username = player.Name,
 		character = cleanName, grade = tonumber(form.grade), elective = tostring(form.elective or ""),
-		sessions = strings(form.sessions, 4), clubs = strings(form.clubs, 9),
+		sessions = strings(form.sessions, 4), clubs = strings(form.clubs, 9), programs = strings(form.programs, 3),
 		background = cleanBg, heard = tostring(form.heard or ""),
 		agree1 = form.agree1 == true, agree2 = form.agree2 == true, agree3 = form.agree3 == true,
 	})

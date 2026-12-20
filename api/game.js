@@ -21,7 +21,7 @@ import { forStudent } from '../lib/assignments.js';
 import { may, RANKS } from '../lib/ranks.js';
 import { periodNow, centralNow, centralLabel } from '../lib/bell.js';
 import { TOPICS, TIMES, PLACES } from '../lib/advising.js';
-import { createEnrollment, DAYS, CLUBS, ELECTIVES, HEARD, OPEN_STATES } from '../lib/enrollForm.js';
+import { createEnrollment, DAYS, CLUBS, ELECTIVES, HEARD, OPEN_STATES, PROGRAM_OPTIONS } from '../lib/enrollForm.js';
 import { caps, enrolledCounts } from '../lib/enroll.js';
 
 const TERM_DEFAULT = 'Term 1 · Winter 2026–27';
@@ -136,7 +136,7 @@ async function enrollInfo(uid, uname) {
     open: !!open,
     seats: { 6: Math.max(0, (c[6] || 0) - (e[6] || 0)), 7: Math.max(0, (c[7] || 0) - (e[7] || 0)) },
     application: app ? { status: app.status, grade: app.grade, character: app.character, waitlist: app.waitlist, canReapply: !OPEN_STATES.includes(app.status) && app.status !== 'Accepted' } : null,
-    options: { days: DAYS, clubs: CLUBS, heard: HEARD, electives: Object.entries(ELECTIVES).map(([name, grades]) => ({ name, grades })) },
+    options: { days: DAYS, clubs: CLUBS, heard: HEARD, electives: Object.entries(ELECTIVES).map(([name, grades]) => ({ name, grades })), programs: PROGRAM_OPTIONS.map(p => p.n) },
   };
 }
 
@@ -216,6 +216,7 @@ export default handler(async (req, res) => {
     case 'enroll': {
       const uid = idOf(b.userId), uname = userOf(b.username);
       if (!uid || !uname) throw new HttpError(400, 'userId and username are required.');
+      if (Array.isArray(b.programs)) b.programs = b.programs.map(n => PROGRAM_OPTIONS.find(p => p.n === n || p.id === n)?.id).filter(Boolean);
       const row = await createEnrollment(b, { discord_id: `rbx:${uid}`, discord_user: 'Applied in Roblox', roblox_user: uname, roblox_id: uid, actor: uname }, {});
       return ok(row.status === 'Lottery pool'
         ? `Form received! ${row.grade}th grade is full, so your form entered the enrollment lottery. Check back here for your result.`

@@ -885,6 +885,10 @@ header.hdr2 .hacts{flex:none}
 .rtag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;border:1px solid;white-space:nowrap}
 .rtag.s1{background:#eef3fb;color:#24446f;border-color:#c9d8ef}.rtag.s2{background:#fff6e0;color:#7a4e00;border-color:#f1d9a6}.rtag.s3{background:#fdeee3;color:#8a3d0f;border-color:#f3c9a9}.rtag.s4{background:#fde9ea;color:#9b1c24;border-color:#f3bfc3}.rtag.s5{background:#9b1c24;color:#fff;border-color:#9b1c24}
 .rtag.s0{background:#edf2ea;color:#2f5236;border-color:#c9dcc6}
+.ptag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;border:1px solid;white-space:nowrap}
+.ptag.p-honors{background:#eef1fb;color:#2b3f86;border-color:#cbd3f0}.ptag.p-sped{background:#edf2ea;color:#2f5236;border-color:#c9dcc6}.ptag.p-alted{background:#f6effa;color:#5a2f73;border-color:#dfcbeb}
+.ck.prog{align-items:flex-start}.ck.prog small{color:var(--mute);font-weight:400}
+.progpick{border:1px solid var(--hair);border-radius:10px;padding:8px 12px;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px 18px}.progpick legend{font-size:13px;font-weight:700;padding:0 4px}
 </style>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
@@ -1033,6 +1037,9 @@ const SEED_HIST=()=>({
  maya_rides:[{term:'Transfer credit · Westbrook Academy (Roblox), 6th grade',transfer:true,courses:[{c:'Math 6',g:88},{c:'English 6',g:93},{c:'Science 6',g:91},{c:'Social Studies 6',g:85},{c:'Art',g:97}],att:{P:22,T:2,A:1}}],
  tr3vor_rbx:[{term:'Transfer credit · Ridgeview Middle (Roblox), 6th grade',transfer:true,courses:[{c:'Math 6',g:71},{c:'English 6',g:78},{c:'Science 6',g:74},{c:'Social Studies 6',g:80},{c:'PE',g:95}],att:{P:15,T:4,A:6}}]});
 /* ---- Reports ---- */
+/* Academic programs (keep in sync with lib/programs.js) */
+const PROGRAMS={honors:{n:'Honors',d:'Advanced coursework and a faster pace for students ready for a challenge. Honors classes count more toward a weighted GPA.'},sped:{n:'Special Education',d:'Individualized support and classroom accommodations, with a support plan that teachers follow.'},alted:{n:'Alternative Education',d:'A flexible program with smaller groups, extra structure and a personalized pace, for students who do better in a different setting.'}};
+const progTags=ids=>(ids||[]).filter(p=>PROGRAMS[p]).map(p=>`<span class="ptag p-${p}">${esc(PROGRAMS[p].n)}</span>`).join(' ');
 /* Referral types (keep in sync with lib/referrals.js) */
 const REFTYPES=[
  {id:'Warning',n:'Verbal Warning',lv:'teacher',sev:1,d:'A first, informal correction in class.',notice:'This is a formal record of a verbal warning. Further incidents may lead to a stronger consequence.'},
@@ -1409,6 +1416,7 @@ privacy:`<p class="lead">Last updated December 19, 2026</p>
 
 <p><b>School records</b> for enrolled students, all part of the roleplay: class schedule, grades, attendance, transcripts and past terms, referrals (warnings, detentions and suspensions), advisor and staff notes, schedule change requests, advising meeting requests, roleplay nurse's office visits, and assignments with your scores and teacher feedback.</p>
 <p><b>Meetings:</b> when staff schedule a meeting with you, we store its title, time, place, notes, who is invited and each person's reply. We send you an invitation on Discord. Meetings you're invited to also appear in the South Laine game.</p>
+<p><b>Academic programs:</b> if you ask to join Honors, Special Education or Alternative Education on the enrollment form, or if staff place you in one, we store that with your student record. Your teachers, school leaders and staff with access to student records can see it, so they can give you the right support or coursework.</p>
 <p><b>Laine Learn:</b> when you use Laine Learn, we store the work you submit (your answer and any link), your replies in course discussions, and the grades, feedback and attendance your teachers record. Teachers in the course, school leaders and staff with access to student records can see them. Teachers may also keep a seating chart for their class.</p>
 <p><b>Payments:</b> if Laine ISD records a Robux payment for you (a group payout or roleplay pay), we store the amount, what it was for and who recorded it. We also send you a notice on Discord. You can see your own payments under My Payments, and leadership can see the payment ledger.</p>
 <p><b>In the Roblox game:</b> the South Laine game sends your Roblox user ID and username to the SIS Portal to find your record. It then shows you your own classes, grades, assignments, scores, feedback and advising meetings. When you check in at a classroom, your attendance is recorded. When you request advising at the kiosk, your request is saved like one from the website. Staff with a linked Roblox account can file referrals in the game, and these are saved to the student's record. Text typed in the game goes through Roblox's text filter first.</p>
@@ -1514,6 +1522,7 @@ enroll:()=>{const sent=S.enSent;return `<p class="lead">Create your student and 
   <label>Grade<select id="en-grade">${[6,7].map(g=>`<option value="${g}">${g}th grade${seatsOpen(g)?'':' (full: lottery)'}</option>`).join('')}</select></label>
   <label>Elective Interest<select id="en-el">${ELECTIVES.map(([e,g])=>`<option value="${e}">${e}${e==='Concepts of Studio Building'?' (Honors)':''}${g.length===1?' (7th only)':''}</option>`).join('')}</select></label>
   <fieldset class="full"><legend>Clubs and Teams (optional)</legend>${CLUBS.map((c,i)=>`<label class="ck"><input type="checkbox" id="en-club${i}" value="${c}">${c}</label>`).join('')}</fieldset>
+  <fieldset class="full"><legend>Academic Programs (optional)</legend><p class="demo" style="margin:0 0 8px">Choose any programs you'd like to be considered for. The enrollment office decides placement.</p>${Object.entries(PROGRAMS).map(([k,p])=>`<label class="ck prog"><input type="checkbox" id="en-prog-${k}" value="${k}"><span><b>${p.n}</b><br><small>${p.d}</small></span></label>`).join('')}</fieldset>
   <fieldset class="full"><legend>Sessions You Can Attend (pick at least two)</legend>${DAYS.map(d=>`<label class="ck"><input type="checkbox" id="en-s-${d}" value="${d}">${d}</label>`).join('')}</fieldset>
   <label class="full">Character Background<textarea id="en-bg" rows="3" maxlength="400" required placeholder="Who is your student? Personality, where they came from, what they want this year."></textarea></label>
   <label>How Did You Hear About Us?<select id="en-heard"><option>A friend</option><option>Roblox group</option><option>Discord server list</option><option>In-game advertisement</option><option>Other</option></select></label>
@@ -1801,7 +1810,9 @@ enroll(){const f=S.enf||'Pending',list=S.en.filter(a=>f==='All'||a.st===f);
  <div class="row" style="margin:22px 0 12px"><div class="seg2 wrapseg">${['Pending','Lottery pool','Waitlisted','Accepted','All'].map(x=>`<button class="${f===x?'on':''}" data-enf="${x}">${x}${x!=='All'?` (${S.en.filter(a=>a.st===x).length})`:''}</button>`).join('')}</div></div>
  ${list.sort((a,b)=>(a.wl||0)-(b.wl||0)).map(a=>`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(a.cname)} <span class="demo" style="font:400 15px 'Google Sans',sans-serif">· ${esc(a.user)} · ${a.grade}th grade</span></h3><span class="tag en-${a.st.replace(' ','')}">${a.st==='Waitlisted'?`Waitlist #${a.wl}`:esc(a.st)}${a.lot&&a.st==='Accepted'?' (lottery)':''}</span></div>
   <p style="margin:8px 0">${esc(a.bg)}</p>
+  ${a.progs.length?`<p style="margin:0 0 8px"><b>Programs requested:</b> ${progTags(a.progs)}</p>`:''}
   <p class="demo" style="margin:0 0 10px">Discord ${a.disc==='Applied in Roblox'?'Applied in Roblox (no Discord)':'@'+esc(a.disc)} · Elective: ${esc(a.elective)} · Clubs: ${a.clubs.length?a.clubs.map(esc).join(', '):'none'} · Sessions: ${a.sessions.map(esc).join(', ')} · Heard from: ${esc(a.heard)} · ${esc(a.d)}</p>
+  ${['Pending','Waitlisted'].includes(a.st)?`<fieldset class="progpick" data-progfor="${a.id}"><legend>Place in academic programs</legend>${Object.entries(PROGRAMS).map(([k,p])=>`<label class="ck"><input type="checkbox" value="${k}" ${a.progs.includes(k)?'checked':''}>${p.n}</label>`).join('')}</fieldset>`:''}
   ${['Pending','Waitlisted'].includes(a.st)?`<div class="row"><button data-enacc="${a.id}" ${seatsOpen(a.grade)?'':'disabled'}>${a.st==='Waitlisted'?'Offer Seat':'Accept'}</button><button class="ghost" data-endec="${a.id}">Decline</button>${seatsOpen(a.grade)?'':'<span class="demo">Grade is full: raise the cap or use the lottery.</span>'}</div>${S.decId===a.id?`<form class="row" data-decform="${a.id}" style="align-items:end;margin-top:10px"><label style="flex:1 1 280px">Reason (optional, included in their Discord message)<input maxlength="400" placeholder="For example: we are looking for applicants who can attend more sessions"></label><button type="submit" class="danger">Confirm Decline</button><button type="button" class="ghost" data-deccancel="1">Cancel</button></form>`:''}`:a.st==='Lottery pool'?'<p class="demo" style="margin:0">Waiting for the lottery.</p>':''}
  </div>`).join('')||'<div class="lock">Nothing here.</div>'}
  ${S.enrollNotes?.length?`<details style="margin-top:26px"><summary style="cursor:pointer"><b>Discord Messages Sent (${S.enrollNotes.length})</b></summary><table class="stack" style="margin-top:10px"><thead><tr><th>Sent</th><th>Message</th><th>To</th><th>Status</th></tr></thead><tbody>${S.enrollNotes.map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(x.t.replace(/^Enrollment · /,''))}</td><td>${esc(x.to)}</td><td><span class="tag ${/^(Delivered|Posted)$/.test(x.st)?'open':'closed'}">${esc(x.st)}</span></td></tr>`).join('')}</tbody></table></details>`:''}
@@ -1922,6 +1933,7 @@ records(){
  return `<h2>Student Records</h2>
  <p>${direct?'As Executive Director, your notes and schedule changes take effect right away and are logged.':'Notes and schedule changes you submit go to the principal. They take effect once approved.'}</p>
  ${may('files')?`<div style="float:right"><button class="ghost" data-fs="${esc(STU.includes(S.stu)?S.stu:STU[0])}">Open Student File</button></div>`:''}<label style="max-width:320px">Student<select data-stu>${STU.map(x=>`<option ${x===s?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
+ ${(()=>{const pr=S.stuRow[s]?.programs||[];return `<div class="card" style="margin-top:16px"><h3 style="margin:0 0 6px">Academic Programs</h3>${S.tools?.programs?`<form id="progform" data-stu="${esc(s)}"><div class="row">${Object.entries(PROGRAMS).map(([k,p])=>`<label class="ck" title="${esc(p.d)}"><input type="checkbox" value="${k}" ${pr.includes(k)?'checked':''}>${p.n}</label>`).join('')}<button type="submit" class="ghost">Save Programs</button></div></form>`:(pr.length?progTags(pr):'<span class="demo">Not in an academic program.</span>')}</div>`})()}
  <div class="kpis" style="margin-top:16px"><div>Grade Level<b>${GL[STU.indexOf(s)]}th</b></div><div>Average<b>${avg(s)}%</b></div><div>Referrals<b>${S.refs.filter(r=>r.stu===s).length}</b></div><div>Pending Reviews<b>${items.filter(r=>r.st==='Pending').length}</b></div></div>
  <div class="split">
  <div class="card"><h3 style="margin-bottom:2px">Schedule</h3>${(()=>{S.chgOpts=forGrade(GL[STU.indexOf(s)]).filter(x=>!S.sched[s].includes(x));return ''})()}<p class="demo" style="margin:0">${!S.chgOpts.length?'This student already takes every class offered for their grade, so there is nothing to switch to.':direct?'Changes take effect right away.':'Changes go to the Executive Director for approval.'}</p>
@@ -2472,7 +2484,8 @@ V.overview=function(){
  let student='';
  if(s){const todo=(S.asg||[]).filter(a=>(S.sched[s]||[]).includes(a.course)&&!counted(ascore(a.id,s))&&ascore(a.id,s)?.status!=='Excused').sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
   const mt=(S.mtg||[]).find(m=>m.stu===s&&(m.st==='Scheduled'||m.st==='Requested'));
-  student=`<p class="dsec">Your school day</p><div class="dgrid">
+  const myProgs=S.stuRow?.[s]?.programs||[];
+  student=`${myProgs.length?`<p class="demo" style="margin:0 0 10px"><b>Your academic program${myProgs.length>1?'s':''}:</b> ${progTags(myProgs)}</p>`:''}<p class="dsec">Your school day</p><div class="dgrid">
    <button type="button" class="dcard" data-tab="grades"><span class="top">Average${ic('book')}</span><b>${avg(s)}%</b><span>${esc(S.term)}</span></button>
    <button type="button" class="dcard${todo.length?' hot':''}" data-tab="learn"><span class="top">Assignments to do${ic('clipboard')}</span><b>${todo.length}</b><span>${todo[0]?`Next: ${esc(todo[0].title)}${todo[0].due?' · due '+esc(fmtDue(todo[0].due)):''}`:'All caught up'}</span></button>
    <button type="button" class="dcard" data-tab="advising"><span class="top">Advising${ic('chat')}</span><b style="font-size:20px;line-height:1.3">${mt?(mt.st==='Scheduled'?'Scheduled':'Requested'):'None'}</b><span>${mt?.st==='Scheduled'?esc(String(mt.when||'').replace('T',' ')):'Request a meeting anytime'}</span></button></div>
@@ -2620,6 +2633,8 @@ const BEHIND_MENU='#app,footer,.skip';
 function setMenu(open,focusBtn){const mb=$('.menu-btn');$('#hdr').classList.toggle('open',open);document.body.classList.toggle('noscroll',open);
  if(mb){mb.setAttribute('aria-expanded',open?'true':'false');mb.textContent=open?'Close':'Menu'}inertBehind(BEHIND_MENU,open);
  if(open)$('#mnav a,#mnav summary,#mnav button')?.focus();else if(focusBtn)mb?.focus()}
+document.addEventListener('submit',async e=>{const f=e.target.closest('#progform');if(!f)return;e.preventDefault();e.stopImmediatePropagation();const b=f.querySelector('button[type=submit]');b.disabled=true;
+ try{const s=f.dataset.stu,programs=[...f.querySelectorAll('input:checked')].map(x=>x.value);const r=await api('/api/school?a=stu.programs',{student_id:S.sid[s],programs});S.stuRow[s].programs=programs;rerender();toast(r.message||'Saved')}catch(x){toast(x.message);b.disabled=false}},true);
 document.addEventListener('submit',async e=>{const f=e.target.closest('.resform');if(!f)return;e.preventDefault();e.stopImmediatePropagation();const b=f.querySelector('button[type=submit]');b.disabled=true;
  try{const r=await api('/api/school?a=ref.resolve',{id:+f.dataset.res,outcome:f.elements.outcome.value,note:f.elements.note.value.trim()});S.refMsg=r.message||'Resolved.';await loadSchool();rerender();toast(r.message||'Resolved');$('#ofh, .content h2')?.focus?.()}catch(x){toast(x.message);b.disabled=false}},true);
 document.addEventListener('change',e=>{if(e.target.matches('[data-refact]')){S.refAct=e.target.value;const t=refT(S.refAct),d=$('#r-desc'),btn=$('#refform button[type=submit]');if(d)d.innerHTML=esc(t.d)+(t.lv==='admin'?' <b>Administrative referral.</b>':'');if(btn)btn.textContent=t.office?'Send to Administration':t.guidance?'Send to Guidance':'File Referral'}});
@@ -2802,7 +2817,7 @@ async function reload(){
  Object.assign(S,{open:p.open,cap:p.caps,enrolled:p.enrolled,pool:p.pool,term:p.term,enrollOpen:p.enrollOpen!==false,robloxLogin:!!p.robloxLogin,loaded:true});
  if(S.user?.staff){
   const b=await api('/api/staff?a=bootstrap');S.tools=b.tools;S.faculty=b.faculty||{};
-  S.en=(b.enroll||[]).map(x=>({id:x.id,user:x.roblox_user,disc:x.discord_user,rid:x.roblox_id,cname:x.character,grade:x.grade,elective:x.elective,clubs:x.clubs||[],bg:x.background,sessions:x.sessions||[],heard:x.heard,st:x.status,wl:x.waitlist,lot:x.via_lottery,d:fmtTS(x.created_at)}));
+  S.en=(b.enroll||[]).map(x=>({id:x.id,progs:x.programs||[],user:x.roblox_user,disc:x.discord_user,rid:x.roblox_id,cname:x.character,grade:x.grade,elective:x.elective,clubs:x.clubs||[],bg:x.background,sessions:x.sessions||[],heard:x.heard,st:x.status,wl:x.waitlist,lot:x.via_lottery,d:fmtTS(x.created_at)}));
   S.enrollChannel=b.enrollChannel||'';S.enrollNotes=(b.enrollNotes||[]).map(x=>({t:x.title,to:x.recipient,st:x.status,d:fmtTS(x.created_at)}));
   S.lots=(b.lotteries||[]).map(l=>({id:l.id,g:l.grade,n:l.seats,order:l.drawn,by:l.run_by,d:fmtTS(l.created_at)}));
   S.alerts=(b.alerts||[]).map(a=>({id:a.id,g:a.grade,d:fmtTS(a.created_at),done:a.done}));
@@ -2833,7 +2848,7 @@ document.addEventListener('click',e=>{
  else if(d.allpos)h=()=>act('/api/staff?a=pos.set',{id:'*',open:d.allpos==='1'},'Saved');
  else if(d.delev)h=()=>act('/api/staff?a=event.del',{id:+d.delev},'Event removed');
  else if(d.delnews)h=()=>act('/api/staff?a=news.del',{id:+d.delnews},'Announcement deleted');
- else if(d.enacc)h=async()=>{b.disabled=true;try{const r=await api('/api/staff?a=enroll.decide',{id:+d.enacc,decision:'Accepted'});await reload();render();toast('Student enrolled · Discord: '+(r.notice||''))}catch(x){toast(x.message);b.disabled=false}};
+ else if(d.enacc)h=async()=>{b.disabled=true;const programs=[...document.querySelectorAll(`[data-progfor="${d.enacc}"] input:checked`)].map(x=>x.value);try{const r=await api('/api/staff?a=enroll.decide',{id:+d.enacc,decision:'Accepted',programs});await reload();render();toast('Student enrolled · Discord: '+(r.notice||''))}catch(x){toast(x.message);b.disabled=false}};
  else if(d.endec)h=()=>{S.decId=+d.endec;rerender();$(`[data-decform="${d.endec}"] input`)?.focus()};
  else if(d.deccancel)h=()=>{S.decId=null;rerender()};
  else if(d.alertx)h=()=>act('/api/staff?a=alert.dismiss',{id:+d.alertx});
@@ -2862,7 +2877,7 @@ document.addEventListener('submit',async e=>{
   const g=+v('en-grade'),sessions=DAYS.filter(x=>$('#en-s-'+x).checked);
   if(sessions.length<2){toast('Pick at least two sessions');return}
   if(!f.reportValidity())return;
-  try{const r=await api('/api/submit?a=enroll',{roblox_user:v('en-user'),roblox_id:v('en-rid'),character:v('en-cname'),grade:g,elective:v('en-el'),clubs:CLUBS.filter((c,i)=>$('#en-club'+i).checked),sessions,background:v('en-bg'),heard:v('en-heard'),agree1:$('#en-a1').checked,agree2:$('#en-a2').checked,agree3:$('#en-a3').checked});
+  try{const r=await api('/api/submit?a=enroll',{roblox_user:v('en-user'),roblox_id:v('en-rid'),character:v('en-cname'),grade:g,elective:v('en-el'),clubs:CLUBS.filter((c,i)=>$('#en-club'+i).checked),programs:Object.keys(PROGRAMS).filter(k=>$('#en-prog-'+k)?.checked),sessions,background:v('en-bg'),heard:v('en-heard'),agree1:$('#en-a1').checked,agree2:$('#en-a2').checked,agree3:$('#en-a3').checked});
    S.enSent={st:r.status,g:r.grade,name:r.character};await reload();render();$('#ensent')?.scrollIntoView({block:'center'});toast('Enrollment form submitted')}catch(x){toast(x.message)}}
  else if(f.id==='apply'){
   const last=f.querySelector('section[data-jpage="4"]');if(last.hidden||!jCheck(last))return;
