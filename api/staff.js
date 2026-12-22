@@ -12,6 +12,7 @@ import { sendDM } from '../lib/discord.js';
 import { CERTS } from '../lib/certs.js';
 import { loadSample, removeSample, sampleCount } from '../lib/sample.js';
 import { notifyApplicant, notifyMany, announceEnrollment, siteOf } from '../lib/notify.js';
+import { postCareers } from '../lib/careers.js';
 
 const CATS = ['School Events', 'Athletics', 'Administrative', 'Terms & Grading', 'Holidays & Breaks', 'District', 'Staff Schedule', 'note'];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -37,6 +38,8 @@ export default handler(async (req, res) => {
       out.enroll = out.enroll.map(x => ({ ...x, programs: ep[x.id] || [] }));
       out.enrollOpen = await setting('enroll_open', true);
       out.enrollChannel = await setting('enroll_channel', '');
+    out.careersChannel = await setting('careers_channel', '');
+    out.careersAuto = await setting('careers_auto', true);
       out.enrollNotes = (await list('reports_sent', { order: 'created_at.desc', limit: 300 })).filter(x => String(x.title).startsWith('Enrollment')).slice(0, 60);
     }
     if (may(me, 'staff') || may(me, 'faculty')) out.faculty = await setting('faculty', {});
@@ -173,11 +176,38 @@ export default handler(async (req, res) => {
     case 'pos.set': {
       need(me, 'positions');
       const open = await setting('open_positions', {});
+      const was = { ...open };
       const ids = b.id === '*' ? Object.keys(POSITIONS) : [oneOf(b.id, Object.keys(POSITIONS), 'Position')];
       for (const id of ids) open[id] = !!b.open;
+      const newly = ids.filter(id => b.open && !was[id]);
       await setSetting('open_positions', open);
       await audit(who, b.id === '*' ? `marked all positions ${b.open ? 'open' : 'closed'}` : `marked ${POSITIONS[b.id].n} as ${b.open ? 'open' : 'closed'}`);
+      // Announce newly opened positions in #careers (one post, leading with the position if only one opened).
+      const ch = await setting('careers_channel', '');
+      if (newly.length && ch && await setting('careers_auto', true)) {
+        const r = await postCareers(ch, Object.keys(open).filter(k => open[k]), { highlight: newly.length === 1 ? newly[0] : null });
+        await insert('reports_sent', { title: `Careers · ${newly.length === 1 ? POSITIONS[newly[0]].n + ' opened' : 'Positions opened'}`, recipient: '#careers', status: r.status, sent_by: who });
+        return done({ notice: `${newly.length === 1 ? POSITIONS[newly[0]].n + ' is' : 'Positions are'} now open · ${r.ok ? 'posted in #careers' : r.status}` });
+      }
       return done();
+    }
+    case 'careers.set': {
+      need(me, 'positions');
+      const ch = str(b.channel || '', { max: 20, field: 'Channel ID' });
+      if (ch && !/^\d{15,20}$/.test(ch)) throw new HttpError(400, 'A Discord channel ID is 15 to 20 digits. In Discord, turn on Developer Mode, then right-click #careers and choose Copy Channel ID.');
+      await setSetting('careers_channel', ch);
+      await setSetting('careers_auto', !!b.auto);
+      await audit(who, ch ? 'updated the #careers announcement settings' : 'removed the #careers channel');
+      return done({ notice: ch ? 'Careers channel saved.' : 'Careers channel removed.' });
+    }
+    case 'careers.post': {
+      need(me, 'positions');
+      const open = await setting('open_positions', {});
+      const note = str(b.note || '', { max: 500, field: 'Note' });
+      const r = await postCareers(await setting('careers_channel', ''), Object.keys(open).filter(k => open[k]), { note });
+      await insert('reports_sent', { title: 'Careers · Open positions', recipient: '#careers', status: r.status, sent_by: who });
+      if (!r.ok) throw new HttpError(400, r.status);
+      return done({ notice: 'Open positions posted in #careers.' });
     }
 
     /* ---- Enrollment ---- */

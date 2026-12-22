@@ -180,6 +180,15 @@ In Supabase, open **SQL Editor → New query**, paste all of `supabase/referrals
 - **Reports:** the Discipline Report counts teacher and administrative referrals. **Referral Notice** sends the student a notice for any referral on file.
 - **In Roblox,** the staff panel lists only the types that staff member can file. Re-paste both Roblox scripts from GitHub to get the new list.
 
+### 10a-3. #careers posts (Now Hiring)
+The bot can post a South Laine "Now Hiring" embed in your Discord **#careers** channel. It lists the open positions by team, with each one's duties, the hours and an **Apply Now** button that goes to the Careers page.
+1. In Discord, give the Laine SIS bot **View Channel**, **Send Messages** and **Embed Links** in #careers.
+2. Turn on Developer Mode, right-click #careers and choose **Copy Channel ID**.
+3. In the SIS Portal, open **Positions**, paste the ID under **Post in #careers** and click Save.
+- **Post automatically when a position opens** (on by default): opening one position posts "Now Hiring: *position*" with that position pinned at the top. Closing a position never posts.
+- **Post Open Positions** posts the full list anytime, with an optional note at the top.
+- Every post is recorded under Reports sent.
+
 ### 10a-2. Academic programs
 South Laine has three academic programs: **Honors**, **Special Education** and **Alternative Education**. Nothing needs to be set up.
 - **Enrollment form** (website and Roblox): applicants can ask to be considered for any of the programs.
