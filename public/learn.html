@@ -377,7 +377,7 @@ function institution(){
  <div class="stats"><div class="stat"><b>${h.courses.length}</b><span>${h.courses.length===1?'Course':'Courses'}</span></div>
  ${h.me.student?`<div class="stat"><b>${dueSoon.filter(a=>!a.submitted).length}</b><span>Due in the next 2 weeks</span></div>`:''}
  ${teaching?`<div class="stat"><b>${h.needsGrading||0}</b><span>Submissions to grade</span></div>`:''}
- <div class="stat"><b>Mon–Thu</b><span>4:00–5:40 PM Central</span></div></div></section>
+ <div class="stat"><b>TBD</b><span>School hours</span></div></div></section>
  <div class="grid g2">
   <section class="card" aria-labelledby="dsh"><h2 id="dsh">Due Soon</h2>${dueSoon.length?`<ul class="list">${dueSoon.slice(0,6).map(a=>`<li><span class="dot" style="background:${colorOf(a.course)}"></span><div style="flex:1"><a href="#/course/${enc(a.course)}/asg/${a.id}"><b>${esc(a.title)}</b></a><div class="mute">${esc(a.course)} · due ${fmtDate(a.due)}</div></div>${a.submitted?`<span class="tag good">${esc(a.submitted)}</span>`:''}</li>`).join('')}</ul>`:'<p class="mute">Nothing due in the next two weeks.</p>'}</section>
   <section class="card" aria-labelledby="nh"><h2 id="nh">Course Announcements</h2>${anns.length?`<ul class="list">${anns.map(a=>`<li><span class="dot" style="background:${colorOf(a.course)}"></span><div style="flex:1"><a href="#/course/${enc(a.course)}/announcements"><b>${esc(a.title)}</b></a><div class="mute">${esc(a.course)} · ${fmtWhen(a.at)}</div></div></li>`).join('')}</ul>`:'<p class="mute">No new announcements.</p>'}</section>
