@@ -181,7 +181,7 @@ In Supabase, open **SQL Editor → New query**, paste all of `supabase/referrals
 - **In Roblox,** the staff panel lists only the types that staff member can file. Re-paste both Roblox scripts from GitHub to get the new list.
 
 ### 10a-3. #careers posts (Now Hiring)
-The bot can post a South Laine "Now Hiring" embed in your Discord **#careers** channel. It lists the open positions by team, with each one's duties, the hours and an **Apply Now** button that goes to the Careers page.
+The bot can post a South Laine "Now Hiring" embed in your Discord **#careers** channel. It lists the open positions by team, the hours and an **Apply Now** button that goes to the Careers page.
 1. In Discord, give the Laine SIS bot **View Channel**, **Send Messages** and **Embed Links** in #careers.
 2. Turn on Developer Mode, right-click #careers and choose **Copy Channel ID**.
 3. In the SIS Portal, open **Positions**, paste the ID under **Post in #careers** and click Save.

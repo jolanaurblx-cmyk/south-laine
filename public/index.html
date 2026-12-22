@@ -1777,7 +1777,7 @@ staff(){const me=RANKS[S.user.rank].lvl,opts=Object.entries(RANKS).filter(([k,r]
 
 positions(){return `<h2>Positions</h2><p>Open positions appear on the public Careers page and in the application form. Closed positions stay listed on Careers as closed.</p>
  <div class="card" id="careers-card" style="margin:14px 0 18px"><h3 style="margin-top:0">Post in #careers</h3>
- <p class="muted" style="margin-top:4px">The Laine SIS bot posts a South Laine "Now Hiring" message in your Discord #careers channel, listing each open position by team with an Apply Now button.</p>
+ <p class="muted" style="margin-top:4px">The Laine SIS bot posts a South Laine "Now Hiring" message in your Discord #careers channel, listing the open positions by team with an Apply Now button.</p>
  <form id="carform" class="row" style="align-items:end"><label style="flex:1 1 260px">#careers channel ID<input id="car-ch" inputmode="numeric" maxlength="20" value="${esc(S.careersChannel||'')}" placeholder="Right-click #careers → Copy Channel ID"></label>
  <label class="ck" style="flex:1 1 260px"><input type="checkbox" id="car-auto" ${S.careersAuto!==false?'checked':''}>Post automatically when a position opens</label><button type="submit" class="ghost">Save</button></form>
  ${S.careersChannel?`<form id="carpost" style="margin-top:14px"><label>Note at the top (optional)<textarea id="car-note" rows="2" maxlength="500" placeholder="For example: We're hiring for the spring term! Applications close Friday."></textarea></label>
