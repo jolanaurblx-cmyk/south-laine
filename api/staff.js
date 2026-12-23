@@ -7,7 +7,7 @@ import { list, get, insert, update, upsert, remove, setting, setSetting, audit }
 import { requireUser } from '../lib/session.js';
 import { may, isStaffRank, hasFullAccess, POSITIONS, RANKS } from '../lib/ranks.js';
 import { caps, enrolledCounts, seatsOpen, raiseAlert, renumberWaitlist, enrollFromApp, shuffle } from '../lib/enroll.js';
-import { groupRoles, groupId, groupRankOf, effectiveRank, ownerIds, robloxUserLookup, recomputeAll, groupMapNow, syncGroupRanks, autoSyncGroupRanks } from '../lib/roblox.js';
+import { groupRoles, groupId, groupRankOf, effectiveRank, ownerIds, robloxUserLookup, recomputeAll, groupMapNow, syncGroupRanks, autoSyncGroupRanks, saveGroupMap } from '../lib/roblox.js';
 import { sendDM } from '../lib/discord.js';
 import { CERTS } from '../lib/certs.js';
 import { loadSample, removeSample, sampleCount } from '../lib/sample.js';
@@ -366,9 +366,7 @@ export default handler(async (req, res) => {
         const n = int(rk, { min: 1, max: 255, field: 'Group rank' });
         gm[n] = oneOf(pos, Object.keys(RANKS).filter(r => r !== 'visitor' && r !== 'nurse' && (r !== 'owner' || me.rank === 'owner')), 'Position');
       }
-      await setSetting('group_rank_map', gm);
-      // Update everyone's position now, from the group rank saved at their last sign-in.
-      await setSetting('group_map_version', 2);
+      try { await saveGroupMap(gm); } catch (e) { throw new HttpError(502, e.message); }
       const changed = await recomputeAll();
       await audit(who, `updated the Roblox group rank table (${changed} position${changed === 1 ? '' : 's'} changed)`);
       return done({ message: `Saved. ${changed} position${changed === 1 ? '' : 's'} updated.` });

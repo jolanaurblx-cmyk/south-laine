@@ -1,6 +1,6 @@
 // GET /api/public — everything the public pages need, plus the signed-in user.
 
-import { groupMapNow } from '../lib/roblox.js';
+import { groupMapNow, takeRankMapChanged, syncGroupRanks } from '../lib/roblox.js';
 import { CERTS } from '../lib/certs.js';
 import { json, handler, query } from '../lib/http.js';
 import { list, setting } from '../lib/db.js';
@@ -19,6 +19,9 @@ export default handler(async (req, res) => {
     res.setHeader('cache-control', 'public, max-age=3600');
     return json(res, 200, r.ok ? await r.json() : { data: [] });
   }
+  // If the group's ranks were renumbered, re-read everyone's rank from Roblox before answering.
+  await groupMapNow();
+  if (takeRankMapChanged()) await syncGroupRanks().catch(() => null);
   const me = await currentUser(req);
   const staffViewer = me && isStaffRank(me.rank);
   const [news, events, users, open, c, e, term, enrollOpen, pool, groupMap, certs] = await Promise.all([
