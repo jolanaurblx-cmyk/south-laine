@@ -2091,7 +2091,9 @@ roles(){
   ${gr&&gr.length?`<table style="margin-top:14px"><thead><tr><th>Group role</th><th>Rank</th><th>Portal position</th></tr></thead><tbody>${rowsHtml}</tbody></table>${rowsHtml.includes('Suggested')?'<p class="demo">Suggested matches come from the role names. Check them, then save.</p>':''}`:'<p class="demo">Couldn\'t load the group\'s roles from Roblox right now. Refresh to try again.</p>'}
  </div>
  <div class="row"><button type="submit">Save Group Ranks</button><button type="button" class="ghost" data-act="rsync">Re-check All Ranks Now</button></div>
- <p class="demo" style="margin:0">Re-check reads everyone's current rank from the Roblox group and updates their position, including staff who haven't signed in yet.${S.groupLastSync?` Last re-checked ${esc(new Date(S.groupLastSync).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}.`:''}</p></form>
+ ${S.cloudKey?'':`<div class="card" style="margin:0"><h3 style="margin-top:0">Finding staff who haven't signed in</h3><p style="margin-top:4px">Ranks are re-checked automatically every 10 minutes while staff use the portal, and whenever someone signs in. Roblox now only lets an app list everyone in a group if it has an Open Cloud API key, so until one is added, the portal can only re-check people who have signed in at least once.</p>
+ <ol style="margin:0;padding-left:20px"><li>Open <b>create.roblox.com</b> → <b>Open Cloud</b> → <b>API Keys</b> → <b>Create API Key</b>. If the group owns your keys, choose the group first.</li><li>Add the <b>groups</b> API system with <b>group:read</b>. Under Accepted IP Addresses, add <b>0.0.0.0/0</b> (Vercel's addresses change), and set no expiration.</li><li>Copy the key, then in Vercel → Settings → Environment Variables, add <b>ROBLOX_API_KEY</b> and redeploy. Never paste the key here or anywhere public.</li></ol></div>`}
+ <p class="demo" style="margin:0">Re-check reads everyone's current rank from the Roblox group and updates their position${S.cloudKey?", including staff who haven't signed in yet":''}.${S.groupLastSync?` Last re-checked ${esc(new Date(S.groupLastSync).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}.`:''}</p></form>
  <div class="card" style="max-width:820px;margin-top:18px"><h3 style="margin-top:0">Sample Caseload</h3>
   <p>Load 16 fictional students (8 in each grade) with schedules, assignments, grades, attendance, referrals, advising meetings, nurse visits and a transfer transcript, plus sample job and enrollment applications. Use it to try out the portal and reports, then remove it before real students enroll.</p>
   <p class="demo">Every sample username starts with "sample_". While loaded, sample students count toward enrollment caps. Removing only deletes sample records.</p>
@@ -2824,14 +2826,15 @@ async function reload(){
  S.staff=p.staff.map(x=>({id:x.id,n:x.name,disc:x.disc,rank:x.rank,owner:!!x.owner,certs:x.certs||[],bio:x.bio,rid:x.rid,dc:x.dc,seen:x.seen}));
  Object.assign(S,{open:p.open,cap:p.caps,enrolled:p.enrolled,pool:p.pool,term:p.term,enrollOpen:p.enrollOpen!==false,robloxLogin:!!p.robloxLogin,loaded:true});
  if(S.user?.staff){
-  const b=await api('/api/staff?a=bootstrap');S.tools=b.tools;S.faculty=b.faculty||{};
+  let b=await api('/api/staff?a=bootstrap');
+  if(b.resync&&!reload.again){reload.again=true;try{return await reload()}finally{reload.again=false}}S.tools=b.tools;S.faculty=b.faculty||{};
   S.en=(b.enroll||[]).map(x=>({id:x.id,progs:x.programs||[],user:x.roblox_user,disc:x.discord_user,rid:x.roblox_id,cname:x.character,grade:x.grade,elective:x.elective,clubs:x.clubs||[],bg:x.background,sessions:x.sessions||[],heard:x.heard,st:x.status,wl:x.waitlist,lot:x.via_lottery,d:fmtTS(x.created_at)}));
   S.enrollChannel=b.enrollChannel||'';S.careersChannel=b.careersChannel||'';S.careersAuto=b.careersAuto!==false;S.enrollNotes=(b.enrollNotes||[]).map(x=>({t:x.title,to:x.recipient,st:x.status,d:fmtTS(x.created_at)}));
   S.lots=(b.lotteries||[]).map(l=>({id:l.id,g:l.grade,n:l.seats,order:l.drawn,by:l.run_by,d:fmtTS(l.created_at)}));
   S.alerts=(b.alerts||[]).map(a=>({id:a.id,g:a.grade,d:fmtTS(a.created_at),done:a.done}));
   S.apps=(b.apps||[]).map(a=>({id:a.id,rp:a.rp_name,name:a.roblox_user,rid:a.roblox_id,disc:a.discord_user,did:a.discord_given_id,gender:a.gender,age15:a.age15,tz:a.timezone,start:a.start_date,role:a.position,exp:a.experience,apart:a.apart,avail:a.availability,ded:a.dedication,sw:a.strengths,inq:a.hr_questions,st:a.status,fb:a.feedback,by:a.decided_by,d:fmtTS(a.created_at)}));
   S.log=(b.log||[]).map(l=>({t:`${l.actor}: ${l.action}`,at:fmtTS(l.created_at)}));
-  S.roleMap=b.roleMap||{};S.groupMap=b.groupMap||{};S.groupLastSync=b.groupLastSync||null;S.verifyMode=b.verifyMode||'discord';S.groupId=b.groupId;S.groupRoles=b.groupRoles;S.robloxConfigured=b.robloxConfigured;S.sampleCount=b.sampleCount||0;S.gameInfo=b.game||null;
+  S.roleMap=b.roleMap||{};S.groupMap=b.groupMap||{};S.groupLastSync=b.groupLastSync||null;S.cloudKey=!!b.cloudKey;S.verifyMode=b.verifyMode||'discord';S.groupId=b.groupId;S.groupRoles=b.groupRoles;S.robloxConfigured=b.robloxConfigured;S.sampleCount=b.sampleCount||0;S.gameInfo=b.game||null;
  }else{S.tools={};S.en=[];S.apps=[];S.alerts=[];S.lots=[];S.log=[]}
  if(S.user)S.mine=await api('/api/submit?a=mine').catch(()=>({enroll:[],jobs:[]}));
  if(S.user)await loadMeet();

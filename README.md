@@ -180,6 +180,14 @@ In Supabase, open **SQL Editor → New query**, paste all of `supabase/referrals
 - **Reports:** the Discipline Report counts teacher and administrative referrals. **Referral Notice** sends the student a notice for any referral on file.
 - **In Roblox,** the staff panel lists only the types that staff member can file. Re-paste both Roblox scripts from GitHub to get the new list.
 
+### 10a-2b. Keeping ranks in step with the Roblox group
+Positions are re-checked against the Roblox group automatically: whenever someone signs in, and every 10 minutes while staff use the portal. **Re-check All Ranks Now** on Roblox Group Ranks does it right away.
+
+Roblox now only lists a group's members to apps with an **Open Cloud API key**. Without the key, the portal still re-checks everyone who has signed in at least once. With it, it also finds staff who have never signed in and adds them to staff lists. To set it up:
+1. create.roblox.com → Open Cloud → API Keys → Create API Key (pick the group first if the group should own the key).
+2. Add the **groups** API system with **group:read**. Under Accepted IP Addresses add `0.0.0.0/0`. No expiration.
+3. In Vercel → Settings → Environment Variables, add `ROBLOX_API_KEY` with the key, then redeploy. Never share the key.
+
 ### 10a-3. #careers posts (Now Hiring)
 The bot can post a South Laine "Now Hiring" embed in your Discord **#careers** channel. It lists the open positions by team, the hours and an **Apply Now** button that goes to the Careers page.
 1. In Discord, give the Laine SIS bot **View Channel**, **Send Messages** and **Embed Links** in #careers.

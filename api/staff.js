@@ -7,7 +7,7 @@ import { list, get, insert, update, upsert, remove, setting, setSetting, audit }
 import { requireUser } from '../lib/session.js';
 import { may, isStaffRank, hasFullAccess, POSITIONS, RANKS } from '../lib/ranks.js';
 import { caps, enrolledCounts, seatsOpen, raiseAlert, renumberWaitlist, enrollFromApp, shuffle } from '../lib/enroll.js';
-import { groupRoles, groupId, groupRankOf, effectiveRank, ownerIds, robloxUserLookup, recomputeAll, groupMapNow, syncGroupRanks } from '../lib/roblox.js';
+import { groupRoles, groupId, groupRankOf, effectiveRank, ownerIds, robloxUserLookup, recomputeAll, groupMapNow, syncGroupRanks, autoSyncGroupRanks } from '../lib/roblox.js';
 import { sendDM } from '../lib/discord.js';
 import { CERTS } from '../lib/certs.js';
 import { loadSample, removeSample, sampleCount } from '../lib/sample.js';
@@ -28,6 +28,8 @@ export default handler(async (req, res) => {
   const who = me.display_name || me.global_name || me.username;
 
   if (req.method === 'GET' && a === 'bootstrap') {
+    // Keep positions in step with the Roblox group: re-check if the last re-check was over 10 minutes ago.
+    const auto = await autoSyncGroupRanks().catch(() => null);
     const out = { tools: Object.fromEntries(['announce', 'events', 'positions', 'enroll', 'apps', 'staff', 'faculty', 'log', 'roles'].map(t => [t, may(me, t)])) };
     if (may(me, 'enroll')) {
       [out.enroll, out.lotteries, out.alerts, out.students] = await Promise.all([
@@ -38,15 +40,16 @@ export default handler(async (req, res) => {
       out.enroll = out.enroll.map(x => ({ ...x, programs: ep[x.id] || [] }));
       out.enrollOpen = await setting('enroll_open', true);
       out.enrollChannel = await setting('enroll_channel', '');
-    out.careersChannel = await setting('careers_channel', '');
-    out.careersAuto = await setting('careers_auto', true);
       out.enrollNotes = (await list('reports_sent', { order: 'created_at.desc', limit: 300 })).filter(x => String(x.title).startsWith('Enrollment')).slice(0, 60);
     }
+    if (may(me, 'positions')) { out.careersChannel = await setting('careers_channel', ''); out.careersAuto = await setting('careers_auto', true); }
     if (may(me, 'staff') || may(me, 'faculty')) out.faculty = await setting('faculty', {});
     if (may(me, 'apps')) out.apps = await list('job_apps', { order: 'created_at.desc' });
     if (may(me, 'log')) out.log = await list('audit_log', { order: 'created_at.desc', limit: 200 });
     if (may(me, 'roles')) {
       out.groupMap = await groupMapNow();
+      out.cloudKey = !!process.env.ROBLOX_API_KEY;
+      if (auto) out.groupListed = auto.listed;
       out.groupLastSync = await setting('group_last_sync', null);
       out.groupId = groupId();
       out.robloxConfigured = !!process.env.ROBLOX_CLIENT_ID;
@@ -59,6 +62,7 @@ export default handler(async (req, res) => {
         activity: (await list('audit_log', { order: 'created_at.desc', limit: 300 })).filter(l => /in the game|in-game/i.test(l.action)).slice(0, 20),
       };
     }
+    if (auto && (auto.changed || auto.added)) out.resync = true;
     return json(res, 200, out);
   }
 
@@ -353,7 +357,7 @@ export default handler(async (req, res) => {
       need(me, 'roles');
       const r = await syncGroupRanks();
       await audit(who, `re-checked everyone's Roblox group rank (${r.checked} checked, ${r.changed} position${r.changed === 1 ? '' : 's'} changed, ${r.added} staff added)`);
-      return done({ message: `Re-checked ${r.checked} ${r.checked === 1 ? 'person' : 'people'}. ${r.changed} position${r.changed === 1 ? '' : 's'} changed${r.added ? `, ${r.added} staff member${r.added === 1 ? '' : 's'} added` : ''}.${r.unreached ? ` Roblox didn't answer for ${r.unreached} check${r.unreached === 1 ? '' : 's'}; try again in a minute.` : ''}` });
+      return done({ message: `Re-checked ${r.checked} ${r.checked === 1 ? 'person' : 'people'}. ${r.changed} position${r.changed === 1 ? '' : 's'} changed${r.added ? `, ${r.added} staff member${r.added === 1 ? '' : 's'} added` : ''}.${r.unreached ? ` Roblox didn't answer for ${r.unreached} check${r.unreached === 1 ? '' : 's'}; try again in a minute.` : ''}${r.listed ? '' : ' Staff who have never signed in can\'t be found until ROBLOX_API_KEY is added (see Group Ranks).'}` });
     }
     case 'roles.set': {
       need(me, 'roles');
