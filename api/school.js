@@ -25,7 +25,7 @@ const NURSE_ACTIONS = ['First aid, returned to class', "Rested in nurse's office
 const nameOf = u => u.display_name || u.global_name || u.username;
 const ACADEMIC = ['attendance', 'gradebook', 'refs', 'records', 'review', 'health', 'files', 'meetings', 'reports', 'courses', 'manage', 'banking'];
 function need(me, tool) { if (!may(me, tool)) throw new HttpError(403, 'Your position does not have access to this tool.'); }
-const isLeader = me => ['principal', 'owner'].includes(me.rank);
+const isLeader = me => ['principal', 'district-exec', 'owner'].includes(me.rank);
 
 async function studentById(id) {
   const st = await get('students', { id });
@@ -91,7 +91,7 @@ export default handler(async (req, res) => {
     tools.refadmin = canAdmin(me);
     tools.refguidance = canGuidance(me);
     tools.refTypes = allowedTypes(me);
-    tools.healthwrite = ['coord-support', 'principal', 'assoc-director', 'owner'].includes(me.rank);
+    tools.healthwrite = ['coord-support', 'principal', 'district-exec', 'assoc-director', 'owner'].includes(me.rank);
     tools.termclose = isLeader(me);
     const cov = await coverage();
     const assigned = assignedTo(cov, me.id);
@@ -425,7 +425,7 @@ export default handler(async (req, res) => {
 
     /* ---- Nurse's office ---- */
     case 'health.add': {
-      if (!['coord-support', 'principal', 'assoc-director', 'owner'].includes(me.rank)) throw new HttpError(403, 'Only Student Support and the Executive Director log visits.');
+      if (!['coord-support', 'principal', 'district-exec', 'assoc-director', 'owner'].includes(me.rank)) throw new HttpError(403, 'Only the Campus Nurse, Student Support and school leaders log visits.');
       const st = await studentById(b.student_id);
       await insert('health_visits', { student_id: st.id, concern: str(b.concern, { min: 3, max: 300, field: 'Concern' }), action: oneOf(b.action, NURSE_ACTIONS, 'Action'), created_by: who });
       await audit(who, `logged a nurse visit for ${st.roblox_user}`);

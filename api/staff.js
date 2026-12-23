@@ -364,7 +364,7 @@ export default handler(async (req, res) => {
       const gm = {};
       for (const [rk, pos] of Object.entries(b.groupMap || {})) {
         const n = int(rk, { min: 1, max: 255, field: 'Group rank' });
-        gm[n] = oneOf(pos, Object.keys(RANKS).filter(r => r !== 'visitor' && r !== 'nurse' && (r !== 'owner' || me.rank === 'owner')), 'Position');
+        gm[n] = oneOf(pos, Object.keys(RANKS).filter(r => r !== 'visitor' && (r !== 'owner' || me.rank === 'owner')), 'Position');
       }
       try { await saveGroupMap(gm); } catch (e) { throw new HttpError(502, e.message); }
       const changed = await recomputeAll();

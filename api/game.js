@@ -29,7 +29,7 @@ const letter = n => (n >= 90 ? 'A' : n >= 80 ? 'B' : n >= 70 ? 'C' : n >= 60 ? '
 const fmtDue = d => (d ? new Date(String(d).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }) : 'No due date');
 const num = n => (Number.isInteger(Number(n)) ? String(Number(n)) : Number(n).toFixed(1));
 const nameOf = u => u.display_name || u.global_name || u.username;
-const isLeader = u => ['principal', 'owner'].includes(u.rank);
+const isLeader = u => ['principal', 'district-exec', 'owner'].includes(u.rank);
 const STATUS = { P: 'Present', T: 'Tardy', A: 'Absent' };
 
 function checkKey(req) {

@@ -14,7 +14,7 @@ import { sendDM } from '../lib/discord.js';
 import { centralToUtc, centralLabel } from '../lib/bell.js';
 
 const nameOf = u => u.display_name || u.global_name || u.username;
-const isLeader = u => ['principal', 'owner'].includes(u.rank);
+const isLeader = u => ['principal', 'district-exec', 'owner'].includes(u.rank);
 const PLACES = ['In-game: Main Office', 'In-game: Advising Office', 'In-game: Classroom', 'In-game: Conference Room', 'Discord voice call', 'Other'];
 const DATE = /^\d{4}-\d{2}-\d{2}$/, TIME = /^\d{2}:\d{2}$/;
 const FOOT = '\n-# Laine SIS · Reply or RSVP in the SIS Portal under Meetings.';

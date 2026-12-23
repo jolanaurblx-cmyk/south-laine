@@ -902,6 +902,7 @@ const now=()=>new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-di
 
 const TEAMS={dir:'Directional Team',coord:'Coordination Team',acad:'Academic Team',sup:'Institution Support Team'};
 const POS=[
+ {id:'district-exec',n:'District Executive',t:'dir',lvl:95,d:['Leads Laine ISD across all of its schools and sets district-wide direction.','Oversees the Executive Directors and school leadership teams.','Approves district policies, major decisions and leadership appointments.','Represents Laine ISD in official district matters.']},
  {id:'principal',n:'Executive Director',t:'dir',lvl:90,d:['Oversees all school operations, staff, and student conduct.','Establishes school policies, academic standards, and institutional goals.','Supervises department directors and handles major disciplinary or administrative matters.','Represents the school during official events, meetings, and announcements.']},
  {id:'assoc-director',n:'Associate Director',t:'dir',lvl:80,d:['Assists the Executive Director with school operations, staff and student conduct.','Leads the school when the Executive Director is away.','Supports the directors and helps carry out school policies and goals.','Handles administrative matters and escalates major concerns to the Executive Director.']},
  {id:'dir-ops',n:'Director of Campus Operations',t:'dir',lvl:70,d:['Oversees the daily functioning, organization, and maintenance of campus facilities.','Supervises operational staff and ensures classrooms and campus areas are properly managed.','Coordinates schedules, room assignments, and campus logistics.','Addresses operational issues and reports major concerns to the Executive Director.']},
@@ -914,17 +915,18 @@ const POS=[
  {id:'advisor',n:'Academic Advisor',t:'acad',lvl:40,d:['Helps students select classes and organize their academic schedules.','Reviews student progress, grades, and academic goals.','Assists with course changes, academic concerns, and general guidance.','Refers students to instructors or senior advisors when additional support is needed.']},
  {id:'instructor',n:'Instructor',t:'acad',lvl:30,d:['Teaches assigned subjects and leads classroom instruction.','Prepares lessons, assignments, quizzes, and educational activities.','Monitors student participation, classroom behavior, and academic progress.','Maintains classroom expectations and reports academic or behavioral concerns.']},
  {id:'substitute',n:'Instructional Aide',t:'acad',lvl:25,d:['Assists instructors during class and helps students with their work.','Covers classes as a substitute when the assigned teacher is away.','Takes attendance and records grades for the courses they are assigned to.','Reports academic or behavioral concerns to the teacher or administration.']},
+ {id:'nurse',n:'Campus Nurse',t:'sup',lvl:26,d:['Cares for students who feel unwell or get hurt during sessions.','Logs nurse visits and the care given in the SIS Portal.','Works with Student Support and families\' contacts on health-related concerns.','Keeps the nurse\'s office stocked, organized and welcoming.']},
  {id:'office-manager',n:'Office Manager',t:'sup',lvl:28,d:['Manages the front office, administrative paperwork, and daily office operations.','Maintains staff documents, student records, and official correspondence.','Assists with visitor check-ins, phone calls, and general school inquiries.','Supports administrators with scheduling, filing, and office organization.']}];
-const RANKS={visitor:{n:'Visitor',lvl:0,t:'student'},student:{n:'Student',lvl:1,t:'student'},nurse:{n:'Campus Nurse (retired position)',lvl:0,t:'sup'},owner:{n:'Owner / Developer',lvl:100,t:'owner'}};
+const RANKS={visitor:{n:'Visitor',lvl:0,t:'student'},student:{n:'Student',lvl:1,t:'student'},'student-6':{n:'6th Grade Student',lvl:1,t:'student'},'student-7':{n:'7th Grade Student',lvl:1,t:'student'},owner:{n:'Owner / Developer',lvl:100,t:'owner'}};
 POS.forEach(p=>RANKS[p.id]=p);
 /* which positions can use each portal tool (owner can use everything) */
 const ACC={
  attendance:['instructor','substitute','dir-ops','principal','assoc-director'],
  gradebook:['instructor','substitute','principal'],
  refs:['instructor','coord-support','senior-advisor','dir-life','principal','assoc-director'],
- records:['advisor','senior-advisor','coord-support','coord-enroll','office-manager','dir-ops','dir-life','principal','assoc-director'],
+ records:['nurse','advisor','senior-advisor','coord-support','coord-enroll','office-manager','dir-ops','dir-life','principal','assoc-director'],
  review:['principal'],
- health:['coord-support','principal','assoc-director'],
+ health:['nurse','coord-support','principal','assoc-director'],
  apps:['coord-enroll','dir-affairs','principal','assoc-director'],
  enroll:['coord-enroll','dir-affairs','principal','assoc-director'],
  positions:['principal'],
@@ -956,13 +958,13 @@ function hydrateHS(){
 }
 // Staff Directory sections (public page)
 // Owner accounts without a staff role in the Roblox group (shown as "Owner / Developer") are kept out of the public directory.
-const isExec=p=>['principal','assoc-director'].includes(p.rank);
+const isExec=p=>['district-exec','principal','assoc-director'].includes(p.rank);
 const DIR_SECTIONS=[
- ['Executive Leadership','The Executive Directors and Associate Director lead South Laine Middle School and set its direction.',isExec],
+ ['Executive Leadership','The District Executive, Executive Directors and Associate Director lead South Laine Middle School and set its direction.',isExec],
  ['Directional Team','The directors who guide campus operations, institutional affairs and campus life, and support every staff member.',p=>RANKS[p.rank]?.t==='dir'&&!isExec(p)],
  ['Coordination Team','Coordinators who handle enrollment, campus activities and student support.',p=>RANKS[p.rank]?.t==='coord'],
  ['Academic Team','Instructors, advisors and instructional aides who teach classes and guide every student\'s academic plan.',p=>RANKS[p.rank]?.t==='acad'],
- ['Institution Support Team','The front office, keeping the school running day to day.',p=>RANKS[p.rank]?.t==='sup'&&p.rank!=='nurse']];
+ ['Institution Support Team','The front office, keeping the school running day to day.',p=>RANKS[p.rank]?.t==='sup']];
 const TEAMD={dir:'The leadership team that guides South Laine Middle School, supports every staff member, and keeps each session running.',coord:'Coordinators who handle enrollment, campus activities and student support.',acad:'Instructors and advisors who teach classes and guide every student\'s academic plan.',sup:'The front office, keeping the school running day to day.'};
 const CERTS={srp:'Standard Response Protocol Certification',sped:'Special Education Certified',needs:'Needs Certification',alted:'Alternative Education Response Certified',bic:'Behavior Intervention Certified',counsel:'Counseling Certification',firstaid:'First Aid Certification',teach:'Teaching Certification',sert:'School Emergency Response Team',crt:'Crisis Response Team',engage:'Engagement Team'};
 const certBadges=p=>p.certs&&p.certs.length?`<ul class="certs" aria-label="Certifications">${p.certs.filter(c=>CERTS[c]).map(c=>`<li>${esc(CERTS[c])}</li>`).join('')}</ul>`:'';
@@ -1336,7 +1338,7 @@ function def(){
 let S;
 const save=()=>{};
 const toast=m=>{const t=$('#toast');t.hidden=false;t.textContent='';setTimeout(()=>t.textContent=m,30);clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,Math.min(12000,2600+String(m||'').length*45))};
-const IS=(...r)=>!!S.user&&r.includes(S.user.rank);
+const IS=(...r)=>!!S.user&&(r.includes(S.user.rank)||S.user.rank==='district-exec'&&(r.includes('principal')||r.includes('owner')));
 const can=min=>S.user&&RANKS[S.user.rank].lvl>=RANKS[min].lvl;
 const logIt=()=>{};
 
@@ -1677,7 +1679,7 @@ const TABS=[
  {id:'announce',n:'Announcements',g:'Campus Life',ok:()=>may('announce')},
  {id:'events',n:'Calendar Events',g:'Campus Life',ok:()=>may('events')},
  {id:'roles',n:'Roblox Group Ranks',g:'Settings',ok:()=>may('roles')},
- {id:'gamelink',n:'Game Connection',g:'Settings',ok:()=>['owner','principal'].includes(S.user?.rank)}];
+ {id:'gamelink',n:'Game Connection',g:'Settings',ok:()=>['owner','principal','district-exec'].includes(S.user?.rank)}];
 
 
 const attOf=(s,c)=>S.att[s+'|'+c]||'';
@@ -1788,7 +1790,7 @@ positions(){return `<h2>Positions</h2><p>Open positions appear on the public Car
  ${POS.filter(p=>p.t===t).map(p=>{const f=S.staff.filter(x=>x.rank===p.id).map(x=>esc(x.n)).join(', ');return `<tr><td><b>${p.n}</b></td><td>${f||'<span class="demo">Vacant</span>'}</td><td><button class="${S.open[p.id]?'':'ghost'}" data-pos="${p.id}" aria-pressed="${!!S.open[p.id]}">${S.open[p.id]?'Open':'Closed'}</button></td></tr>`}).join('')}</tbody></table>`).join('')}`},
 
 health(){return `<h2>Nurse's Office</h2><p>Visit records are only visible to Student Support, the Executive Director and the Associate Director.</p>
- ${IS('coord-support','principal','assoc-director','owner')?`<form id="hform" class="card row" style="align-items:end">
+ ${IS('nurse','coord-support','principal','assoc-director','owner')?`<form id="hform" class="card row" style="align-items:end">
   <label style="flex:1 1 160px">Student<select id="h-stu">${STU.map(s=>`<option>${esc(s)}</option>`).join('')}</select></label>
   <label style="flex:2 1 220px">Concern<input id="h-c" required placeholder="What happened"></label>
   <label style="flex:1 1 200px">Action<select id="h-a"><option>First aid, returned to class</option><option>Rested in nurse's office</option><option>Sent home (left session)</option><option>Referred to Student Support</option></select></label>
@@ -2079,11 +2081,11 @@ courses(){
  </tbody></table><div style="padding:16px"><button type="submit">Save Assignments</button></div></form>`},
 roles(){
  const gr=S.groupRoles||[],gm=S.groupMap||{},norm=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,'');
- const guess=name=>{const n=norm(name);if(/^(student|students|member|members)$/.test(n))return'student';const p=POS.find(p=>norm(p.n)===n||norm(p.n).includes(n)&&n.length>5||n.includes(norm(p.n)));return p?p.id:/owner|developer|founder/.test(n)?'owner':''};
- const posOpts=k=>['student',...POS.map(p=>p.id),...(S.user.rank==='owner'||k==='owner'?['owner']:[])].map(x=>`<option value="${x}" ${x===k?'selected':''}>${esc(RANKS[x].n)}</option>`).join('');
- const byRank=[];gr.filter(r=>r.rank>0).forEach(r=>{const x=byRank.find(y=>y.rank===r.rank);if(x){x.names.push(r.name)}else byRank.push({rank:r.rank,names:[r.name]})});byRank.sort((a,b)=>b.rank-a.rank);
+ const guess=name=>{const n=norm(name);if(/^(student|students|member|members)$/.test(n))return'student';if(/6thgradestudent/.test(n))return'student-6';if(/7thgradestudent/.test(n))return'student-7';const p=POS.find(p=>norm(p.n)===n||norm(p.n).includes(n)&&n.length>5||n.includes(norm(p.n)));return p?p.id:/owner|developer|founder/.test(n)?'owner':''};
+ const posOpts=k=>['student','student-6','student-7',...POS.map(p=>p.id),...(S.user.rank==='owner'||k==='owner'?['owner']:[])].map(x=>`<option value="${x}" ${x===k?'selected':''}>${esc(RANKS[x].n)}</option>`).join('');
+ const byRank=[];gr.filter(r=>r.rank>0).sort((a,b)=>(b.isBase?1:0)-(a.isBase?1:0)).forEach(r=>{const x=byRank.find(y=>y.rank===r.rank);if(x){x.names.push(r.name);x.base=x.base||!!r.isBase}else byRank.push({rank:r.rank,names:[r.name],base:!!r.isBase})});byRank.sort((a,b)=>b.rank-a.rank);
  const rowsHtml=byRank.map(R=>{const r={rank:R.rank,name:R.names.join(' / ')},saved=gm[r.rank],g=saved||R.names.length>1?'':guess(R.names[0]),v=saved||g;
-  return `<tr><td>${esc(r.name)}</td><td>${r.rank}</td><td><select data-grank="${r.rank}" aria-label="Position for ${esc(r.name)}"><option value="">No position</option>${posOpts(v)}</select>${g&&!saved?' <span class="mini">Suggested</span>':''}</td></tr>`}).join('');
+  return `<tr><td>${esc(r.name)}</td><td>${r.rank}</td><td><select data-grank="${r.rank}" aria-label="Position for ${esc(r.name)}"><option value="">No position</option>${posOpts(v)}</select>${g&&!saved?' <span class="mini">Suggested</span>':''}${R.base&&R.names.length>1?'<br><small class="demo">These share a rank number with the role everyone gets when they join, so the portal can\'t tell them apart. In Roblox, give ${esc(R.names.filter((n,i)=>i>0).join(' and '))} a rank number of its own.</small>':''}</td></tr>`}).join('');
  return `<h2>Roblox Group Ranks</h2>
  <form id="rolesform" style="display:grid;gap:18px;max-width:820px">
  <div class="card"><p style="margin-top:0">Positions in the portal come from ranks in the <a href="https://www.roblox.com/communities/${esc(S.groupId||'')}">South Laine MS Roblox group</a>. Match each group rank to a portal position, then save. Everyone's position updates right away, and again each time they sign in.</p>
