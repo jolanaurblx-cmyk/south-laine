@@ -301,8 +301,8 @@ const ICON={
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'
 };
 const ic=(n,label)=>`<svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${label?`role="img" aria-label="${esc(label)}"`:'aria-hidden="true" focusable="false"'}>${ICON[n]||''}</svg>`;
-const PALETTE=['#1f3a68','#4f6f54','#0f6b7a','#6a3f73','#9a4a2a','#4a5568','#2b5d8a','#7a5c1e','#5a3e8e','#2f6b5a','#8a3b52','#3b4f8a'];
-const COURSE_ORDER=['Foundations for Pre-Algebra','Pre-Algebra','Concepts of Studio Building','Social Studies','World History','Foundations for MS French','English Language Arts (6th)','English Language Arts (7th)','Visual Art','Science (6th)','Earth and Space Science','Psychology'];
+const PALETTE=['#1f3a68','#4f6f54','#0f6b7a','#6a3f73','#9a4a2a','#4a5568','#2b5d8a','#7a5c1e','#5a3e8e','#2f6b5a','#8a3b52','#3b4f8a','#7b4a1f','#1f6f8b','#3f6b2f','#6b2f5a'];
+const COURSE_ORDER=['Foundations for Pre-Algebra','Pre-Algebra','Concepts of Studio Building','Social Studies','World History','Foundations for MS French','English Language Arts (6th)','English Language Arts (7th)','Visual Art','Science (6th)','Earth and Space Science','Psychology','MS French I','Introduction to Studio','Physical Education','Broadcast and Digital Media'];
 const colorOf=c=>PALETTE[Math.max(0,COURSE_ORDER.indexOf(c))%PALETTE.length];
 const bannerOf=c=>{const k=colorOf(c);return `background:linear-gradient(135deg,${k} 0%,${k}cc 60%,${k}99 100%),repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 10px,transparent 10px 20px);background-blend-mode:overlay;background-color:${k}`};
 const fmtDate=d=>{if(!d)return'';const x=new Date(String(d).length===10?d+'T12:00:00':d);return x.toLocaleDateString([], {month:'short',day:'numeric',year:x.getFullYear()!==new Date().getFullYear()?'numeric':undefined})};

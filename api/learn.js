@@ -32,6 +32,7 @@ const CODES = {
   'Social Studies': 'SOC-6', 'World History': 'HIST-7', 'Foundations for MS French': 'FREN-6',
   'English Language Arts (6th)': 'ELA-6', 'English Language Arts (7th)': 'ELA-7', 'Visual Art': 'ART-67',
   'Science (6th)': 'SCI-6', 'Earth and Space Science': 'ESS-7', Psychology: 'PSY-7',
+  'MS French I': 'FREN-7', 'Introduction to Studio': 'STU-6', 'Physical Education': 'PE-67', 'Broadcast and Digital Media': 'MEDIA-67',
 };
 const codeOf = c => `SLMS-${CODES[c] || 'COURSE'}`;
 

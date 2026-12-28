@@ -979,7 +979,7 @@ const SEED_BIOS={'Principal Ortega':'I have led Roblox school communities since 
 /* ---- Enrollment ---- */
 const DAYS=['Monday','Tuesday','Wednesday','Thursday'];
 const CLUBS=['Student Council','Student Leaders','Languages Club',"Men's Basketball","Women's Basketball",'Soccer','Cheerleading','Dance','Theater Club'];
-const ELECTIVES=[['Visual Art',[6,7]],['Psychology',[7]],['Concepts of Studio Building',[7]]];
+const ELECTIVES=[['Visual Art',[6,7]],['Psychology',[7]],['Concepts of Studio Building',[7]],['MS French I',[7]],['Introduction to Studio',[6]],['Physical Education',[6,7]],['Broadcast and Digital Media',[6,7]]];
 const SEED_EN=()=>[
  {id:1,user:'tinytoast_7',disc:'tinytoast',rid:'',cname:'Riley Carter',grade:6,elective:'Visual Art',clubs:['Theater Club'],bg:'Just moved to town with her mom. Quiet at first, but always sketching in the back of class.',sessions:['Tuesday','Wednesday'],heard:'A friend',st:'Pending',d:'Dec 17, 2026'},
  {id:2,user:'blockyBenji',disc:'benji.builds',rid:'',cname:'Benji Alvarez',grade:7,elective:'Concepts of Studio Building',clubs:['Student Leaders'],bg:'Class clown with a talent for building. Wants to make the honors elective.',sessions:['Monday','Tuesday','Thursday'],heard:'Roblox group',st:'Lottery pool',d:'Dec 17, 2026'},
@@ -998,7 +998,7 @@ function enrollStudent(a){
  if(STU.includes(a.user))return false;
  STU.push(a.user);GL.push(a.grade);S.newStu.push({n:a.user,g:a.grade});
  S.sched[a.user]=[...(a.grade===6?SCHED6:SCHED7)];
- if(a.grade===7&&a.elective&&!S.sched[a.user].includes(a.elective))S.sched[a.user][4]=a.elective;
+ if(a.elective&&CATALOG[a.elective]?.g.includes(a.grade)&&!S.sched[a.user].includes(a.elective))S.sched[a.user][S.sched[a.user].indexOf('Visual Art')]=a.elective;
  S.grades[a.user]={};return true}
 function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const r=new Uint32Array(1);crypto.getRandomValues(r);const j=r[0]%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 const renumberWL=g=>S.en.filter(x=>x.st==='Waitlisted'&&x.grade===g).sort((p,q)=>p.wl-q.wl).forEach((x,i)=>x.wl=i+1);
@@ -1219,7 +1219,7 @@ function embedHtml(text){
 const RID_HINT='Find it in the Roblox profile link: roblox.com/users/<b>ID</b>/profile';
 const tagR=r=>`<span class="tag t-${RANKS[r].t}">${esc(RANKS[r].n)}</span>`;
 /* Course Sequencing & Offerings. d = department, ty = Core/Elective, g = grades, h = honors, t = teacher, r = room */
-const DEPTS=['Mathematics','World Languages & Cultures','English & Media','Science'];
+const DEPTS=['Mathematics','World Languages & Cultures','English & Media','Science','Health & Physical Education'];
 const CATALOG={
  'Foundations for Pre-Algebra':{d:'Mathematics',ty:'Core',g:[6],t:'Mr. Hale',r:'101'},
  'Pre-Algebra':{d:'Mathematics',ty:'Core',g:[7],t:'Mr. Hale',r:'102'},
@@ -1232,7 +1232,11 @@ const CATALOG={
  'Visual Art':{d:'English & Media',ty:'Elective',g:[6,7],t:'Ms. Brooks',r:'Art Room'},
  'Science (6th)':{d:'Science',ty:'Core',g:[6],t:'Mr. Hale',r:'Lab A'},
  'Earth and Space Science':{d:'Science',ty:'Core',g:[7],t:'Mr. Hale',r:'Lab B'},
- 'Psychology':{d:'Science',ty:'Elective',g:[7],t:'Ms. Brooks',r:'205'}};
+ 'Psychology':{d:'Science',ty:'Elective',g:[7],t:'Ms. Brooks',r:'205'},
+ 'MS French I':{d:'World Languages & Cultures',ty:'Elective',g:[7],t:'',r:'112',about:'Builds on Foundations for MS French with everyday conversations, short readings and French-speaking cultures.'},
+ 'Introduction to Studio':{d:'Mathematics',ty:'Elective',g:[6],t:'',r:'Build Lab',about:'Learn the basics of Roblox Studio: parts, scale, materials and a first small build. Leads into Concepts of Studio Building in 7th grade.'},
+ 'Physical Education':{d:'Health & Physical Education',ty:'Elective',g:[6,7],t:'',r:'Gym',about:'Obbies, relays and team games that build teamwork and good sportsmanship.'},
+ 'Broadcast and Digital Media':{d:'English & Media',ty:'Elective',g:[6,7],t:'',r:'Media Lab',about:'Write, film and present school news, and cover events for the Daily Bulletin.'}};
 const cName=c=>esc(c)+(CATALOG[c]?.h?' <span class="pill">Honors</span>':'');
 const forGrade=g=>Object.keys(CATALOG).filter(c=>CATALOG[c].g.includes(g));
 const SCHED6=['Foundations for Pre-Algebra','English Language Arts (6th)','Science (6th)','Social Studies','Foundations for MS French','Visual Art'];
@@ -1479,9 +1483,9 @@ athletics:`<p>The Mustangs compete in games and tournaments against other Roblox
 'fine-arts':cards([['Theater Club','Rehearse and perform roleplay productions for the school.'],['Dance','Rehearse and perform routines at assemblies and school events.']]),
 'mustang-way':`<p class="lead">Commitment, leadership and education guide everything at South Laine.</p>`+cards([['Commitment','Show up to sessions, check in to every class and follow through on your work and your word.'],['Leadership','Set the example for your classmates, help new students find their way and own your mistakes.'],['Education','Take your courses seriously, ask questions and challenge yourself, from core classes to Career & Technical Education.']]),
 'spirit-wear':`<p>Show your Mustang pride with silver and navy avatar shirts from the Laine ISD Roblox group store. Wear them on Spirit Thursdays and game days.</p>`+SAMPLE,
-curriculum:`<p>Every student takes six classes per session: academically rigorous core classes for their grade plus electives, with more Career & Technical Education courses on the way. Courses are organized into four departments.</p>`+tbl(['Department','6th grade','7th grade'],DEPTS.map(d=>[`<b>${d}</b>`,...[6,7].map(g=>forGrade(g).filter(c=>CATALOG[c].d===d).map(cName).join('<br>'))]))+`<h3 style="margin-top:22px">How grades are weighted</h3>`+tbl(['Part','Weight'],[['Classwork and participation','40%'],['In-game quizzes','35%'],['Projects','25%']])+SAMPLE,
-courses:DEPTS.map(d=>`<h3 style="margin-top:20px">${d}</h3>`+tbl(['Course','Type','Grade'],Object.keys(CATALOG).filter(c=>CATALOG[c].d===d).map(c=>[cName(c),CATALOG[c].ty,CATALOG[c].g.map(g=>g+'th').join(', ')]))).join(''),
-program:`<p class="lead">Course sequencing from 6th to 7th grade.</p>`+tbl(['Department','6th grade','→','7th grade'],[['Mathematics','Foundations for Pre-Algebra','→','Pre-Algebra'],['World Languages & Cultures','Social Studies<br>Foundations for MS French','→','World History'],['English & Media','English Language Arts (6th)','→','English Language Arts (7th)'],['Science','Science (6th)','→','Earth and Space Science']])+`<h3 style="margin-top:22px">Electives</h3>`+tbl(['Elective','Department','Open to'],Object.keys(CATALOG).filter(c=>CATALOG[c].ty==='Elective').map(c=>[cName(c),CATALOG[c].d,CATALOG[c].g.map(g=>g+'th').join(' and ')])),
+curriculum:`<p>Every student takes six classes per session: academically rigorous core classes for their grade plus electives, with more Career & Technical Education courses on the way. Courses are organized into five departments.</p>`+tbl(['Department','6th grade','7th grade'],DEPTS.map(d=>[`<b>${d}</b>`,...[6,7].map(g=>forGrade(g).filter(c=>CATALOG[c].d===d).map(cName).join('<br>'))]))+`<h3 style="margin-top:22px">How grades are weighted</h3>`+tbl(['Part','Weight'],[['Classwork and participation','40%'],['In-game quizzes','35%'],['Projects','25%']])+SAMPLE,
+courses:DEPTS.map(d=>`<h3 style="margin-top:20px">${d}</h3>`+tbl(['Course','Type','Grade'],Object.keys(CATALOG).filter(c=>CATALOG[c].d===d).map(c=>[cName(c),CATALOG[c].ty,CATALOG[c].g.map(g=>g+'th').join(', ')]))).join('')+`<h3 style="margin-top:28px">New electives</h3>`+tbl(['Course','What you\'ll do'],Object.keys(CATALOG).filter(c=>CATALOG[c].about).map(c=>[`<b>${cName(c)}</b>`,esc(CATALOG[c].about)])),
+program:`<p class="lead">Course sequencing from 6th to 7th grade.</p>`+tbl(['Department','6th grade','→','7th grade'],[['Mathematics','Foundations for Pre-Algebra<br>Introduction to Studio (elective)','→','Pre-Algebra<br>Concepts of Studio Building (honors elective)'],['World Languages & Cultures','Social Studies<br>Foundations for MS French','→','World History<br>MS French I (elective)'],['English & Media','English Language Arts (6th)','→','English Language Arts (7th)'],['Science','Science (6th)','→','Earth and Space Science']])+`<h3 style="margin-top:22px">Electives</h3>`+tbl(['Elective','Department','Open to'],Object.keys(CATALOG).filter(c=>CATALOG[c].ty==='Elective').map(c=>[cName(c),CATALOG[c].d,CATALOG[c].g.map(g=>g+'th').join(' and ')])),
 'grad-plan':`<p>To move up from 6th to 7th grade, and to complete 7th grade at South Laine, a student needs:</p><ul><li>Passing grades (70% or higher) in every core class for their grade</li><li>At least 75% attendance across the year</li><li>No suspensions in the final term</li></ul>`+SAMPLE,
 
 honors:tbl(['List','Requirement'],[['A Honor Roll','90% or higher in every class'],['A/B Honor Roll','80% or higher in every class'],['Perfect attendance','Present for every period in the term']])+`<p>The honor roll is posted in News at the end of each term.</p>`,
@@ -1522,7 +1526,7 @@ enroll:()=>{const sent=S.enSent;return `<p class="lead">Create your student and 
   <h3 class="full" style="margin:10px 0 0">Your student</h3>
   <label>Character Name<input id="en-cname" required maxlength="40" placeholder="First and last name"></label>
   <label>Grade<select id="en-grade">${[6,7].map(g=>`<option value="${g}">${g}th grade${seatsOpen(g)?'':' (full: lottery)'}</option>`).join('')}</select></label>
-  <label>Elective Interest<select id="en-el">${ELECTIVES.map(([e,g])=>`<option value="${e}">${e}${e==='Concepts of Studio Building'?' (Honors)':''}${g.length===1?' (7th only)':''}</option>`).join('')}</select></label>
+  <label>Elective Interest<select id="en-el">${ELECTIVES.map(([e,g])=>`<option value="${e}">${e}${e==='Concepts of Studio Building'?' (Honors)':''}${g.length===1?` (${g[0]}th only)`:''}</option>`).join('')}</select></label>
   <fieldset class="full"><legend>Clubs and Teams (optional)</legend>${CLUBS.map((c,i)=>`<label class="ck"><input type="checkbox" id="en-club${i}" value="${c}">${c}</label>`).join('')}</fieldset>
   <fieldset class="full"><legend>Academic Programs (optional)</legend><p class="demo" style="margin:0 0 8px">Choose any programs you'd like to be considered for. The enrollment office decides placement.</p>${Object.entries(PROGRAMS).map(([k,p])=>`<label class="ck prog"><input type="checkbox" id="en-prog-${k}" value="${k}"><span><b>${p.n}</b><br><small>${p.d}</small></span></label>`).join('')}</fieldset>
   <fieldset class="full"><legend>Sessions You Can Attend (pick at least two)</legend>${DAYS.map(d=>`<label class="ck"><input type="checkbox" id="en-s-${d}" value="${d}">${d}</label>`).join('')}</fieldset>
@@ -2783,7 +2787,7 @@ document.addEventListener('submit',e=>{
   submitRv({kind:'schedule',stu,p,from,to,why:v('s-why')});rerender()}
  if(f.id==='enform'){const g=+v('en-grade'),el=v('en-el'),sessions=DAYS.filter(x=>$('#en-s-'+x).checked),rid=v('en-rid'),user=v('en-user');
   if(sessions.length<2){toast('Pick at least two sessions');return}
-  if(!ELECTIVES.find(([e])=>e===el)[1].includes(g)){toast(`${el} is for 7th grade only`);return}
+  if(!ELECTIVES.find(([e])=>e===el)[1].includes(g)){toast(`${el} is for ${ELECTIVES.find(([e])=>e===el)[1][0]}th grade only`);return}
   if(rid&&!/^\d{1,20}$/.test(rid)){toast('A Roblox user ID is numbers only');return}
   if(STU.some(x=>x.toLowerCase()===user.toLowerCase())||S.en.some(a=>a.user.toLowerCase()===user.toLowerCase()&&['Pending','Lottery pool','Waitlisted'].includes(a.st))){toast('That Roblox account already has a form or is enrolled');return}
   const full=!seatsOpen(g),a={id:Date.now(),user,disc:v('en-disc'),rid,cname:v('en-cname'),grade:g,elective:el,clubs:CLUBS.filter((c,i)=>$('#en-club'+i).checked),bg:v('en-bg'),sessions,heard:v('en-heard'),st:full?'Lottery pool':'Pending',d:today()};
